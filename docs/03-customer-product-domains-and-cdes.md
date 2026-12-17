@@ -52,7 +52,7 @@ BIAN gives a named object or service to five of the nine domains. Trade has none
 | Collateral and guarantors | Collateral object; Facility object | Partial | Guarantor domain not found |
 | Treasury | Not searched | Not searched | Not needed for this product |
 
-Names come from the [BIAN v10.0 value chain view](https://bian.org/servicelandscape-10-0-0/views/view_51974.html), read from a search snippet and not yet opened. The [BIAN Service Landscape page](https://bian.org/deliverables/service-landscape/), opened on 16 December 2026, shows release 14.0 but names no Party, Loan or Deposit domain. Confirm the names against 14.0 before the design freezes.
+Names come from the [BIAN v10.0 value chain view](https://bian.org/servicelandscape-10-0-0/views/view_51974.html). The [Service Landscape page](https://bian.org/deliverables/service-landscape/) for release 14.0 names no Party, Loan or Deposit domain, so confirm every name against 14.0 before the design freezes.
 
 ## Criteria: what makes an element critical
 

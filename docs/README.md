@@ -4,18 +4,20 @@ These files are Markdown copies of the design documents kept in Claude Docs, exp
 
 | File | Document | Revision | Live link |
 | --- | --- | --- | --- |
-| `01-commercial-data-management-platform-design.md` | Commercial Data Management Platform: design for discussion | rev 24 | https://claude.ai/artifact/RWyeVyojAhEVfTdPW7VNj3 |
-| `02-customer-product-technical-design.md` | Customer product: technical design for discussion | rev 12 | https://claude.ai/artifact/PTeogYJf3fFcmceEFMhioo |
-| `03-customer-product-domains-and-cdes.md` | Customer product: data domains and critical data elements | rev 9 | https://claude.ai/artifact/Jr1pd5MVhiZHENhvd4FHvp |
+| `01-commercial-data-management-platform-design.md` | Commercial Data Management Platform: design for discussion | rev 41 (governance plane; summary first, detail in annexes) | https://claude.ai/artifact/RWyeVyojAhEVfTdPW7VNj3 |
+| `02-customer-product-technical-design.md` | Customer product: what data management and governance needs from it | rev 17 | https://claude.ai/artifact/PTeogYJf3fFcmceEFMhioo |
+| `03-customer-product-domains-and-cdes.md` | Customer product: data domains and critical data elements | rev 10 | https://claude.ai/artifact/Jr1pd5MVhiZHENhvd4FHvp |
 
 ## Figures
 
 The Markdown exports do not carry the interactive diagrams, so the PNG files in `figures/` stand in for them.
 
-- `figures/01-big-picture.png`: the control plane over the product plane (document 01, section 1).
-- `figures/02-customer-architecture.png`: the Customer product flow from sources to certified profile (document 02).
+- `figures/01-big-picture.png`: the governance plane over the data node (document 01, section 1).
+- `figures/02-customer-architecture.png`: the Customer product data path in four steps (land, standardise, match, publish), checked by the governance plane. Redrawn in sketchdraw.io from `diagrams/build_customer_architecture.py`; document 02 does not embed it.
 - `figures/03-customer-domain-map.png`: the six domains that feed Client 360 (document 03).
+
+ArchiMate versions of the same three figures are in `figures/*-archimate.png`, with the diagram source in `diagrams/`. The plain versions are for business readers; the ArchiMate versions are for the architecture review. See `diagrams/README.md` for the notation, its limits and how to re-render.
 
 ## Status
 
-Everything here is for discussion. The Stage 1 design freeze is open: 25 decisions are listed in the freeze checklist in document 01, and items 8 and 9 still need confirming or dropping. Verdicts on Collibra and Auto Ontology are as of 17 December 2026. Collibra's roadmap, licence and the Protect support for PostgreSQL are not yet confirmed.
+Everything here is for discussion. The Stage 1 design freeze is open: 26 decisions are listed in the freeze checklist (Annex J) in document 01, and items 8 and 9 are confirmed. Verdicts on Collibra and Auto Ontology are as of 17 December 2026. Collibra's roadmap, licence and the Protect support for PostgreSQL are not yet confirmed.

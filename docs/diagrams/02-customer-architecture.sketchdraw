@@ -1,0 +1,1066 @@
+{
+  "assets": {},
+  "componentSets": [],
+  "elements": [
+    {
+      "height": 138,
+      "id": "c:people",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#9CA3AF",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "",
+      "width": 652,
+      "x": 96,
+      "y": 46
+    },
+    {
+      "height": 152,
+      "id": "c:governance",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#9CA3AF",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "",
+      "width": 652,
+      "x": 96,
+      "y": 196
+    },
+    {
+      "height": 142,
+      "id": "c:steps",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#9CA3AF",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "",
+      "width": 652,
+      "x": 96,
+      "y": 358
+    },
+    {
+      "height": 78,
+      "id": "c:sources",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#9CA3AF",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "",
+      "width": 652,
+      "x": 96,
+      "y": 510
+    },
+    {
+      "height": 102,
+      "id": "c:hosting",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#9CA3AF",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "",
+      "width": 652,
+      "x": 96,
+      "y": 598
+    },
+    {
+      "height": 26,
+      "id": "title",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 15,
+        "fontWeight": "bold",
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#111827",
+        "verticalAlign": "top"
+      },
+      "text": "The customer data path: four steps, checked by the governance plane",
+      "width": 740,
+      "x": 16,
+      "y": 10
+    },
+    {
+      "height": 60,
+      "id": "band:people",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#111827",
+        "verticalAlign": "top"
+      },
+      "text": "Who relies on it",
+      "width": 80,
+      "x": 12,
+      "y": 96
+    },
+    {
+      "height": 60,
+      "id": "band:governance",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#111827",
+        "verticalAlign": "top"
+      },
+      "text": "Governance plane",
+      "width": 80,
+      "x": 12,
+      "y": 252
+    },
+    {
+      "height": 60,
+      "id": "band:steps",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#111827",
+        "verticalAlign": "top"
+      },
+      "text": "Four steps",
+      "width": 80,
+      "x": 12,
+      "y": 400
+    },
+    {
+      "height": 60,
+      "id": "band:sources",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#111827",
+        "verticalAlign": "top"
+      },
+      "text": "Sources",
+      "width": 80,
+      "x": 12,
+      "y": 530
+    },
+    {
+      "height": 60,
+      "id": "band:hosting",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "fontWeight": "bold",
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#111827",
+        "verticalAlign": "top"
+      },
+      "text": "Where it runs",
+      "width": 80,
+      "x": 12,
+      "y": 628
+    },
+    {
+      "height": 110,
+      "id": "pe:bankers",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#E8F0FE",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#3B6FD1",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "Relationship managers and credit analysts\nOne Client 360 page, with a freshness label",
+      "width": 148,
+      "x": 106,
+      "y": 58
+    },
+    {
+      "height": 110,
+      "id": "pe:executives",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#F3F4F6",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#4B5563",
+        "verticalAlign": "middle"
+      },
+      "text": "Business executives\nKPIs from one agreed definition (not yet designed)",
+      "width": 148,
+      "x": 268,
+      "y": 58
+    },
+    {
+      "height": 110,
+      "id": "pe:ai",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#E8F0FE",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#3B6FD1",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "AI reader\nSees certified products only",
+      "width": 148,
+      "x": 430,
+      "y": 58
+    },
+    {
+      "height": 110,
+      "id": "pe:risk",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#E8F0FE",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#3B6FD1",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "Risk and audit\nA lineage trail for each figure, and an access log",
+      "width": 148,
+      "x": 592,
+      "y": 58
+    },
+    {
+      "height": 128,
+      "id": "gv:contract",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#E6F7EF",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#2E8B57",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "Contract and lineage\nOne data contract per product, held in Git; a lineage event for every job",
+      "width": 148,
+      "x": 106,
+      "y": 208
+    },
+    {
+      "height": 128,
+      "id": "gv:quality",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#E6F7EF",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#2E8B57",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "Quality rules\nChecks run on every load: a failing check lowers the score, opens a steward ticket or blocks the load",
+      "width": 148,
+      "x": 268,
+      "y": 208
+    },
+    {
+      "height": 128,
+      "id": "gv:matching",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#E6F7EF",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#2E8B57",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "Matching rules\nFour passes, with thresholds set against the synthetic ground truth",
+      "width": 148,
+      "x": 430,
+      "y": 208
+    },
+    {
+      "height": 128,
+      "id": "gv:certify",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#E6F7EF",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#2E8B57",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "Certification and access\nCertified after a set number of passing loads; restricted fields stay masked",
+      "width": 148,
+      "x": 592,
+      "y": 208
+    },
+    {
+      "height": 118,
+      "id": "st:land",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFF1E0",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#C77700",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "1. Land\nA loader fills the landing table from each source file and emits a lineage event",
+      "width": 148,
+      "x": 106,
+      "y": 370
+    },
+    {
+      "height": 118,
+      "id": "st:standard",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFF1E0",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#C77700",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "2. Standardise\nClean names and codes so the sources compare; each amount keeps its source currency",
+      "width": 148,
+      "x": 268,
+      "y": 370
+    },
+    {
+      "height": 118,
+      "id": "st:match",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFF1E0",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#C77700",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "3. Match\nFour passes link records to one Golden Customer ID. Doubtful matches go to a steward.",
+      "width": 148,
+      "x": 430,
+      "y": 370
+    },
+    {
+      "height": 118,
+      "id": "st:publish",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFF1E0",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#C77700",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "4. Publish\nBuild the Client 360 view. Totals must reconcile to the sources.",
+      "width": 148,
+      "x": 592,
+      "y": 370
+    },
+    {
+      "height": 58,
+      "id": "src:all",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#F1F1F1",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "Three internal systems and one reference extract (synthetic in the trial)\nLending, deposit and trade systems; the reference extract holds legal name, country, LEI and registration number.",
+      "width": 634,
+      "x": 106,
+      "y": 520
+    },
+    {
+      "height": 84,
+      "id": "ho:prototype",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#F1F1F1",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "Prototype (now)\nCloud-agnostic, on synthetic data",
+      "width": 148,
+      "x": 106,
+      "y": 608
+    },
+    {
+      "height": 84,
+      "id": "ho:gcp",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#F1F1F1",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "GCP (next step)\nMoved once the prototype succeeds",
+      "width": 148,
+      "x": 268,
+      "y": 608
+    },
+    {
+      "height": 84,
+      "id": "ho:collibra",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#F3F4F6",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#4B5563",
+        "verticalAlign": "middle"
+      },
+      "text": "Collibra (Year 2)\nWorks alongside the platform once the business is comfortable on GCP",
+      "width": 148,
+      "x": 430,
+      "y": 608
+    },
+    {
+      "height": 84,
+      "id": "ho:production",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#F3F4F6",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#4B5563",
+        "verticalAlign": "middle"
+      },
+      "text": "Production platform\nNot yet decided",
+      "width": 148,
+      "x": 592,
+      "y": 608
+    },
+    {
+      "height": 46,
+      "id": "note:legend",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 11.5,
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#6B7280",
+        "verticalAlign": "top"
+      },
+      "text": "Solid arrows show data moving along the path. Dashed arrows show the governance plane's checks on each step. The governance plane sets the rules and checks each step; it never runs a product. Dashed box: planned, not yet decided or built.",
+      "width": 740,
+      "x": 16,
+      "y": 712
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "gv:contract"
+      },
+      "height": 34,
+      "id": "influence:gv:contract.to.st:land",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 34
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "st:land"
+      },
+      "width": 0,
+      "x": 180,
+      "y": 336
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "gv:quality"
+      },
+      "height": 34,
+      "id": "influence:gv:quality.to.st:standard",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 34
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "st:standard"
+      },
+      "width": 0,
+      "x": 342,
+      "y": 336
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "gv:matching"
+      },
+      "height": 34,
+      "id": "influence:gv:matching.to.st:match",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 34
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "st:match"
+      },
+      "width": 0,
+      "x": 504,
+      "y": 336
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "gv:certify"
+      },
+      "height": 34,
+      "id": "influence:gv:certify.to.st:publish",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 34
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "st:publish"
+      },
+      "width": 0,
+      "x": 666,
+      "y": 336
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "st:land"
+      },
+      "height": 0,
+      "id": "flow:st:land.to.st:standard",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 14,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "st:standard"
+      },
+      "width": 14,
+      "x": 254,
+      "y": 429
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "st:standard"
+      },
+      "height": 0,
+      "id": "flow:st:standard.to.st:match",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 14,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "st:match"
+      },
+      "width": 14,
+      "x": 416,
+      "y": 429
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "st:match"
+      },
+      "height": 0,
+      "id": "flow:st:match.to.st:publish",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 14,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "st:publish"
+      },
+      "width": 14,
+      "x": 578,
+      "y": 429
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.1167192429022082,
+          "y": 0
+        },
+        "elementId": "src:all"
+      },
+      "height": 32,
+      "id": "flow:src:all.to.st:land",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 32
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "st:land"
+      },
+      "width": 0,
+      "x": 180,
+      "y": 488
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "ho:prototype"
+      },
+      "height": 0,
+      "id": "flow:ho:prototype.to.ho:gcp",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 14,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "ho:gcp"
+      },
+      "width": 14,
+      "x": 254,
+      "y": 650
+    }
+  ],
+  "id": "doc-cdmp-customer-data-path",
+  "metadata": {},
+  "pages": [
+    {
+      "id": "page:1",
+      "name": "Customer data path"
+    }
+  ],
+  "schemaVersion": 2,
+  "title": "Customer data path: four steps, checked by the governance plane"
+}
+

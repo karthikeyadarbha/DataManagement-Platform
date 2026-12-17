@@ -1,0 +1,19 @@
+{
+  "name": "sketch-render",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.3",
+    "htmlparser2": "^12.0.0",
+    "jsonc-parser": "^3.3.1",
+    "saxes": "^6.0.0"
+  }
+}

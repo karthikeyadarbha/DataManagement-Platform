@@ -1,0 +1,1567 @@
+{
+  "assets": {},
+  "componentSets": [],
+  "elements": [
+    {
+      "height": 220,
+      "id": "layer:business",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 15,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "Business layer",
+      "width": 1350,
+      "x": 40,
+      "y": 40
+    },
+    {
+      "height": 540,
+      "id": "layer:application",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 15,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "Application layer",
+      "width": 1350,
+      "x": 40,
+      "y": 290
+    },
+    {
+      "height": 215,
+      "id": "cp",
+      "kind": "container",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 15,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "Control plane",
+      "width": 1310,
+      "x": 60,
+      "y": 405
+    },
+    {
+      "height": 125,
+      "id": "layer:technology",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 15,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "Technology layer",
+      "width": 1350,
+      "x": 40,
+      "y": 850
+    },
+    {
+      "height": 60,
+      "id": "bu:council",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Role»\nGovernance council",
+      "width": 230,
+      "x": 60,
+      "y": 85
+    },
+    {
+      "height": 60,
+      "id": "bu:workflow",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Process»\nRule approval workflow",
+      "width": 230,
+      "x": 330,
+      "y": 85
+    },
+    {
+      "height": 60,
+      "id": "bu:squads",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Role»\nProduct squads: build and run products",
+      "width": 230,
+      "x": 600,
+      "y": 85
+    },
+    {
+      "height": 60,
+      "id": "bu:bankers",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Actor»\nBankers and relationship managers",
+      "width": 230,
+      "x": 330,
+      "y": 185
+    },
+    {
+      "height": 60,
+      "id": "bu:executives",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Actor»\nBusiness executives",
+      "width": 230,
+      "x": 600,
+      "y": 185
+    },
+    {
+      "height": 60,
+      "id": "bu:risk",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Actor»\nRisk, audit and compliance",
+      "width": 230,
+      "x": 870,
+      "y": 185
+    },
+    {
+      "height": 60,
+      "id": "bu:stewards",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Role»\nData owners and stewards",
+      "width": 230,
+      "x": 1140,
+      "y": 185
+    },
+    {
+      "height": 60,
+      "id": "svc:client360",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "shapeVariant": "rounded",
+      "style": {
+        "cornerRadius": 18,
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Service»\nClient 360: labels, owners, freshness",
+      "width": 230,
+      "x": 330,
+      "y": 330
+    },
+    {
+      "height": 60,
+      "id": "svc:kpis",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "shapeVariant": "rounded",
+      "style": {
+        "cornerRadius": 18,
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Service»\nKPIs with trust scores",
+      "width": 230,
+      "x": 600,
+      "y": 330
+    },
+    {
+      "height": 60,
+      "id": "svc:audit",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "shapeVariant": "rounded",
+      "style": {
+        "cornerRadius": 18,
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Service»\nLineage and access audit trail",
+      "width": 230,
+      "x": 870,
+      "y": 330
+    },
+    {
+      "height": 60,
+      "id": "svc:alerts",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "shapeVariant": "rounded",
+      "style": {
+        "cornerRadius": 18,
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Service»\nQuality alerts and SLA escalation",
+      "width": 230,
+      "x": 1140,
+      "y": 330
+    },
+    {
+      "height": 65,
+      "id": "cp:gate",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "cp",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nPolicy and AI gate: access and masking",
+      "width": 230,
+      "x": 60,
+      "y": 445
+    },
+    {
+      "height": 65,
+      "id": "cp:storefront",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "cp",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nStorefront: labels, freshness, owners",
+      "width": 230,
+      "x": 330,
+      "y": 445
+    },
+    {
+      "height": 65,
+      "id": "cp:kpi",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "cp",
+      "rotation": 0,
+      "style": {
+        "fill": "#F3F4F6",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#4B5563",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nKPI layer: not yet designed",
+      "width": 230,
+      "x": 600,
+      "y": 445
+    },
+    {
+      "height": 65,
+      "id": "cp:catalog",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "cp",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nCatalog and lineage (OpenMetadata in trial)",
+      "width": 230,
+      "x": 870,
+      "y": 445
+    },
+    {
+      "height": 65,
+      "id": "cp:dq",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "cp",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nData quality hub",
+      "width": 230,
+      "x": 1140,
+      "y": 445
+    },
+    {
+      "height": 60,
+      "id": "cp:registry",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "cp",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nProduct registry: checks each contract and load before CERTIFIED",
+      "width": 1000,
+      "x": 80,
+      "y": 545
+    },
+    {
+      "height": 60,
+      "id": "cp:master",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "cp",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nMaster data hub: golden customer ID",
+      "width": 230,
+      "x": 1140,
+      "y": 545
+    },
+    {
+      "height": 66,
+      "id": "pr:customer",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nCustomer product (trial)",
+      "width": 230,
+      "x": 60,
+      "y": 690
+    },
+    {
+      "height": 66,
+      "id": "pr:lending",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nLending product (squad-owned)",
+      "width": 230,
+      "x": 330,
+      "y": 690
+    },
+    {
+      "height": 66,
+      "id": "pr:deposits",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nDeposits product (squad-owned)",
+      "width": 230,
+      "x": 600,
+      "y": 690
+    },
+    {
+      "height": 66,
+      "id": "pr:treasury",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nTreasury product (squad-owned)",
+      "width": 230,
+      "x": 870,
+      "y": 690
+    },
+    {
+      "height": 66,
+      "id": "pr:later",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#F3F4F6",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#4B5563",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nFurther products (after the trial)",
+      "width": 230,
+      "x": 1140,
+      "y": 690
+    },
+    {
+      "height": 56,
+      "id": "tech:core",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:technology",
+      "rotation": 0,
+      "style": {
+        "fill": "#C9E7B7",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#4E8A3A",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Node»\nCore systems on the mainframe: lending, deposits, trade",
+      "width": 1000,
+      "x": 60,
+      "y": 900
+    },
+    {
+      "height": 56,
+      "id": "tech:gcp",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:technology",
+      "rotation": 0,
+      "style": {
+        "fill": "#C9E7B7",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#4E8A3A",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Node»\nGoogle Cloud (trial): PostgreSQL serving copy",
+      "width": 230,
+      "x": 1140,
+      "y": 900
+    },
+    {
+      "height": 44,
+      "id": "note:legend",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#6B7280",
+        "verticalAlign": "top"
+      },
+      "text": "Simplified ArchiMate 3 notation: colour shows the layer and each box names its element type. The control plane checks and labels products and never runs them. Dashed boxes are planned or not yet designed. Dashed arrows carry contracts, lineage and quality signals to the registry. Trial products: decision 4 in Annex J.",
+      "width": 1350,
+      "x": 40,
+      "y": 985
+    },
+    {
+      "endMarker": "triangle",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "cp:storefront"
+      },
+      "height": 55,
+      "id": "realization:cp:storefront.to.svc:client360",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 55
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "svc:client360"
+      },
+      "width": 0,
+      "x": 445,
+      "y": 390
+    },
+    {
+      "endMarker": "triangle",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "cp:kpi"
+      },
+      "height": 55,
+      "id": "realization:cp:kpi.to.svc:kpis",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 55
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "svc:kpis"
+      },
+      "width": 0,
+      "x": 715,
+      "y": 390
+    },
+    {
+      "endMarker": "triangle",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "cp:catalog"
+      },
+      "height": 55,
+      "id": "realization:cp:catalog.to.svc:audit",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 55
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "svc:audit"
+      },
+      "width": 0,
+      "x": 985,
+      "y": 390
+    },
+    {
+      "endMarker": "triangle",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "cp:dq"
+      },
+      "height": 55,
+      "id": "realization:cp:dq.to.svc:alerts",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 55
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "svc:alerts"
+      },
+      "width": 0,
+      "x": 1255,
+      "y": 390
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "svc:client360"
+      },
+      "height": 85,
+      "id": "serving:svc:client360.to.bu:bankers",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 85
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "bu:bankers"
+      },
+      "width": 0,
+      "x": 445,
+      "y": 245
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "svc:kpis"
+      },
+      "height": 85,
+      "id": "serving:svc:kpis.to.bu:executives",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 85
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "bu:executives"
+      },
+      "width": 0,
+      "x": 715,
+      "y": 245
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "svc:audit"
+      },
+      "height": 85,
+      "id": "serving:svc:audit.to.bu:risk",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 85
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "bu:risk"
+      },
+      "width": 0,
+      "x": 985,
+      "y": 245
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "svc:alerts"
+      },
+      "height": 85,
+      "id": "serving:svc:alerts.to.bu:stewards",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 85
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "bu:stewards"
+      },
+      "width": 0,
+      "x": 1255,
+      "y": 245
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "cp:gate"
+      },
+      "height": 0,
+      "id": "influence:cp:gate.to.cp:storefront",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 40,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "cp:storefront"
+      },
+      "width": 40,
+      "x": 290,
+      "y": 477.5
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.365,
+          "y": 0
+        },
+        "elementId": "cp:registry"
+      },
+      "height": 35,
+      "id": "serving:cp:registry.to.cp:storefront",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 35
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "cp:storefront"
+      },
+      "width": 0,
+      "x": 445,
+      "y": 510
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "pr:customer"
+      },
+      "height": 85,
+      "id": "flow:pr:customer.to.cp:registry",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 85
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.095,
+          "y": 1
+        },
+        "elementId": "cp:registry"
+      },
+      "width": 0,
+      "x": 175,
+      "y": 605
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "pr:lending"
+      },
+      "height": 85,
+      "id": "flow:pr:lending.to.cp:registry",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 85
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.365,
+          "y": 1
+        },
+        "elementId": "cp:registry"
+      },
+      "width": 0,
+      "x": 445,
+      "y": 605
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "pr:deposits"
+      },
+      "height": 85,
+      "id": "flow:pr:deposits.to.cp:registry",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 85
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.635,
+          "y": 1
+        },
+        "elementId": "cp:registry"
+      },
+      "width": 0,
+      "x": 715,
+      "y": 605
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "pr:treasury"
+      },
+      "height": 85,
+      "id": "flow:pr:treasury.to.cp:registry",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 85
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.905,
+          "y": 1
+        },
+        "elementId": "cp:registry"
+      },
+      "width": 0,
+      "x": 985,
+      "y": 605
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.115,
+          "y": 0
+        },
+        "elementId": "tech:core"
+      },
+      "height": 144,
+      "id": "flow:tech:core.to.pr:customer",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 144
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "pr:customer"
+      },
+      "width": 0,
+      "x": 175,
+      "y": 756
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.385,
+          "y": 0
+        },
+        "elementId": "tech:core"
+      },
+      "height": 144,
+      "id": "flow:tech:core.to.pr:lending",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 144
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "pr:lending"
+      },
+      "width": 0,
+      "x": 445,
+      "y": 756
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.655,
+          "y": 0
+        },
+        "elementId": "tech:core"
+      },
+      "height": 144,
+      "id": "flow:tech:core.to.pr:deposits",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 144
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "pr:deposits"
+      },
+      "width": 0,
+      "x": 715,
+      "y": 756
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.925,
+          "y": 0
+        },
+        "elementId": "tech:core"
+      },
+      "height": 144,
+      "id": "flow:tech:core.to.pr:treasury",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 144
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "pr:treasury"
+      },
+      "width": 0,
+      "x": 985,
+      "y": 756
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "bu:council"
+      },
+      "height": 0,
+      "id": "assignment:bu:council.to.bu:workflow",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 40,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "startMarker": "solid-circle",
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "bu:workflow"
+      },
+      "width": 40,
+      "x": 290,
+      "y": 115
+    }
+  ],
+  "id": "doc-cdmp-big-picture",
+  "metadata": {},
+  "pages": [
+    {
+      "id": "page:1",
+      "name": "Big picture"
+    }
+  ],
+  "schemaVersion": 2,
+  "title": "Commercial Data Management Platform: big picture (ArchiMate)"
+}
+

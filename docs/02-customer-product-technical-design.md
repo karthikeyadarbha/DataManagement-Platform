@@ -16,7 +16,7 @@ Our lending, deposit and trade systems each know the client by a different local
 
 ## Scope and sources
 
-The first version covers commercial clients only, using three internal systems and one reference extract. All data is synthetic, so we know every true match and every planted error in advance.
+The first version covers commercial clients only, using three internal systems and one reference extract. A commercial client's personal or home loan is included as an exposure line marked personal, under the same client ID (decision of 18 December 2026, option B). Retail clients and retail products stay out of scope. All data is synthetic, so we know every true match and every planted error in advance.
 
 | Source | What it holds | What matters for the customer key |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Proposed trial size: 20,000 golden clients and about 45,000 source records, with
 
 Each synthetic dataset ships with a manifest of the defects planted in it: duplicate clients, blank Tax IDs, late files, conflicting countries and name variants such as "Ltd" and "Limited".
 
-Open question: whether the bank has a registry feed we can use instead of the synthetic extract. Out of scope for the trial: live onboarding feeds, retail clients and any real bank data.
+Open questions: whether the bank has a registry feed we can use instead of the synthetic extract, and which identifier links a personal loan to its commercial client. The trial assumes the client's Tax ID, and the data owners must confirm or replace it. Out of scope for the trial: live onboarding feeds, retail clients (other than the personal loans of commercial clients) and any real bank data.
 
 ## Identity: how records become one client
 
@@ -77,7 +77,7 @@ Checks are rules run on every load. Each rule names its dimension, its threshold
 | Validity | Tax ID matches its country format; country code is on the ISO list | 99.5% of rows pass | Score falls; steward ticket |
 | Uniqueness | One active golden client per country and Tax ID | Zero duplicates | Load blocked |
 | Consistency | Same client has the same country in every source | 98% agreement | Steward ticket |
-| Reconciliation | client\_360 exposure equals the source total | Exact, to the cent | Load blocked |
+| Reconciliation | client\_360 exposure equals the source total, personal loans included | Exact, to the cent | Load blocked |
 | Timeliness | Each source file lands by the agreed time | By 06:00 local, T+1 (proposal) | Alert; storefront shows the data as stale |
 
 Reconciliation is our check for accuracy: it proves the published numbers match their sources. The canvas test case runs on this table. A late file and a spike in blank Tax IDs lower the score and open one ticket to the named steward.
@@ -116,7 +116,7 @@ Every read through the storefront API and AI reader writes an access log row: wh
 
 ## Lineage and the trail for one figure
 
-Each product has one contract file in Git, and every job reports its own lineage. The catalog only displays what Git and the jobs provide. The contract is an ODCS YAML file, pinned to version 3.2.0 of the standard. It lists fields, types, owner, freshness promise and quality rules, and the conformance gate checks it before any release.
+Each product has one contract file in Git, and every job reports its own lineage. The catalog only displays what Git and the jobs provide. The contract is an ODCS YAML file, pinned to version 3.2.0 of the standard. It lists fields, types, owner, freshness promise and the ID of each quality rule. Rule text and thresholds sit in the approval workflow, not in the file. The workflow writes each approved release to Git, and the conformance gate checks the file before any release.
 
 The trail for one figure runs back from the screen to the source:
 

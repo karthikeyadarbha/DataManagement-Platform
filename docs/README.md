@@ -5,8 +5,11 @@ These files are Markdown copies of the design documents kept in Claude Docs, exp
 | File | Document | Revision | Live link |
 | --- | --- | --- | --- |
 | `01-commercial-data-management-platform-design.md` | Commercial Data Management Platform: design for discussion | rev 41 (governance plane; summary first, detail in annexes) | https://claude.ai/artifact/RWyeVyojAhEVfTdPW7VNj3 |
-| `02-customer-product-technical-design.md` | Customer product: what data management and governance needs from it | rev 17 | https://claude.ai/artifact/PTeogYJf3fFcmceEFMhioo |
+| `02-customer-product-technical-design.md` | Customer product: what data management and governance needs from it | rev 18 | https://claude.ai/artifact/PTeogYJf3fFcmceEFMhioo |
 | `03-customer-product-domains-and-cdes.md` | Customer product: data domains and critical data elements | rev 10 | https://claude.ai/artifact/Jr1pd5MVhiZHENhvd4FHvp |
+| `04-solution-architecture.md` | Solution architecture: prototype trial, components, interfaces, decisions | draft 1, for review (not frozen) | not yet in Claude Docs |
+| `05-information-and-semantic-model-tasks.md` | Information and semantic model tasks IM-1 to IM-5 and SM-1 to SM-6, rebuilt from documents 01 to 04 | draft 1, proposed (not frozen) | not yet in Claude Docs |
+| `06-customer-information-model.md` | Customer product information model: entities, keys, source fields and open decisions | draft 1, proposed (not frozen) | https://claude.ai/artifact/N4JL1YKP6XenBXazBd2ZyZ |
 
 ## Figures
 

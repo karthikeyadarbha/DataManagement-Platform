@@ -1,0 +1,1287 @@
+{
+  "assets": {},
+  "componentSets": [],
+  "elements": [
+    {
+      "height": 400,
+      "id": "layer:application",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 15,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "Application layer: Customer product",
+      "width": 1320,
+      "x": 40,
+      "y": 40
+    },
+    {
+      "height": 180,
+      "id": "layer:technology",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 15,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "Technology layer (cloud-agnostic prototype; GCP is the next step)",
+      "width": 1320,
+      "x": 40,
+      "y": 470
+    },
+    {
+      "height": 70,
+      "id": "src:lending",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nLending system (loans, balances)",
+      "width": 200,
+      "x": 60,
+      "y": 100
+    },
+    {
+      "height": 70,
+      "id": "src:deposits",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nDeposit system (accounts, balances)",
+      "width": 200,
+      "x": 300,
+      "y": 100
+    },
+    {
+      "height": 70,
+      "id": "src:trade",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nTrade system (trade records)",
+      "width": 200,
+      "x": 540,
+      "y": 100
+    },
+    {
+      "height": 70,
+      "id": "src:reference",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nReference extract (legal name, LEI)",
+      "width": 200,
+      "x": 780,
+      "y": 100
+    },
+    {
+      "height": 70,
+      "id": "fn:land",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Process»\nLanding: raw files stamped on arrival",
+      "width": 200,
+      "x": 60,
+      "y": 230
+    },
+    {
+      "height": 70,
+      "id": "fn:standardise",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Process»\nStandardise: types, codes, names",
+      "width": 200,
+      "x": 300,
+      "y": 230
+    },
+    {
+      "height": 70,
+      "id": "fn:match",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Process»\nMatch clients: rules first",
+      "width": 200,
+      "x": 540,
+      "y": 230
+    },
+    {
+      "height": 70,
+      "id": "fn:publish",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Process»\nPublish: Customer 360 table",
+      "width": 200,
+      "x": 780,
+      "y": 230
+    },
+    {
+      "height": 60,
+      "id": "data:raw",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Data Object»\nRaw files (unchanged)",
+      "width": 200,
+      "x": 60,
+      "y": 360
+    },
+    {
+      "height": 60,
+      "id": "fn:quality",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Function»\nQuality checks, run on each load",
+      "width": 200,
+      "x": 300,
+      "y": 360
+    },
+    {
+      "height": 60,
+      "id": "cmp:catalog",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nCatalog and lineage (OpenMetadata)",
+      "width": 200,
+      "x": 540,
+      "y": 360
+    },
+    {
+      "height": 60,
+      "id": "data:c360",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Data Object»\nCustomer 360 table",
+      "width": 200,
+      "x": 780,
+      "y": 360
+    },
+    {
+      "height": 70,
+      "id": "svc:access",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "shapeVariant": "rounded",
+      "style": {
+        "cornerRadius": 18,
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Service»\nAccess layer: roles, masking, AI gate",
+      "width": 240,
+      "x": 1040,
+      "y": 230
+    },
+    {
+      "height": 70,
+      "id": "cmp:ai-reader",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nAI reader: certified products only",
+      "width": 240,
+      "x": 1040,
+      "y": 100
+    },
+    {
+      "height": 60,
+      "id": "cmp:storefront",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:application",
+      "rotation": 0,
+      "style": {
+        "fill": "#B5FFFF",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#0E9AA7",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Application Component»\nStorefront: labels, freshness, owner",
+      "width": 240,
+      "x": 1040,
+      "y": 360
+    },
+    {
+      "height": 70,
+      "id": "tech:vm",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:technology",
+      "rotation": 0,
+      "style": {
+        "fill": "#C9E7B7",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#4E8A3A",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Node»\nVirtual machine (any cloud or on premises)",
+      "width": 200,
+      "x": 60,
+      "y": 510
+    },
+    {
+      "height": 70,
+      "id": "tech:airflow",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:technology",
+      "rotation": 0,
+      "style": {
+        "fill": "#C9E7B7",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#4E8A3A",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«System Software»\nAirflow orchestrator",
+      "width": 200,
+      "x": 300,
+      "y": 510
+    },
+    {
+      "height": 70,
+      "id": "tech:postgres",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:technology",
+      "rotation": 0,
+      "style": {
+        "fill": "#C9E7B7",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#4E8A3A",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«System Software»\nPostgreSQL (serving copy)",
+      "width": 200,
+      "x": 540,
+      "y": 510
+    },
+    {
+      "height": 18,
+      "id": "label:flow:fn:match.to.cmp:catalog",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 11,
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "middle"
+      },
+      "text": "OpenLineage events",
+      "width": 180,
+      "x": 648,
+      "y": 321
+    },
+    {
+      "height": 30,
+      "id": "note:legend",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#6B7280",
+        "verticalAlign": "top"
+      },
+      "text": "Simplified ArchiMate 3 notation. Flows are dashed; the lineage events go to the catalog.",
+      "width": 1100,
+      "x": 40,
+      "y": 670
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "src:lending"
+      },
+      "height": 60,
+      "id": "flow:src:lending.to.fn:land",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "fn:land"
+      },
+      "width": 0,
+      "x": 160,
+      "y": 170
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.15,
+          "y": 1
+        },
+        "elementId": "src:deposits"
+      },
+      "height": 60,
+      "id": "flow:src:deposits.to.fn:land",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 130,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.7,
+          "y": 0
+        },
+        "elementId": "fn:land"
+      },
+      "width": 130,
+      "x": 200,
+      "y": 170
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.2,
+          "y": 1
+        },
+        "elementId": "src:trade"
+      },
+      "height": 60,
+      "id": "flow:src:trade.to.fn:land",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 340,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.9,
+          "y": 0
+        },
+        "elementId": "fn:land"
+      },
+      "width": 340,
+      "x": 240,
+      "y": 170
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.1,
+          "y": 1
+        },
+        "elementId": "src:reference"
+      },
+      "height": 60,
+      "id": "flow:src:reference.to.fn:land",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 540,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 1,
+          "y": 0
+        },
+        "elementId": "fn:land"
+      },
+      "width": 540,
+      "x": 260,
+      "y": 170
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "fn:land"
+      },
+      "height": 0,
+      "id": "triggering:fn:land.to.fn:standardise",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 40,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "fn:standardise"
+      },
+      "width": 40,
+      "x": 260,
+      "y": 265
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "fn:standardise"
+      },
+      "height": 0,
+      "id": "triggering:fn:standardise.to.fn:match",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 40,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "fn:match"
+      },
+      "width": 40,
+      "x": 500,
+      "y": 265
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "fn:match"
+      },
+      "height": 0,
+      "id": "triggering:fn:match.to.fn:publish",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 40,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "fn:publish"
+      },
+      "width": 40,
+      "x": 740,
+      "y": 265
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "fn:land"
+      },
+      "height": 60,
+      "id": "access:fn:land.to.data:raw",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dotted",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "data:raw"
+      },
+      "width": 0,
+      "x": 160,
+      "y": 300
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "fn:publish"
+      },
+      "height": 60,
+      "id": "access:fn:publish.to.data:c360",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dotted",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "data:c360"
+      },
+      "width": 0,
+      "x": 880,
+      "y": 300
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "fn:standardise"
+      },
+      "height": 60,
+      "id": "flow:fn:standardise.to.fn:quality",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "fn:quality"
+      },
+      "width": 0,
+      "x": 400,
+      "y": 300
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "fn:match"
+      },
+      "height": 60,
+      "id": "flow:fn:match.to.cmp:catalog",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "cmp:catalog"
+      },
+      "width": 0,
+      "x": 640,
+      "y": 300
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "fn:quality"
+      },
+      "height": 0,
+      "id": "flow:fn:quality.to.cmp:catalog",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 40,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "cmp:catalog"
+      },
+      "width": 40,
+      "x": 500,
+      "y": 390
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "fn:publish"
+      },
+      "height": 0,
+      "id": "flow:fn:publish.to.svc:access",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 60,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "svc:access"
+      },
+      "width": 60,
+      "x": 980,
+      "y": 265
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "svc:access"
+      },
+      "height": 60,
+      "id": "serving:svc:access.to.cmp:ai-reader",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 60
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "cmp:ai-reader"
+      },
+      "width": 0,
+      "x": 1160,
+      "y": 170
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "svc:access"
+      },
+      "height": 60,
+      "id": "serving:svc:access.to.cmp:storefront",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 60
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "cmp:storefront"
+      },
+      "width": 0,
+      "x": 1160,
+      "y": 300
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "tech:postgres"
+      },
+      "height": 90,
+      "id": "serving:tech:postgres.to.cmp:catalog",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 90
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "cmp:catalog"
+      },
+      "width": 0,
+      "x": 640,
+      "y": 420
+    },
+    {
+      "endMarker": "solid-arrow",
+      "from": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "tech:vm"
+      },
+      "height": 0,
+      "id": "assignment:tech:vm.to.tech:airflow",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 40,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "startMarker": "solid-circle",
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "tech:airflow"
+      },
+      "width": 40,
+      "x": 260,
+      "y": 545
+    }
+  ],
+  "id": "doc-cdmp-customer-architecture",
+  "metadata": {},
+  "pages": [
+    {
+      "id": "page:1",
+      "name": "Customer architecture"
+    }
+  ],
+  "schemaVersion": 2,
+  "title": "Customer product: architecture (ArchiMate)"
+}
+

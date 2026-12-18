@@ -1,0 +1,634 @@
+{
+  "assets": {},
+  "componentSets": [],
+  "elements": [
+    {
+      "height": 750,
+      "id": "layer:business",
+      "kind": "container",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 15,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "solid",
+        "strokeWidth": 1.2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "top"
+      },
+      "text": "Business layer: data domains feeding Client 360",
+      "width": 1320,
+      "x": 40,
+      "y": 40
+    },
+    {
+      "height": 60,
+      "id": "dom:identity",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Object»\nClient identity: one ID and legal identity",
+      "width": 280,
+      "x": 60,
+      "y": 100
+    },
+    {
+      "height": 60,
+      "id": "dom:relationships",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Object»\nClient relationships: groups and RM coverage",
+      "width": 280,
+      "x": 60,
+      "y": 180
+    },
+    {
+      "height": 60,
+      "id": "dom:lending",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Object»\nLending and credit: balances, limits, arrears",
+      "width": 280,
+      "x": 60,
+      "y": 260
+    },
+    {
+      "height": 60,
+      "id": "dom:deposits",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Object»\nDeposits: balances and accounts",
+      "width": 280,
+      "x": 60,
+      "y": 340
+    },
+    {
+      "height": 60,
+      "id": "dom:trade",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Object»\nTrade and counterparties: exposure links",
+      "width": 280,
+      "x": 60,
+      "y": 420
+    },
+    {
+      "height": 60,
+      "id": "dom:reference",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Object»\nReference and classification: codes, currencies, FX rates",
+      "width": 280,
+      "x": 60,
+      "y": 500
+    },
+    {
+      "height": 110,
+      "id": "obj:client360",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Object»\nClient 360: one profile per client (figures, labels, owners)",
+      "width": 320,
+      "x": 800,
+      "y": 240
+    },
+    {
+      "height": 70,
+      "id": "obj:governance",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFB5",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#B3A100",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#111827",
+        "verticalAlign": "middle"
+      },
+      "text": "«Business Object»\nGovernance metadata: certification, freshness, quality",
+      "width": 320,
+      "x": 800,
+      "y": 430
+    },
+    {
+      "height": 60,
+      "id": "left:collateral",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#F3F4F6",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#4B5563",
+        "verticalAlign": "middle"
+      },
+      "text": "«Not in scope»\nCollateral and guarantors (premature: enters at Stage 3)",
+      "width": 280,
+      "x": 60,
+      "y": 620
+    },
+    {
+      "height": 62,
+      "id": "left:treasury",
+      "kind": "rectangle",
+      "pageId": "page:1",
+      "parentId": "layer:business",
+      "rotation": 0,
+      "style": {
+        "fill": "#F3F4F6",
+        "fontSize": 13,
+        "opacity": 1,
+        "stroke": "#6B7280",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "center",
+        "textColor": "#4B5563",
+        "verticalAlign": "middle"
+      },
+      "text": "«Not in scope»\nTreasury (not needed for this product)",
+      "width": 280,
+      "x": 60,
+      "y": 700
+    },
+    {
+      "height": 18,
+      "id": "label:influence:obj:governance.to.obj:client360",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "#FFFFFF",
+        "fontSize": 11,
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#374151",
+        "verticalAlign": "middle"
+      },
+      "text": "certifies",
+      "width": 180,
+      "x": 968,
+      "y": 381
+    },
+    {
+      "height": 30,
+      "id": "note:legend",
+      "kind": "text",
+      "pageId": "page:1",
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#1f2937",
+        "strokeDash": "solid",
+        "strokeWidth": 2,
+        "textAlign": "left",
+        "textColor": "#6B7280",
+        "verticalAlign": "top"
+      },
+      "text": "Simplified ArchiMate 3 notation. A diamond marks the whole (Client 360) that holds its parts.",
+      "width": 1100,
+      "x": 40,
+      "y": 810
+    },
+    {
+      "endMarker": "none",
+      "from": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "obj:client360"
+      },
+      "height": 165,
+      "id": "aggregation:obj:client360.to.dom:identity",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 460,
+          "y": 165
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "startMarker": "diamond",
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "dom:identity"
+      },
+      "width": 460,
+      "x": 340,
+      "y": 130
+    },
+    {
+      "endMarker": "none",
+      "from": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "obj:client360"
+      },
+      "height": 85,
+      "id": "aggregation:obj:client360.to.dom:relationships",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 460,
+          "y": 85
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "startMarker": "diamond",
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "dom:relationships"
+      },
+      "width": 460,
+      "x": 340,
+      "y": 210
+    },
+    {
+      "endMarker": "none",
+      "from": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "obj:client360"
+      },
+      "height": 5,
+      "id": "aggregation:obj:client360.to.dom:lending",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 460,
+          "y": 5
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "startMarker": "diamond",
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "dom:lending"
+      },
+      "width": 460,
+      "x": 340,
+      "y": 290
+    },
+    {
+      "endMarker": "none",
+      "from": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "obj:client360"
+      },
+      "height": 75,
+      "id": "aggregation:obj:client360.to.dom:deposits",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 460,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 75
+        }
+      ],
+      "rotation": 0,
+      "startMarker": "diamond",
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "dom:deposits"
+      },
+      "width": 460,
+      "x": 340,
+      "y": 295
+    },
+    {
+      "endMarker": "none",
+      "from": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "obj:client360"
+      },
+      "height": 155,
+      "id": "aggregation:obj:client360.to.dom:trade",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 460,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 155
+        }
+      ],
+      "rotation": 0,
+      "startMarker": "diamond",
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "dom:trade"
+      },
+      "width": 460,
+      "x": 340,
+      "y": 295
+    },
+    {
+      "endMarker": "none",
+      "from": {
+        "anchor": {
+          "x": 0,
+          "y": 0.5
+        },
+        "elementId": "obj:client360"
+      },
+      "height": 235,
+      "id": "aggregation:obj:client360.to.dom:reference",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 460,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 235
+        }
+      ],
+      "rotation": 0,
+      "startMarker": "diamond",
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "solid",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 1,
+          "y": 0.5
+        },
+        "elementId": "dom:reference"
+      },
+      "width": 460,
+      "x": 340,
+      "y": 295
+    },
+    {
+      "endMarker": "line-arrow",
+      "from": {
+        "anchor": {
+          "x": 0.5,
+          "y": 0
+        },
+        "elementId": "obj:governance"
+      },
+      "height": 80,
+      "id": "influence:obj:governance.to.obj:client360",
+      "kind": "connector",
+      "pageId": "page:1",
+      "points": [
+        {
+          "x": 0,
+          "y": 80
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "rotation": 0,
+      "style": {
+        "fill": "transparent",
+        "fontSize": 12,
+        "opacity": 1,
+        "stroke": "#374151",
+        "strokeDash": "dashed",
+        "strokeWidth": 1.5,
+        "textAlign": "left",
+        "textColor": "#374151"
+      },
+      "to": {
+        "anchor": {
+          "x": 0.5,
+          "y": 1
+        },
+        "elementId": "obj:client360"
+      },
+      "width": 0,
+      "x": 960,
+      "y": 350
+    }
+  ],
+  "id": "doc-cdmp-domain-map",
+  "metadata": {},
+  "pages": [
+    {
+      "id": "page:1",
+      "name": "Domain map"
+    }
+  ],
+  "schemaVersion": 2,
+  "title": "Customer product: data domains feeding Client 360 (ArchiMate)"
+}
+

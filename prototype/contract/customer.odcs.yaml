@@ -1,0 +1,364 @@
+# Data contract for the Customer product. DRAFT: proposed field lists, not approved.
+# Option A (decision D6): fields, owner, freshness and quality rule IDs live here.
+# Rule text and thresholds live in the approval workflow, not in this file.
+
+apiVersion: v3.2.0
+kind: DataContract
+id: customer-product
+name: Customer product
+version: 0.2.0
+status: draft
+domain: client-identity
+dataProduct: Customer
+
+description:
+  purpose: >-
+    Gives each commercial client one ID and one trusted profile: who the client
+    is, what we lend and what they hold on deposit.
+  limitations: >-
+    Trial on synthetic data only. Commercial clients, plus their personal or home
+    loans (decision D17). Trade exposure, group structure and relationship manager
+    coverage are not included.
+  usage: >-
+    Read by relationship managers, credit analysts and business executives.
+    Stewards keep names and rules right.
+
+team:
+  name: Commercial client data
+  members:
+    - username: unassigned
+      name: Head of commercial client data (proposed role, person not yet named)
+      role: owner
+
+slaProperties:
+  - id: freshness
+    property: timeOfAvailability
+    value: "06:00"
+    description: >-
+      Each source file lands by 06:00 local time on the next day (T+1). Proposal:
+      the freshness promise is open decision 13.
+
+schema:
+  - name: golden_client
+    logicalType: object
+    physicalType: table
+    description: One row per real-world client. A merged client points to the surviving ID.
+    quality:
+      - {id: CUS-VAL-01, type: custom, engine: rule-workflow, implementation: CUS-VAL-01, dimension: conformity}
+      - {id: CUS-UNQ-01, type: custom, engine: rule-workflow, implementation: CUS-UNQ-01, dimension: uniqueness}
+    properties:
+      - name: golden_id
+        logicalType: string
+        physicalType: text
+        primaryKey: true
+        required: true
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-01}]
+        description: The one ID for this client across all systems.
+      - name: status
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-07}]
+        description: "Whether the client record is active, merged or closed."
+      - name: surviving_golden_id
+        logicalType: string
+        physicalType: text
+        classification: confidential
+        description: For a merged client, the ID that replaces it. Empty otherwise.
+      - name: legal_name
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-02}]
+        description: The registered name of the client, chosen by the source priority order.
+      - name: country
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-04}]
+        description: Country of incorporation, as a two-letter ISO code.
+        quality:
+          - {id: CUS-CON-01, type: custom, engine: rule-workflow, implementation: CUS-CON-01, dimension: consistency}
+      - name: tax_id
+        logicalType: string
+        physicalType: text
+        classification: restricted
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-03}]
+        description: The national tax number of the client. Masked except to steward and audit roles.
+        quality:
+          - {id: CUS-CMP-01, type: custom, engine: rule-workflow, implementation: CUS-CMP-01, dimension: completeness}
+      - name: lei
+        logicalType: string
+        physicalType: text
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-06}]
+        description: "The 20-character global company code, where the client holds one."
+      - name: registration_number
+        logicalType: string
+        physicalType: text
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-05}]
+        description: The official company registry number.
+      - name: load_id
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: internal
+        description: The load that produced this row.
+      - name: load_time
+        logicalType: timestamp
+        physicalType: timestamptz
+        required: true
+        classification: internal
+        description: When that load wrote this row.
+
+  - name: client_crosswalk
+    logicalType: object
+    physicalType: table
+    description: >-
+      Maps each source client record to one golden ID. One current row per client
+      record; closed rows stay for audit.
+    properties:
+      - name: source
+        logicalType: string
+        physicalType: text
+        primaryKey: true
+        primaryKeyPosition: 1
+        required: true
+        classification: internal
+        description: "The system the client record came from: reference, lending, deposits or trade."
+      - name: local_client_id
+        logicalType: string
+        physicalType: text
+        primaryKey: true
+        primaryKeyPosition: 2
+        required: true
+        classification: internal
+        description: The client's own number in that system.
+      - name: valid_from
+        logicalType: timestamp
+        physicalType: timestamptz
+        primaryKey: true
+        primaryKeyPosition: 3
+        required: true
+        classification: internal
+        description: When this mapping began.
+      - name: valid_to
+        logicalType: timestamp
+        physicalType: timestamptz
+        classification: internal
+        description: When this mapping was closed. Empty for the current row.
+      - name: golden_id
+        logicalType: string
+        physicalType: text
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-21}]
+        description: "The client the record belongs to, including the trade counterparty link. Empty while unmatched."
+      - name: load_id
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: internal
+        description: The load that produced this row.
+      - name: load_time
+        logicalType: timestamp
+        physicalType: timestamptz
+        required: true
+        classification: internal
+        description: When that load wrote this row.
+
+  - name: match_decision
+    logicalType: object
+    physicalType: table
+    description: One row for each pair of source client records the matching rules considered. Nothing is deleted.
+    properties:
+      - name: decision_id
+        logicalType: string
+        physicalType: text
+        primaryKey: true
+        required: true
+        classification: internal
+        description: The key of this decision.
+      - name: left_source
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: internal
+        description: The system of the first client record in the pair.
+      - name: left_local_client_id
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: internal
+        description: The first client's own number in that system.
+      - name: right_source
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: internal
+        description: The system of the second client record in the pair.
+      - name: right_local_client_id
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: internal
+        description: The second client's own number in that system.
+      - name: decision
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: internal
+        description: "One of auto_match, steward_match, steward_reject or no_match."
+      - name: rule_used
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: internal
+        description: The matching pass that decided.
+      - name: score
+        logicalType: number
+        physicalType: numeric
+        classification: internal
+        description: The match score, where the pass gives one.
+      - name: decided_by
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: confidential
+        description: The rule engine or the named steward who decided.
+      - name: decided_at
+        logicalType: timestamp
+        physicalType: timestamptz
+        required: true
+        classification: internal
+        description: When the decision was made.
+      - name: load_id
+        logicalType: string
+        physicalType: text
+        required: true
+        classification: internal
+        description: The load that produced this row.
+      - name: load_time
+        logicalType: timestamp
+        physicalType: timestamptz
+        required: true
+        classification: internal
+        description: When that load wrote this row.
+
+  - name: client_360
+    logicalType: object
+    physicalType: table
+    description: >-
+      What bankers read: totals for each client in each currency. Amounts are in
+      minor units (cents) and are not converted. Every load's rows are kept, and
+      readers use the latest load.
+    quality:
+      - {id: CUS-TIM-01, type: custom, engine: rule-workflow, implementation: CUS-TIM-01, dimension: timeliness}
+    properties:
+      - name: load_id
+        logicalType: string
+        physicalType: text
+        primaryKey: true
+        primaryKeyPosition: 1
+        required: true
+        classification: internal
+        description: The load that produced this row.
+      - name: golden_id
+        logicalType: string
+        physicalType: text
+        primaryKey: true
+        primaryKeyPosition: 2
+        required: true
+        classification: confidential
+        description: The client. Refers to golden_client.
+      - name: currency
+        logicalType: string
+        physicalType: text
+        primaryKey: true
+        primaryKeyPosition: 3
+        required: true
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-16}]
+        description: ISO currency code of the amounts in this row.
+      - name: exposure_total
+        logicalType: integer
+        physicalType: bigint
+        required: true
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-12}]
+        description: >-
+          Total lending exposure, personal loans included. Whether this is gross,
+          net of provisions or includes undrawn limit is not yet defined (SM-6).
+        quality:
+          - {id: CUS-REC-01, type: custom, engine: rule-workflow, implementation: CUS-REC-01, dimension: accuracy}
+      - name: personal_exposure_total
+        logicalType: integer
+        physicalType: bigint
+        required: true
+        classification: confidential
+        description: The part of exposure_total that comes from loans marked personal.
+      - name: personal_loan_count
+        logicalType: integer
+        physicalType: integer
+        required: true
+        classification: confidential
+        description: The number of loans marked personal.
+      - name: exposure_as_of_date
+        logicalType: date
+        physicalType: date
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-17}]
+        description: The date the lending figures describe. Empty where there is no lending.
+      - name: deposit_total
+        logicalType: integer
+        physicalType: bigint
+        required: true
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-18}]
+        description: "Total deposit balances. Whether term deposits and accrued interest count is not yet defined."
+      - name: deposit_as_of_date
+        logicalType: date
+        physicalType: date
+        classification: confidential
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-19}]
+        description: The date the deposit figures describe. Empty where there are no deposits.
+      - name: load_time
+        logicalType: timestamp
+        physicalType: timestamptz
+        required: true
+        classification: internal
+        criticalDataElement: true
+        customProperties: [{property: cdeId, value: CDE-24}]
+        description: When the published profile was last refreshed.
+
+customProperties:
+  # Critical data elements (document 03) that no field here carries, and why.
+  - property: cdesNotCovered
+    value:
+      - {id: CDE-08, reason: "Industry code: no source named, and the code list is not chosen."}
+      - {id: CDE-09, reason: "Commercial segment: no source named."}
+      - {id: CDE-10, reason: "Parent client: group structures are not sourced."}
+      - {id: CDE-11, reason: "Relationship manager: coverage is not sourced."}
+      - {id: CDE-13, reason: "Credit limit: waits for the lending field list (IM-1)."}
+      - {id: CDE-14, reason: "Days past due: waits for the lending field list (IM-1)."}
+      - {id: CDE-15, reason: "Internal risk grade: waits for the lending field list (IM-1)."}
+      - {id: CDE-20, reason: "Trade exposure: not yet defined by the trade owner."}
+      - {id: CDE-22, reason: "FX rate: no conversion until the rate source is chosen."}
+      - {id: CDE-23, reason: "Certification status: platform metadata, not a product column."}

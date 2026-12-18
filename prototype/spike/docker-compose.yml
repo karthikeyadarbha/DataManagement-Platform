@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${SPIKE_DB_USER:-spike}
+      POSTGRES_PASSWORD: ${SPIKE_DB_PASSWORD:?set SPIKE_DB_PASSWORD in .env}
+      POSTGRES_DB: ${SPIKE_DB_NAME:-spike}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - spike_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SPIKE_DB_USER:-spike} -d ${SPIKE_DB_NAME:-spike}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  spike_pgdata:

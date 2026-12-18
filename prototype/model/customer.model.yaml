@@ -1,0 +1,174 @@
+# Customer product: information model (IM-1 to IM-4). DRAFT: proposed, not approved.
+# This file is the source for the model's structure. model.md is generated from it.
+# Reasoning and discussion: docs/06-customer-information-model.md
+#
+# Sensitivity, definitions and quality rule IDs live in the data contract, not here.
+# in_contract: yes = the contract must match; no = internal; undecided = open question.
+
+model: customer
+version: 0.1.0
+status: draft
+
+entities:
+  - name: source_client
+    level: 2
+    description: Client record in one source, as received.
+    in_contract: "no"
+    key: [source, local_client_id]
+    attributes:
+      - {name: source, type: text}
+      - {name: local_client_id, type: text}
+      - {name: name, type: text}
+      - {name: country, type: text}
+      - {name: postcode, type: text}
+      - {name: tax_id, type: text}
+      - {name: lei, type: text}
+      - {name: registration_number, type: text}
+
+  - name: golden_client
+    level: 1
+    description: Real-world company.
+    in_contract: "yes"
+    key: [golden_id]
+    attributes:
+      - {name: golden_id, type: text, cde: CDE-01}
+      - {name: status, type: text, cde: CDE-07}
+      - {name: surviving_golden_id, type: text}
+      - {name: legal_name, type: text, cde: CDE-02}
+      - {name: country, type: text, cde: CDE-04}
+      - {name: tax_id, type: text, cde: CDE-03}
+      - {name: lei, type: text, cde: CDE-06}
+      - {name: registration_number, type: text, cde: CDE-05}
+      - {name: load_id, type: text}
+      - {name: load_time, type: timestamp}
+
+  - name: client_crosswalk
+    description: Source client record and the period it mapped to a golden ID.
+    in_contract: "yes"
+    key: [source, local_client_id, valid_from]
+    attributes:
+      - {name: source, type: text}
+      - {name: local_client_id, type: text}
+      - {name: valid_from, type: timestamp}
+      - {name: valid_to, type: timestamp}
+      - {name: golden_id, type: text, cde: CDE-21}
+      - {name: load_id, type: text}
+      - {name: load_time, type: timestamp}
+
+  - name: match_decision
+    description: Pair of source client records the rules compared.
+    in_contract: "yes"
+    key: [decision_id]
+    attributes:
+      - {name: decision_id, type: text}
+      - {name: left_source, type: text}
+      - {name: left_local_client_id, type: text}
+      - {name: right_source, type: text}
+      - {name: right_local_client_id, type: text}
+      - {name: decision, type: text}
+      - {name: rule_used, type: text}
+      - {name: score, type: numeric}
+      - {name: decided_by, type: text}
+      - {name: decided_at, type: timestamp}
+      - {name: load_id, type: text}
+      - {name: load_time, type: timestamp}
+
+  - name: holding
+    level: 3
+    description: Loan, account, trade or guarantee.
+    in_contract: "no"
+    key: [source, holding_id]
+    attributes:
+      - {name: source, type: text}
+      - {name: holding_id, type: text}
+      - {name: local_client_id, type: text}
+      - {name: person_id, type: text}
+      - {name: product_type, type: text}
+      - {name: currency, type: text}
+      - {name: outstanding_balance, type: bigint}
+      - {name: credit_limit, type: bigint}
+      - {name: balance, type: bigint}
+      - {name: trade_exposure, type: bigint}
+      - {name: days_past_due, type: integer}
+      - {name: risk_grade, type: text}
+      - {name: as_of_date, type: date}
+
+  - name: person
+    description: Individual who borrows a personal loan.
+    in_contract: "no"
+    key: [person_id]
+    attributes:
+      - {name: person_id, type: text}
+
+  - name: person_client_link
+    description: Person and company they are linked to.
+    in_contract: "no"
+    key: [person_id, golden_id]
+    attributes:
+      - {name: person_id, type: text}
+      - {name: golden_id, type: text}
+      - {name: relationship, type: text}
+
+  - name: exposure_line
+    description: Exposure-bearing holding in one load.
+    in_contract: undecided
+    key: [load_id, source, holding_id]
+    attributes:
+      - {name: load_id, type: text}
+      - {name: source, type: text}
+      - {name: holding_id, type: text}
+      - {name: golden_id, type: text}
+      - {name: product_type, type: text}
+      - {name: currency, type: text}
+      - {name: exposure_amount, type: bigint}
+      - {name: as_of_date, type: date}
+
+  - name: client_360
+    description: Client and currency in one load.
+    in_contract: "yes"
+    key: [load_id, golden_id, currency]
+    attributes:
+      - {name: load_id, type: text}
+      - {name: golden_id, type: text}
+      - {name: currency, type: text, cde: CDE-16}
+      - {name: exposure_total, type: bigint, cde: CDE-12}
+      - {name: personal_exposure_total, type: bigint}
+      - {name: personal_loan_count, type: integer}
+      - {name: exposure_as_of_date, type: date, cde: CDE-17}
+      - {name: deposit_total, type: bigint, cde: CDE-18}
+      - {name: deposit_as_of_date, type: date, cde: CDE-19}
+      - {name: load_time, type: timestamp, cde: CDE-24}
+
+# "many" is the from side, "one" is the to side.
+relationships:
+  - {from: client_crosswalk, to: golden_client, label: belongs to}
+  - {from: client_crosswalk, to: source_client, label: maps}
+  - {from: match_decision, to: source_client, label: pairs}
+  - {from: holding, to: source_client, label: held under}
+  - {from: holding, to: person, label: borrowed by}
+  - {from: person_client_link, to: person, label: links}
+  - {from: person_client_link, to: golden_client, label: links to}
+  - {from: exposure_line, to: holding, label: published from}
+  - {from: exposure_line, to: golden_client, label: owed by}
+  - {from: client_360, to: golden_client, label: summarises}
+
+# Which source holds which client field (IM-1, IM-2).
+# documented = documents 02 or 04 say or imply it; confirm = they are silent.
+source_fields:
+  local_client_id: {reference: confirm, lending: documented, deposits: documented, trade: documented}
+  name: {reference: documented, lending: documented, deposits: documented, trade: documented}
+  country: {reference: documented, lending: documented, deposits: documented, trade: documented}
+  postcode: {reference: confirm, lending: confirm, deposits: confirm, trade: confirm}
+  tax_id: {reference: confirm, lending: documented, deposits: documented, trade: often_missing}
+  lei: {reference: documented, lending: confirm, deposits: confirm, trade: confirm}
+  registration_number: {reference: documented, lending: confirm, deposits: confirm, trade: confirm}
+
+open_questions:
+  - {id: 1, question: "Which identifiers does each source hold?", owner: Source system owners}
+  - {id: 2, question: "How are trade records linked to clients?", owner: Head of trade finance}
+  - {id: 3, question: "Where are golden IDs and steward decisions kept so a rebuild does not lose them?", owner: Data management lead}
+  - {id: 4, question: "How is a person linked to a company, and what if there are two?", owner: Head of commercial lending}
+  - {id: 5, question: "Does exposure mean outstanding balance, limit or net of provisions, and does it include trade?", owner: "Head of commercial lending, with the trade owner"}
+  - {id: 6, question: "Do unmatched exposure lines block the load?", owner: Owner of the reconciliation rule}
+  - {id: 7, question: "Is exposure_line part of the published product?", owner: "Product squad, with our review"}
+  - {id: 8, question: "Are country and status Internal or Confidential?", owner: Data management lead}

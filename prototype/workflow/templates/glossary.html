@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Glossary{% endblock %}
+{% block body %}
+<h1>Glossary</h1>
+<p>{{ approved }} of {{ total }} terms approved.</p>
+<form method="get" class="inline">
+  <label>Status
+    <select name="status">
+      <option value="">All</option>
+      {% for s in ['proposed', 'approved'] %}<option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Owner
+    <select name="owner">
+      <option value="">All</option>
+      {% for o in owners %}<option {{ 'selected' if o == owner }}>{{ o }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>Filter</button>
+</form>
+<table>
+  <tr><th>Term</th><th>Definition</th><th>Owner</th><th>Status</th></tr>
+  {% for t in terms %}
+  <tr>
+    <td><a href="{{ url_for('show_term', term_id=t.id) }}">{{ t.name }}</a></td>
+    <td>{{ t.definition }}</td>
+    <td>{{ t.owner }}</td>
+    <td><span class="status {{ t.status }}">{{ t.status }}</span>
+      {% if t.open_proposal %}<br>change pending{% endif %}
+      {% if t.open_question is not none %}<br>waits on question {{ t.open_question }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

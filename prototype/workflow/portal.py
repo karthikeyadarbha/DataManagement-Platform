@@ -1,0 +1,220 @@
+"""The review and approval web portal."""
+
+import os
+import secrets
+from functools import wraps
+from pathlib import Path
+
+import yaml
+from flask import (Flask, abort, flash, g, redirect, render_template, request,
+                   session, url_for)
+
+import store
+
+HERE = Path(__file__).resolve().parent
+
+
+def create_app(connect=store.connect):
+    app = Flask(__name__)
+    app.config.update(
+        SECRET_KEY=os.environ["SECRET_KEY"],
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
+        PERMANENT_SESSION_LIFETIME=8 * 3600,
+        MAX_CONTENT_LENGTH=64 * 1024,
+    )
+    model_dir = Path(os.environ.get("MODEL_DIR", HERE.parent / "model"))
+    contract_path = Path(os.environ.get(
+        "CONTRACT_PATH", HERE.parent / "contract" / "customer.odcs.yaml"))
+
+    def db():
+        if "db" not in g:
+            g.db = connect()
+        return g.db
+
+    @app.teardown_appcontext
+    def close(_error):
+        if "db" in g:
+            g.db.close()
+
+    def csrf_token():
+        if "csrf" not in session:
+            session["csrf"] = secrets.token_urlsafe(32)
+        return session["csrf"]
+
+    app.jinja_env.globals["csrf_token"] = csrf_token
+
+    @app.before_request
+    def guard():
+        if request.method == "POST":
+            sent = request.form.get("csrf", "")
+            if not secrets.compare_digest(sent, session.get("csrf", "") or "-"):
+                abort(400, "The form expired. Go back, reload and try again.")
+        g.user = None
+        if "username" in session:
+            g.user = store.find_user(db(), session["username"])
+
+    @app.after_request
+    def headers(response):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; frame-ancestors 'none'; form-action 'self'")
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    def signed_in(view):
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+            if g.user is None:
+                return redirect(url_for("login"))
+            return view(*args, **kwargs)
+        return wrapped
+
+    def find_term(term_id):
+        term = store.term(db(), term_id)
+        if term is None:
+            abort(404)
+        return term
+
+    def act(term_id, message, action, *args):
+        """Run a change, then show the term with the outcome."""
+        try:
+            action(db(), g.user, *args)
+            flash(message, "ok")
+        except store.Refused as refused:
+            flash(str(refused), "bad")
+        except store.Forbidden as forbidden:
+            abort(403, str(forbidden))
+        return redirect(url_for("show_term", term_id=term_id))
+
+    def seen_version():
+        return request.form.get("version", type=int)
+
+    @app.route("/login", methods=["GET", "POST"])
+    def login():
+        if request.method == "POST":
+            username = request.form.get("username", "").strip().lower()
+            user = store.authenticate(
+                db(), username, request.form.get("password", ""))
+            if user:
+                session.clear()
+                session.permanent = True
+                session["username"] = user["username"]
+                return redirect(url_for("glossary"))
+            # For whoever runs the portal. Never log the password.
+            app.logger.warning(
+                "sign-in failed: user %r %s", username[:40],
+                "exists, password did not match"
+                if store.find_user(db(), username) else "does not exist")
+            flash("The user name or password is wrong.", "bad")
+        return render_template("login.html")
+
+    @app.post("/logout")
+    def logout():
+        session.clear()
+        return redirect(url_for("login"))
+
+    @app.get("/")
+    @signed_in
+    def glossary():
+        status = request.args.get("status", "")
+        owner = request.args.get("owner", "")
+        rows = store.terms(db())
+        owners = sorted({row["owner"] for row in rows})
+        approved = sum(row["status"] == "approved" for row in rows)
+        shown = [r for r in rows
+                 if status in ("", r["status"]) and owner in ("", r["owner"])]
+        return render_template(
+            "glossary.html", terms=shown, owners=owners, status=status,
+            owner=owner, approved=approved, total=len(rows))
+
+    @app.get("/terms/<term_id>")
+    @signed_in
+    def show_term(term_id):
+        term = find_term(term_id)
+        history = store.proposals(db(), term_id)
+        open_proposal = next((p for p in history if p["state"] == "open"), None)
+        names = {t["id"]: t["name"] for t in store.terms(db())}
+        question = (store.question(db(), term["open_question"])
+                    if term["open_question"] is not None else None)
+        return render_template(
+            "term.html", term=term, proposals=history, open=open_proposal,
+            comments=store.comments(db(), term_id), names=names,
+            question=question,
+            can_decide=(g.user["role"] == "approver"
+                        and g.user["owner_role"] == term["owner"]))
+
+    @app.post("/terms/<term_id>/propose")
+    @signed_in
+    def propose(term_id):
+        find_term(term_id)
+        return act(term_id, "Proposal submitted.", store.propose, term_id,
+                   request.form.get("definition"), request.form.get("reason"),
+                   seen_version())
+
+    @app.post("/terms/<term_id>/approve")
+    @signed_in
+    def approve(term_id):
+        find_term(term_id)
+        return act(term_id, "Term approved.", store.approve_as_is, term_id,
+                   request.form.get("reason"), seen_version())
+
+    @app.post("/terms/<term_id>/answer")
+    @signed_in
+    def answer(term_id):
+        find_term(term_id)
+        return act(term_id, "Answer recorded.", store.answer_question, term_id,
+                   request.form.get("answer"))
+
+    @app.post("/terms/<term_id>/comment")
+    @signed_in
+    def comment(term_id):
+        find_term(term_id)
+        return act(term_id, "Comment added.", store.add_comment, term_id,
+                   request.form.get("body"))
+
+    @app.post("/terms/<term_id>/proposals/<int:proposal_id>")
+    @signed_in
+    def decide(term_id, proposal_id):
+        find_term(term_id)
+        if not any(p["id"] == proposal_id
+                   for p in store.proposals(db(), term_id)):
+            abort(404)
+        return act(term_id, "Decision recorded.", store.decide, proposal_id,
+                   request.form.get("decision"), request.form.get("reason"))
+
+    @app.get("/queue")
+    @signed_in
+    def queue():
+        rows = store.terms(db())
+        proposals, waiting = [], []
+        if g.user["role"] == "approver":
+            mine = [r for r in rows if r["owner"] == g.user["owner_role"]]
+            proposals = [r for r in mine if r["open_proposal"]]
+            waiting = [r for r in mine
+                       if r["status"] == "proposed" and not r["open_proposal"]]
+        elif g.user["role"] == "steward":
+            proposals = [r for r in rows if r["open_proposal"]]
+        return render_template("queue.html", proposals=proposals,
+                               waiting=waiting)
+
+    @app.get("/model")
+    @signed_in
+    def model():
+        def load(path):
+            return yaml.safe_load(path.read_text(encoding="utf-8"))
+        return render_template(
+            "model.html", model=load(model_dir / "customer.model.yaml"),
+            contract=load(contract_path))
+
+    @app.get("/log")
+    @signed_in
+    def log():
+        try:
+            entries = store.log_entries(db(), g.user)
+        except store.Forbidden as forbidden:
+            abort(403, str(forbidden))
+        return render_template("log.html", entries=entries)
+
+    return app

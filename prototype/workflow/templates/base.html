@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Portal{% endblock %} · Data governance portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <strong>Data governance portal</strong>
+  {% if g.user %}
+  <nav>
+    <a href="{{ url_for('glossary') }}">Glossary</a>
+    <a href="{{ url_for('queue') }}">My queue</a>
+    <a href="{{ url_for('model') }}">Model and contract</a>
+    {% if g.user.role != 'viewer' %}<a href="{{ url_for('log') }}">Log</a>{% endif %}
+  </nav>
+  <form method="post" action="{{ url_for('logout') }}" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <span>{{ g.user.username }} ({{ g.user.owner_role or g.user.role }})</span>
+    <button>Sign out</button>
+  </form>
+  {% endif %}
+</header>
+<p class="trial">Trial only. This sign-in is a stand-in, approvals are not audit evidence, and no bank data may be loaded.</p>
+<main>
+  {% for kind, message in get_flashed_messages(with_categories=true) %}
+  <p class="flash {{ kind }}">{{ message }}</p>
+  {% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

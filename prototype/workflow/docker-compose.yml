@@ -1,0 +1,84 @@
+name: portal
+
+x-owner-env: &owner-env
+  DB_HOST: db
+  DB_NAME: workflow
+  OWNER_DB_PASSWORD: ${OWNER_DB_PASSWORD:?set it in .env}
+  APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set it in .env}
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+  MODEL_DIR: /data/model
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: workflow_owner
+      POSTGRES_PASSWORD: ${OWNER_DB_PASSWORD:?set it in .env}
+      POSTGRES_DB: workflow
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - workflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U workflow_owner -d workflow"]
+      interval: 3s
+      retries: 20
+
+  # One-shot: creates tables and the restricted app user, loads the glossary once.
+  # Also the place to run manage.py, because only it holds the owner password.
+  init:
+    build: .
+    command: ["python", "manage.py", "init"]
+    environment: *owner-env
+    volumes:
+      - ../model:/data/model:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_NAME: workflow
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set it in .env}
+      SECRET_KEY: ${SECRET_KEY:?set it in .env}
+      MODEL_DIR: /data/model
+      CONTRACT_PATH: /data/contract/customer.odcs.yaml
+    ports:
+      - "127.0.0.1:8080:8000"
+    volumes:
+      - ../model:/data/model:ro
+      - ../contract:/data/contract:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  # A dump at start and then every 24 hours, while the stack is running.
+  backup:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${OWNER_DB_PASSWORD:?set it in .env}
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        while true; do
+          f=/backups/workflow-$$(date +%Y%m%d-%H%M%S).sql
+          if pg_dump -h db -U workflow_owner -d workflow -f "$$f.part"; then
+            mv "$$f.part" "$$f"; echo "backup written: $$f"
+          else
+            rm -f "$$f.part"; echo "BACKUP FAILED"
+          fi
+          sleep 86400
+        done
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+volumes:
+  workflow_pgdata:

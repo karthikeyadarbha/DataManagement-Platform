@@ -1,0 +1,273 @@
+# Customer product: glossary (SM-1, with field links for SM-5). DRAFT: every term is proposed.
+# glossary.md is generated from this file. Field names refer to customer.model.yaml.
+#
+# status: proposed or approved. An approved term needs a history entry
+#         ({date, by, decision}); nobody has approved anything yet.
+# owner:  a role. The bank names the people.
+# open_question: the term's definition waits on this question in the model file.
+
+glossary: customer
+version: 0.1.0
+
+terms:
+  # Who the client is
+  - id: commercial-client
+    name: Commercial client
+    definition: A company that holds, or has held, a commercial product with the bank. One real-world company is one client.
+    owner: Head of commercial client data
+    status: proposed
+    fields: [golden_client.golden_id]
+
+  - id: golden-customer-id
+    name: Golden Customer ID
+    definition: The one permanent ID for a commercial client across all systems.
+    owner: Head of commercial client data
+    status: proposed
+    cde: CDE-01
+    fields: [golden_client.golden_id, client_360.golden_id]
+    related: [{type: identifies, term: commercial-client}]
+
+  - id: source-client-record
+    name: Source client record
+    definition: How one system records a client, under that system's own local client number.
+    owner: Data management lead
+    status: proposed
+    fields: [source_client.local_client_id, client_crosswalk.local_client_id]
+    related: [{type: describes, term: commercial-client}]
+
+  - id: legal-name
+    name: Legal name
+    definition: The registered name of the client.
+    owner: Head of commercial client data
+    status: proposed
+    cde: CDE-02
+    fields: [golden_client.legal_name, source_client.name]
+    related: [{type: attribute_of, term: commercial-client}]
+
+  - id: tax-id
+    name: Tax ID
+    definition: The national tax number of the client.
+    owner: Head of commercial client data
+    status: proposed
+    cde: CDE-03
+    fields: [golden_client.tax_id, source_client.tax_id]
+    related: [{type: attribute_of, term: commercial-client}]
+
+  - id: country-of-incorporation
+    name: Country of incorporation
+    definition: The country where the client is registered, as a two-letter ISO code. It is not the country of an address or account.
+    owner: Head of commercial client data
+    status: proposed
+    cde: CDE-04
+    fields: [golden_client.country, source_client.country]
+    related: [{type: attribute_of, term: commercial-client}]
+
+  - id: registration-number
+    name: Registration number
+    definition: The number the official company registry gave the client.
+    owner: Head of commercial client data
+    status: proposed
+    cde: CDE-05
+    fields: [golden_client.registration_number, source_client.registration_number]
+    related: [{type: attribute_of, term: commercial-client}]
+
+  - id: lei
+    name: LEI
+    definition: The 20-character global company code, where the client holds one.
+    owner: Head of commercial client data
+    status: proposed
+    cde: CDE-06
+    fields: [golden_client.lei, source_client.lei]
+    related: [{type: attribute_of, term: commercial-client}]
+
+  - id: client-status
+    name: Client status
+    definition: Whether the client record is active, merged into another, or closed.
+    owner: Head of commercial client data
+    status: proposed
+    cde: CDE-07
+    fields: [golden_client.status]
+    related: [{type: attribute_of, term: commercial-client}]
+
+  - id: industry-code
+    name: Industry code
+    definition: The sector the client works in, from an agreed code list. The list is not yet chosen.
+    owner: Head of commercial client data
+    status: proposed
+    cde: CDE-08
+    fields: []
+    related: [{type: attribute_of, term: commercial-client}]
+
+  - id: commercial-segment
+    name: Commercial segment
+    definition: The coverage segment the client belongs to, as shown in executive reports.
+    owner: Head of commercial client data
+    status: proposed
+    cde: CDE-09
+    fields: []
+    related: [{type: attribute_of, term: commercial-client}]
+
+  - id: parent-client
+    name: Parent client
+    definition: The commercial client that controls this one in a group structure.
+    owner: Head of commercial coverage
+    status: proposed
+    cde: CDE-10
+    fields: []
+    related: [{type: attribute_of, term: commercial-client}]
+
+  - id: relationship-manager
+    name: Relationship manager
+    definition: The member of staff who covers the client.
+    owner: Head of commercial coverage
+    status: proposed
+    cde: CDE-11
+    fields: []
+    related: [{type: attribute_of, term: commercial-client}]
+
+  # What the client holds
+  - id: holding
+    name: Holding
+    definition: A loan, account, trade or guarantee recorded under a source client record.
+    owner: Data management lead
+    status: proposed
+    fields: [holding.holding_id]
+    related: [{type: held_under, term: source-client-record}]
+
+  - id: person
+    name: Person
+    definition: An individual who borrows a personal loan and is linked to a commercial client.
+    owner: Head of commercial lending
+    status: proposed
+    fields: [person.person_id]
+    open_question: 4
+
+  - id: personal-loan
+    name: Personal loan
+    definition: A personal or home loan borrowed by a person linked to a commercial client, counted in that client's exposure and marked personal.
+    owner: Head of commercial lending
+    status: proposed
+    fields: [holding.product_type, client_360.personal_loan_count, client_360.personal_exposure_total]
+    related: [{type: is_a, term: holding}, {type: borrowed_by, term: person}]
+    open_question: 4
+
+  # Money
+  - id: exposure
+    name: Exposure
+    definition: "What the bank stands to lose on a client. NOT YET DEFINED: outstanding balance, balance net of provisions, or including the undrawn limit, and with or without trade."
+    owner: Head of commercial lending
+    status: proposed
+    fields: [client_360.exposure_total, exposure_line.exposure_amount]
+    related: [{type: measured_for, term: commercial-client}]
+    open_question: 5
+
+  - id: outstanding-loan-balance
+    name: Outstanding loan balance
+    definition: The amount the client currently owes on its loans.
+    owner: Head of commercial lending
+    status: proposed
+    cde: CDE-12
+    fields: [holding.outstanding_balance]
+    related: [{type: measured_for, term: commercial-client}]
+    open_question: 5
+
+  - id: credit-limit
+    name: Credit limit
+    definition: The largest amount the bank has approved the client to borrow.
+    owner: Head of commercial lending
+    status: proposed
+    cde: CDE-13
+    fields: [holding.credit_limit]
+
+  - id: days-past-due
+    name: Days past due
+    definition: The number of days the oldest unpaid amount is overdue.
+    owner: Head of commercial lending
+    status: proposed
+    cde: CDE-14
+    fields: [holding.days_past_due]
+
+  - id: internal-risk-grade
+    name: Internal risk grade
+    definition: The bank's own rating of the client's credit risk, on an agreed grade scale.
+    owner: Head of commercial lending
+    status: proposed
+    cde: CDE-15
+    fields: [holding.risk_grade]
+
+  - id: exposure-currency
+    name: Exposure currency
+    definition: The ISO currency of an amount. Amounts are not converted, so totals are kept separately for each currency.
+    owner: Head of commercial lending
+    status: proposed
+    cde: CDE-16
+    fields: [client_360.currency, holding.currency]
+
+  - id: exposure-as-of-date
+    name: Exposure as-of date
+    definition: The date the lending figures describe. It is not the date they were loaded.
+    owner: Head of commercial lending
+    status: proposed
+    cde: CDE-17
+    fields: [client_360.exposure_as_of_date]
+
+  - id: deposit-balance
+    name: Deposit balance
+    definition: "What the client holds with the bank, in the account's currency. NOT YET DEFINED: whether term deposits and accrued interest count."
+    owner: Head of deposits
+    status: proposed
+    cde: CDE-18
+    fields: [client_360.deposit_total, holding.balance]
+    related: [{type: measured_for, term: commercial-client}]
+    open_question: 9
+
+  - id: deposit-as-of-date
+    name: Deposit as-of date
+    definition: The date the deposit figures describe.
+    owner: Head of deposits
+    status: proposed
+    cde: CDE-19
+    fields: [client_360.deposit_as_of_date]
+
+  - id: trade-exposure
+    name: Trade exposure
+    definition: "Exposure from the client's trades and guarantees. NOT YET DEFINED, including whether it counts in Exposure."
+    owner: Head of trade finance
+    status: proposed
+    cde: CDE-20
+    fields: [holding.trade_exposure]
+    open_question: 5
+
+  - id: counterparty-link
+    name: Counterparty link
+    definition: Which commercial client a trade belongs to.
+    owner: Head of trade finance
+    status: proposed
+    cde: CDE-21
+    fields: [client_crosswalk.golden_id]
+    open_question: 2
+
+  # Reference and governance
+  - id: fx-rate
+    name: FX rate used for conversion
+    definition: The rate that turns another currency into the reporting currency on a given date. No rate source is chosen.
+    owner: Reference data steward
+    status: proposed
+    cde: CDE-22
+    fields: []
+
+  - id: certification-status
+    name: Certification status
+    definition: Whether a product is certified for use, and whether it is certified for AI, for a given load.
+    owner: Data management lead
+    status: proposed
+    cde: CDE-23
+    fields: []
+
+  - id: data-as-of-time
+    name: Data as-of time
+    definition: When the published profile was last refreshed.
+    owner: Data management lead
+    status: proposed
+    cde: CDE-24
+    fields: [client_360.load_time]

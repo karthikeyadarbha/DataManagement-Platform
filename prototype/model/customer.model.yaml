@@ -172,3 +172,4 @@ open_questions:
   - {id: 6, question: "Do unmatched exposure lines block the load?", owner: Owner of the reconciliation rule}
   - {id: 7, question: "Is exposure_line part of the published product?", owner: "Product squad, with our review"}
   - {id: 8, question: "Are country and status Internal or Confidential?", owner: Data management lead}
+  - {id: 9, question: "Does the deposit balance include term deposits and accrued interest?", owner: Head of deposits}

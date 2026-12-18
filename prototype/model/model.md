@@ -134,3 +134,4 @@ erDiagram
 | 6 | Do unmatched exposure lines block the load? | Owner of the reconciliation rule |
 | 7 | Is exposure_line part of the published product? | Product squad, with our review |
 | 8 | Are country and status Internal or Confidential? | Data management lead |
+| 9 | Does the deposit balance include term deposits and accrued interest? | Head of deposits |

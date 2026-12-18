@@ -1,0 +1,281 @@
+"""Data access and the approval rules.
+
+Every rule about who may do what is enforced here, on the server. The screens
+only hide what would be refused anyway.
+"""
+
+import hashlib
+import hmac
+import os
+import secrets
+from datetime import date
+
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+ITERATIONS = 600_000
+
+
+class Forbidden(Exception):
+    """The user's role does not allow this."""
+
+
+class Refused(Exception):
+    """The role allows it, but the current state does not."""
+
+
+def connect(user="workflow_app", password=None, dbname=None):
+    return psycopg.connect(
+        host=os.environ.get("DB_HOST", "127.0.0.1"),
+        port=int(os.environ.get("DB_PORT", "5432")),
+        dbname=dbname or os.environ.get("DB_NAME", "workflow"),
+        user=user,
+        password=password or os.environ["APP_DB_PASSWORD"],
+        row_factory=dict_row,
+        autocommit=True,
+    )
+
+
+def hash_password(password, iterations=ITERATIONS):
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations)
+    return f"pbkdf2${iterations}${salt.hex()}${digest.hex()}"
+
+
+def password_matches(password, stored):
+    _, iterations, salt, digest = stored.split("$")
+    found = hashlib.pbkdf2_hmac(
+        "sha256", password.encode(), bytes.fromhex(salt), int(iterations)
+    )
+    return hmac.compare_digest(found.hex(), digest)
+
+
+_DUMMY_HASH = hash_password("not-a-real-password")
+
+
+def authenticate(conn, username, password):
+    user = find_user(conn, username)
+    # Hash even for an unknown name, so timing does not reveal who exists.
+    matches = password_matches(
+        password, user["password_hash"] if user else _DUMMY_HASH
+    )
+    return user if user and matches else None
+
+
+def find_user(conn, username):
+    return conn.execute(
+        "SELECT * FROM users WHERE username = %s", (username,)
+    ).fetchone()
+
+
+def _log(conn, user, action, term_id=None, detail=""):
+    conn.execute(
+        "INSERT INTO log (username, action, term_id, detail) VALUES (%s, %s, %s, %s)",
+        (user["username"], action, term_id, detail),
+    )
+
+
+def _require_role(user, *roles):
+    if user["role"] not in roles:
+        raise Forbidden(f"A {user['role']} cannot do this.")
+
+
+def _require_owner(user, term):
+    _require_role(user, "approver")
+    if user["owner_role"] != term["owner"]:
+        raise Forbidden(f"Only an approver for '{term['owner']}' can decide this.")
+
+
+def _text(value, what):
+    value = (value or "").strip()
+    if not value:
+        raise Refused(f"Enter {what}.")
+    if len(value) > 4000:
+        raise Refused(f"Keep {what} under 4,000 characters.")
+    return value
+
+
+def terms(conn):
+    return conn.execute(
+        "SELECT t.*, p.id AS open_proposal FROM terms t"
+        " LEFT JOIN proposals p ON p.term_id = t.id AND p.state = 'open'"
+        " ORDER BY t.position"
+    ).fetchall()
+
+
+def term(conn, term_id, lock=False):
+    query = "SELECT * FROM terms WHERE id = %s"
+    if lock:
+        query += " FOR UPDATE"
+    return conn.execute(query, (term_id,)).fetchone()
+
+
+def proposals(conn, term_id):
+    return conn.execute(
+        "SELECT * FROM proposals WHERE term_id = %s ORDER BY id DESC", (term_id,)
+    ).fetchall()
+
+
+def comments(conn, term_id):
+    return conn.execute(
+        "SELECT * FROM comments WHERE term_id = %s ORDER BY id", (term_id,)
+    ).fetchall()
+
+
+def question(conn, question_id):
+    return conn.execute(
+        "SELECT * FROM questions WHERE id = %s", (question_id,)
+    ).fetchone()
+
+
+def log_entries(conn, user):
+    _require_role(user, "steward", "approver")
+    return conn.execute("SELECT * FROM log ORDER BY id DESC LIMIT 500").fetchall()
+
+
+def add_comment(conn, user, term_id, body):
+    _require_role(user, "steward", "approver")
+    body = _text(body, "a comment")
+    with conn.transaction():
+        conn.execute(
+            "INSERT INTO comments (term_id, author, body) VALUES (%s, %s, %s)",
+            (term_id, user["username"], body),
+        )
+        _log(conn, user, "commented", term_id)
+
+
+def propose(conn, user, term_id, new_definition, reason, seen_version):
+    _require_role(user, "steward")
+    new_definition = _text(new_definition, "the new definition")
+    reason = _text(reason, "a reason")
+    with conn.transaction():
+        current = term(conn, term_id, lock=True)
+        if current["version"] != seen_version:
+            raise Refused("The term changed while you were editing. Check it again.")
+        if new_definition == current["definition"]:
+            raise Refused("The definition has not changed.")
+        try:
+            with conn.transaction():
+                row = conn.execute(
+                    "INSERT INTO proposals (term_id, base_version, old_definition,"
+                    " new_definition, reason, proposed_by)"
+                    " VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+                    (term_id, current["version"], current["definition"],
+                     new_definition, reason, user["username"]),
+                ).fetchone()
+        except psycopg.errors.UniqueViolation:
+            raise Refused("This term already has an open proposal.")
+        _log(conn, user, "proposed", term_id, reason)
+    return row["id"]
+
+
+def _mark_approved(conn, user, current, definition, reason):
+    if current["open_question"] is not None:
+        raise Refused(
+            f"This term waits on open question {current['open_question']}."
+            " Record the answer first."
+        )
+    history = current["history"] + [
+        {
+            "date": date.today().isoformat(),
+            "by": user["username"],
+            "decision": "approved",
+            "reason": reason,
+        }
+    ]
+    conn.execute(
+        "UPDATE terms SET definition = %s, status = 'approved', history = %s,"
+        " version = version + 1 WHERE id = %s",
+        (definition, Jsonb(history), current["id"]),
+    )
+
+
+def approve_as_is(conn, user, term_id, reason, seen_version):
+    reason = (reason or "").strip()
+    with conn.transaction():
+        current = term(conn, term_id, lock=True)
+        _require_owner(user, current)
+        if current["version"] != seen_version:
+            raise Refused("The term changed since you opened it. Check it again.")
+        if current["status"] == "approved":
+            raise Refused("This term is already approved.")
+        if conn.execute(
+            "SELECT 1 FROM proposals WHERE term_id = %s AND state = 'open'",
+            (term_id,),
+        ).fetchone():
+            raise Refused("Decide the open proposal first.")
+        _mark_approved(conn, user, current, current["definition"], reason)
+        _log(conn, user, "approved", term_id, reason)
+
+
+def decide(conn, user, proposal_id, decision, reason):
+    """decision is approve, reject or return."""
+    states = {"approve": "approved", "reject": "rejected", "return": "returned"}
+    if decision not in states:
+        raise Refused("Unknown decision.")
+    reason = (reason or "").strip()
+    with conn.transaction():
+        proposal = conn.execute(
+            "SELECT * FROM proposals WHERE id = %s FOR UPDATE", (proposal_id,)
+        ).fetchone()
+        if proposal is None:
+            raise Refused("No such proposal.")
+        current = term(conn, proposal["term_id"], lock=True)
+        _require_owner(user, current)
+        if proposal["proposed_by"] == user["username"]:
+            raise Forbidden("You cannot decide on your own proposal.")
+        if proposal["state"] != "open":
+            raise Refused("This proposal has already been decided.")
+        if decision == "approve":
+            if current["version"] != proposal["base_version"]:
+                raise Refused(
+                    "The term changed after this was proposed. Return it instead."
+                )
+            _mark_approved(
+                conn, user, current, proposal["new_definition"], reason
+            )
+        else:
+            reason = _text(reason, "a reason")
+        conn.execute(
+            "UPDATE proposals SET state = %s, decided_by = %s, decided_at = now(),"
+            " decision_reason = %s WHERE id = %s",
+            (states[decision], user["username"], reason, proposal_id),
+        )
+        _log(conn, user, states[decision], current["id"], reason)
+
+
+def answer_question(conn, user, term_id, answer):
+    """The term's approver records the answer that was blocking this term."""
+    with conn.transaction():
+        current = term(conn, term_id, lock=True)
+        _require_owner(user, current)
+        if current["open_question"] is None:
+            raise Refused("This term has no open question.")
+        answer = _text(answer, "the answer")
+        number = current["open_question"]
+        conn.execute(
+            "UPDATE terms SET open_question = NULL, version = version + 1"
+            " WHERE id = %s",
+            (term_id,),
+        )
+        conn.execute(
+            "INSERT INTO comments (term_id, author, body) VALUES (%s, %s, %s)",
+            (term_id, user["username"], f"Answer to open question {number}: {answer}"),
+        )
+        _log(conn, user, "answered question", term_id, f"{number}: {answer}")
+
+
+def export_glossary(conn):
+    """The glossary in the shape of customer.glossary.yaml."""
+    exported = []
+    for row in terms(conn):
+        item = {
+            key: row[key]
+            for key in ("id", "name", "definition", "owner", "status")
+        }
+        for key in ("cde", "fields", "related", "open_question", "history"):
+            if row[key] not in (None, []) or key == "fields":
+                item[key] = row[key]
+        exported.append(item)
+    return {"glossary": "customer", "version": "0.1.0", "terms": exported}

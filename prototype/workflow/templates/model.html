@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Model and contract{% endblock %}
+{% block body %}
+<h1>Model and contract</h1>
+<p>Read only. Model version {{ model.version }} ({{ model.status }}), contract version {{ contract.version }} ({{ contract.status }}).</p>
+<h2>Model</h2>
+<table>
+  <tr><th>Entity</th><th>One row per</th><th>Key</th><th>Attributes</th></tr>
+  {% for e in model.entities %}
+  <tr><td>{{ e.name }}</td><td>{{ e.description }}</td><td>{{ e['key'] | join(', ') }}</td>
+      <td>{{ e.attributes | map(attribute='name') | join(', ') }}</td></tr>
+  {% endfor %}
+</table>
+<h2>Contract</h2>
+{% for t in contract.schema %}
+<h3>{{ t.name }}</h3>
+<p>{{ t.description }}</p>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Sensitivity</th><th>Meaning</th></tr>
+  {% for f in t.properties %}
+  <tr><td>{{ f.name }}</td><td>{{ f.physicalType }}</td><td>{{ f.classification }}</td><td>{{ f.description }}</td></tr>
+  {% endfor %}
+</table>
+{% endfor %}
+{% endblock %}

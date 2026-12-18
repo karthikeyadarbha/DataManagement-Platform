@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My queue{% endblock %}
+{% block body %}
+<h1>My queue</h1>
+{% if g.user.role == 'viewer' %}<p>Viewers have nothing to act on.</p>{% else %}
+<h2>{{ 'Proposals to decide' if g.user.role == 'approver' else 'Open proposals' }}</h2>
+<ul>{% for t in proposals %}<li><a href="{{ url_for('show_term', term_id=t.id) }}">{{ t.name }}</a></li>{% else %}<li>None.</li>{% endfor %}</ul>
+{% if g.user.role == 'approver' %}
+<h2>Your terms not yet approved</h2>
+<ul>{% for t in waiting %}<li><a href="{{ url_for('show_term', term_id=t.id) }}">{{ t.name }}</a>{% if t.open_question is not none %} (waits on question {{ t.open_question }}){% endif %}</li>{% else %}<li>None.</li>{% endfor %}</ul>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ term.name }}{% endblock %}
+{% block body %}
+<h1>{{ term.name }} <span class="status {{ term.status }}">{{ term.status }}</span></h1>
+<p class="definition">{{ term.definition }}</p>
+<dl>
+  <dt>Owner</dt><dd>{{ term.owner }}</dd>
+  <dt>Critical data element</dt><dd>{{ term.cde or 'No' }}</dd>
+  <dt>Model fields</dt><dd>{{ term.fields | join(', ') or 'No field yet' }}</dd>
+  <dt>Related</dt>
+  <dd>{% for r in term.related %}{{ r.type | replace('_', ' ') }}
+      <a href="{{ url_for('show_term', term_id=r.term) }}">{{ names.get(r.term, r.term) }}</a>{{ '; ' if not loop.last }}{% else %}None{% endfor %}</dd>
+</dl>
+
+{% if question %}
+<section class="blocked">
+  <h2>Waits on open question {{ question.id }}</h2>
+  <p>{{ question.question }}</p>
+  <p>It cannot be approved until the answer is recorded.</p>
+  {% if can_decide %}
+  <form method="post" action="{{ url_for('answer', term_id=term.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Answer <textarea name="answer" required></textarea></label>
+    <button>Record answer</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if open %}
+<section>
+  <h2>Proposed change by {{ open.proposed_by }}</h2>
+  <p><b>Current:</b> {{ open.old_definition }}</p>
+  <p><b>Proposed:</b> {{ open.new_definition }}</p>
+  <p><b>Reason:</b> {{ open.reason }}</p>
+  {% if can_decide and open.proposed_by != g.user.username %}
+  <form method="post" action="{{ url_for('decide', term_id=term.id, proposal_id=open.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Reason (needed to reject or return) <textarea name="reason"></textarea></label>
+    <button name="decision" value="approve" {{ 'disabled' if question }}>Approve</button>
+    <button name="decision" value="return">Return</button>
+    <button name="decision" value="reject">Reject</button>
+  </form>
+  {% endif %}
+</section>
+{% elif can_decide and term.status == 'proposed' and not question %}
+<section>
+  <h2>Approve as it stands</h2>
+  <form method="post" action="{{ url_for('approve', term_id=term.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="version" value="{{ term.version }}">
+    <label>Note (optional) <input name="reason"></label>
+    <button>Approve</button>
+  </form>
+</section>
+{% endif %}
+
+{% if g.user.role == 'steward' and not open %}
+<section>
+  <h2>Propose a change</h2>
+  <form method="post" action="{{ url_for('propose', term_id=term.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="version" value="{{ term.version }}">
+    <label>New definition <textarea name="definition" required>{{ term.definition }}</textarea></label>
+    <label>Reason <input name="reason" required></label>
+    <button>Submit for approval</button>
+  </form>
+</section>
+{% endif %}
+
+<section>
+  <h2>Comments</h2>
+  {% for c in comments %}<p><b>{{ c.author }}</b> <small>{{ c.created_at.strftime('%d %b %Y %H:%M') }} UTC</small><br>{{ c.body }}</p>
+  {% else %}<p>No comments.</p>{% endfor %}
+  {% if g.user.role != 'viewer' %}
+  <form method="post" action="{{ url_for('comment', term_id=term.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Add a comment <textarea name="body" required></textarea></label>
+    <button>Comment</button>
+  </form>
+  {% endif %}
+</section>
+
+<section>
+  <h2>History</h2>
+  {% for h in term.history | reverse %}<p>{{ h.date }}: {{ h.decision }} by {{ h.by }}{% if h.reason %} ({{ h.reason }}){% endif %}</p>
+  {% else %}<p>Never approved.</p>{% endfor %}
+  {% for p in proposals if p.state != 'open' %}
+  <p>Proposal by {{ p.proposed_by }} {{ p.state }} by {{ p.decided_by }}: “{{ p.new_definition }}”{% if p.decision_reason %} ({{ p.decision_reason }}){% endif %}</p>
+  {% endfor %}
+</section>
+{% endblock %}

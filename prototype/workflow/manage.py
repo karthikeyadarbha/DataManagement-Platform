@@ -1,6 +1,8 @@
 """Set up the portal's database and manage users. Needs the owner password.
 
   python manage.py init          create tables, app user, load the glossary once
+  python manage.py sync          bring unapproved terms up to the glossary file,
+                                 and send new drafts of concepts and rules
   python manage.py demo-users    made-up users, password DEMO_PASSWORD
   python manage.py add-user NAME --role viewer|steward|approver [--owner ROLE]
   python manage.py export        print the glossary as YAML
@@ -20,26 +22,41 @@ import store
 
 HERE = Path(__file__).resolve().parent
 MODEL_DIR = Path(os.environ.get("MODEL_DIR", HERE.parent / "model"))
+ONTOLOGY_DIR = Path(os.environ.get("ONTOLOGY_DIR", HERE.parent / "ontology"))
+RULES_DIR = Path(os.environ.get("RULES_DIR", HERE.parent / "rules"))
 MIN_PASSWORD = 12
 
 DEMO_USERS = [
     ("viewer", "viewer", None),
     ("steward", "steward", None),
     ("approver-client", "approver", "Head of commercial client data"),
-    ("approver-coverage", "approver", "Head of commercial coverage"),
-    ("approver-lending", "approver", "Head of commercial lending"),
+    ("approver-lending", "approver", "Head of Commercial Lending"),
     ("approver-deposits", "approver", "Head of deposits"),
-    ("approver-trade", "approver", "Head of trade finance"),
+    ("approver-trade", "approver", "Head of Trade Finance"),
     ("approver-reference", "approver", "Reference data steward"),
-    ("approver-data", "approver", "Data management lead"),
+    ("approver-data", "approver", "Data Management Lead"),
+    ("approver-client-ops", "approver", "Head of Client Operations"),
+    ("approver-onboarding", "approver", "Head of Commercial Onboarding"),
+    ("approver-credit", "approver", "Head of Commercial Credit"),
+    ("approver-chief-credit", "approver", "Chief Credit Officer"),
+    ("approver-crime", "approver", "Head of Financial Crime / KYC"),
+    ("approver-private", "approver", "Head of Private Banking"),
+    ("approver-wealth", "approver", "Head of Private Wealth Advisory"),
+    ("approver-sales-ops", "approver", "Division Sales Operations Lead"),
+    ("approver-collateral", "approver", "Head of Collateral Management"),
+    ("approver-product", "approver", "Head of Product Management"),
+    ("approver-cash", "approver", "Head of Cash Management"),
+    ("approver-compliance", "approver", "Head of Compliance"),
+    ("approver-privacy", "approver", "Data Protection Officer (DPO)"),
 ]
 
 GRANTS = """
 GRANT SELECT ON users, questions TO workflow_app;
-GRANT SELECT, UPDATE ON terms TO workflow_app;
+GRANT SELECT, UPDATE ON terms, items TO workflow_app;
 GRANT SELECT, INSERT, UPDATE ON proposals TO workflow_app;
-GRANT SELECT, INSERT ON comments, log TO workflow_app;
-GRANT USAGE ON SEQUENCE proposals_id_seq, comments_id_seq, log_id_seq TO workflow_app;
+GRANT SELECT, INSERT ON comments, log, check_results, source_scans TO workflow_app;
+GRANT USAGE ON SEQUENCE proposals_id_seq, comments_id_seq, log_id_seq,
+  check_results_id_seq, source_scans_id_seq TO workflow_app;
 """
 
 
@@ -82,15 +99,156 @@ def load_glossary(conn, model_dir):
             (item["id"], item["question"], item["owner"]),
         )
     for position, term in enumerate(read("customer.glossary.yaml")["terms"]):
+        insert_term(conn, position, term)
+
+
+def insert_term(conn, position, term):
+    conn.execute(
+        "INSERT INTO terms (id, position, name, definition, owner, status,"
+        " cde, fields, related, open_question, history)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        (term["id"], position, term["name"], term["definition"],
+         term["owner"], term["status"], term.get("cde"),
+         Jsonb(term.get("fields", [])), Jsonb(term.get("related", [])),
+         term.get("open_question"), Jsonb(term.get("history", []))),
+    )
+
+
+def sync(conn, model_dir=MODEL_DIR):
+    """Bring unapproved terms up to the glossary file, without erasing anything.
+
+    An approved term is never changed. Comments, proposals and answered
+    questions stay. A changed term gets a new version, so a proposal made
+    against the old text cannot be approved over the new one.
+    Returns the IDs that were added, changed and left because they are approved.
+    """
+    glossary = yaml.safe_load(
+        (model_dir / "customer.glossary.yaml").read_text(encoding="utf-8")
+    )
+    added, changed, approved = [], [], []
+    with conn.transaction():
+        rows = conn.execute("SELECT * FROM terms FOR UPDATE").fetchall()
+        current = {row["id"]: row for row in rows}
+        for position, term in enumerate(glossary["terms"]):
+            row = current.get(term["id"])
+            wanted = {
+                "name": term["name"], "definition": term["definition"],
+                "owner": term["owner"], "cde": term.get("cde"),
+                "fields": term.get("fields", []),
+                "related": term.get("related", []),
+            }
+            if row is None:
+                insert_term(conn, position, term)
+                added.append(term["id"])
+                detail = "added"
+            else:
+                different = [k for k, v in wanted.items() if row[k] != v]
+                if not different:
+                    continue
+                if row["status"] == "approved":
+                    approved.append(term["id"])
+                    continue
+                conn.execute(
+                    "UPDATE terms SET position = %s, name = %s, definition = %s,"
+                    " owner = %s, cde = %s, fields = %s, related = %s,"
+                    " version = version + 1 WHERE id = %s",
+                    (position, wanted["name"], wanted["definition"],
+                     wanted["owner"], wanted["cde"], Jsonb(wanted["fields"]),
+                     Jsonb(wanted["related"]), term["id"]),
+                )
+                changed.append(term["id"])
+                detail = "changed " + ", ".join(different)
+            conn.execute(
+                "INSERT INTO log (username, action, term_id, detail)"
+                " VALUES ('sync', 'updated from glossary file', %s, %s)",
+                (term["id"], detail),
+            )
+    return added, changed, approved
+
+
+def review_drafts():
+    """The concepts, relations and rules in the files, as review_items builds them."""
+    sys.path.insert(0, str(MODEL_DIR))
+    import review_items
+    return review_items.load(ONTOLOGY_DIR / "customer.concepts.yaml",
+                             RULES_DIR / "bcbs239.rules.yaml", MODEL_DIR)
+
+
+def sync_items(conn, drafts=None, model_dir=MODEL_DIR, keep_submitted=False):
+    """Send the model's drafts to the portal, under the model's own account.
+
+    A new or reworded item arrives as a draft. Whatever was approved stays in
+    force until the new wording is approved. A rejected wording is not sent again.
+    keep_submitted leaves alone anything a steward has sent to its owner, for a
+    drafter whose answers can change from run to run.
+    Returns the IDs that were added and redrafted.
+    """
+    drafts = review_drafts() if drafts is None else drafts
+    model = yaml.safe_load(
+        (model_dir / "customer.model.yaml").read_text(encoding="utf-8"))
+    added, redrafted = [], []
+
+    def log(action, item_id):
         conn.execute(
-            "INSERT INTO terms (id, position, name, definition, owner, status,"
-            " cde, fields, related, open_question, history)"
-            " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-            (term["id"], position, term["name"], term["definition"],
-             term["owner"], term["status"], term.get("cde"),
-             Jsonb(term.get("fields", [])), Jsonb(term.get("related", [])),
-             term.get("open_question"), Jsonb(term.get("history", []))),
-        )
+            "INSERT INTO log (username, action, item_id)"
+            " VALUES ('model-drafter', %s, %s)", (action, item_id))
+
+    with conn.transaction():
+        for question in model["open_questions"]:
+            conn.execute(
+                "INSERT INTO questions (id, question, owner) VALUES (%s, %s, %s)"
+                " ON CONFLICT (id) DO NOTHING",
+                (question["id"], question["question"], question["owner"]))
+        current = {row["id"]: row for row in
+                   conn.execute("SELECT * FROM items FOR UPDATE").fetchall()}
+        for position, draft in enumerate(drafts):
+            row = current.get(draft["id"])
+            evidence = Jsonb([list(pair) for pair in draft["evidence"]])
+            if row is None:
+                conn.execute(
+                    "INSERT INTO items (id, position, kind, title, statement,"
+                    " drafted, evidence, owner, drafted_owner, owner_basis,"
+                    " first_batch, state, open_question, element) VALUES (%s, %s,"
+                    " %s, %s, %s, %s, %s, %s, %s, %s, %s, 'drafted', %s, %s)",
+                    (draft["id"], position, draft["kind"], draft["title"],
+                     draft["statement"], draft["statement"], evidence,
+                     draft["owner"], draft["owner"], draft["owner_basis"],
+                     draft["first_batch"], draft["open_question"],
+                     draft.get("element")))
+                added.append(draft["id"])
+                log("drafted", draft["id"])
+                continue
+            if keep_submitted and row["state"] == "submitted":
+                continue
+            wording = draft["statement"]
+            new_wording = (wording != row["drafted"]
+                           and wording not in row["rejected"])
+            if new_wording:
+                conn.execute(
+                    "UPDATE items SET title = %s, statement = %s, drafted = %s,"
+                    " evidence = %s, state = %s, checked_by = NULL,"
+                    " open_question = %s, element = %s, version = version + 1"
+                    " WHERE id = %s",
+                    (draft["title"], wording, wording, evidence,
+                     "approved" if wording == row["approved"] else "drafted",
+                     draft["open_question"], draft.get("element"), draft["id"]))
+                redrafted.append(draft["id"])
+                log("redrafted", draft["id"])
+            elif row["state"] == "drafted":
+                # Keep what the steward checks against up to date.
+                conn.execute("UPDATE items SET evidence = %s WHERE id = %s",
+                             (evidence, draft["id"]))
+            # A correction of the owners file reaches items still in draft.
+            # A new mapping brings its element's owner with it.
+            moved = (draft["owner"] != row["drafted_owner"]
+                     or (new_wording and draft["kind"] == "mapping"))
+            if moved and (new_wording or row["state"] == "drafted"):
+                conn.execute(
+                    "UPDATE items SET owner = %s, drafted_owner = %s,"
+                    " owner_basis = %s, version = version + 1 WHERE id = %s",
+                    (draft["owner"], draft["owner"], draft["owner_basis"],
+                     draft["id"]))
+    return added, redrafted
 
 
 def add_user(conn, username, role, owner, password, iterations=store.ITERATIONS):
@@ -113,6 +271,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init")
     commands.add_parser("demo-users")
+    commands.add_parser("sync")
     commands.add_parser("export")
     new = commands.add_parser("add-user")
     new.add_argument("username")
@@ -124,6 +283,13 @@ def main(argv=None):
     with owner_connection() as conn:
         if args.command == "init":
             print("Glossary loaded." if init(conn) else "Database already set up.")
+        elif args.command == "sync":
+            added, changed, approved = sync(conn)
+            print(f"Added {len(added)}, changed {len(changed)} term(s).")
+            if approved:
+                print("Approved, so left as they are: " + ", ".join(approved))
+            added, redrafted = sync_items(conn)
+            print(f"Drafts for review: {len(added)} new, {len(redrafted)} reworded.")
         elif args.command == "demo-users":
             password = os.environ.get("DEMO_PASSWORD", "")
             for username, role, owner in DEMO_USERS:

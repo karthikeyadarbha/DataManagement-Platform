@@ -56,6 +56,8 @@ _DUMMY_HASH = hash_password("not-a-real-password")
 
 def authenticate(conn, username, password):
     user = find_user(conn, username)
+    if user and user["role"] == "drafter":
+        user = None  # the model's account: it never signs in
     # Hash even for an unknown name, so timing does not reveal who exists.
     matches = password_matches(
         password, user["password_hash"] if user else _DUMMY_HASH
@@ -69,10 +71,11 @@ def find_user(conn, username):
     ).fetchone()
 
 
-def _log(conn, user, action, term_id=None, detail=""):
+def _log(conn, user, action, term_id=None, detail="", item_id=None):
     conn.execute(
-        "INSERT INTO log (username, action, term_id, detail) VALUES (%s, %s, %s, %s)",
-        (user["username"], action, term_id, detail),
+        "INSERT INTO log (username, action, term_id, detail, item_id)"
+        " VALUES (%s, %s, %s, %s, %s)",
+        (user["username"], action, term_id, detail, item_id),
     )
 
 
@@ -278,4 +281,235 @@ def export_glossary(conn):
             if row[key] not in (None, []) or key == "fields":
                 item[key] = row[key]
         exported.append(item)
-    return {"glossary": "customer", "version": "0.1.0", "terms": exported}
+    return {"glossary": "customer", "version": "0.2.0", "terms": exported}
+
+
+# --- concepts, relations and rules ----------------------------------------
+# drafted (by the model) -> submitted (by a steward) -> approved (by the owner).
+# The owner can send it back; either of them can reject it.
+
+def items(conn):
+    return conn.execute(
+        "SELECT * FROM items ORDER BY first_batch DESC, position"
+    ).fetchall()
+
+
+def item(conn, item_id, lock=False):
+    query = "SELECT * FROM items WHERE id = %s"
+    if lock:
+        query += " FOR UPDATE"
+    return conn.execute(query, (item_id,)).fetchone()
+
+
+def latest_checks(conn):
+    """The last result of each rule's check, by rule ID."""
+    rows = conn.execute(
+        "SELECT DISTINCT ON (rule_id) * FROM check_results"
+        " ORDER BY rule_id, id DESC").fetchall()
+    return {row["rule_id"]: row for row in rows}
+
+
+def latest_scan(conn):
+    """Every source as the last run of the scan found it."""
+    return conn.execute(
+        "SELECT * FROM source_scans WHERE run_at ="
+        " (SELECT max(run_at) FROM source_scans) ORDER BY id").fetchall()
+
+
+def owner_roles(conn):
+    return [r["owner_role"] for r in conn.execute(
+        "SELECT DISTINCT owner_role FROM users WHERE role = 'approver'"
+        " ORDER BY owner_role")]
+
+
+def _locked_item(conn, item_id, seen_version):
+    current = item(conn, item_id, lock=True)
+    if current is None:
+        raise Refused("No such item.")
+    if current["version"] != seen_version:
+        raise Refused("The item changed since you opened it. Check it again.")
+    return current
+
+
+def _save_item(conn, user, current, action, reason, **changes):
+    """Write the change, its place in the item's history and the log entry."""
+    changes["history"] = Jsonb(current["history"] + [{
+        "date": date.today().isoformat(), "by": user["username"],
+        "decision": action, "reason": reason,
+    }])
+    if "rejected" in changes:
+        changes["rejected"] = Jsonb(changes["rejected"])
+    columns = ", ".join(f"{name} = %s" for name in changes)
+    conn.execute(
+        f"UPDATE items SET {columns}, version = version + 1 WHERE id = %s",
+        (*changes.values(), current["id"]),
+    )
+    _log(conn, user, action, detail=reason, item_id=current["id"])
+
+
+def submit_item(conn, user, item_id, statement, owner, note, seen_version):
+    """A steward has checked the draft, and may have corrected it."""
+    _require_role(user, "steward")
+    statement = _text((statement or "").replace("\r\n", "\n"), "the wording")
+    if item_id.startswith(MAPPING):
+        raise Refused("Choose the element for a mapping.")
+    note = (note or "").strip()
+    with conn.transaction():
+        current = _locked_item(conn, item_id, seen_version)
+        if current["state"] == "submitted":
+            raise Refused("This item is already waiting for its owner.")
+        if statement == current["approved"]:
+            raise Refused("This wording is already approved.")
+        if current["state"] != "drafted" and statement == current["statement"]:
+            raise Refused("The wording has not changed.")
+        if owner not in owner_roles(conn):
+            raise Refused("Choose an owner role that has an approver.")
+        corrected = statement != current["statement"]
+        _save_item(
+            conn, user, current,
+            "corrected and submitted" if corrected else "checked and submitted",
+            note, statement=statement, owner=owner, state="submitted",
+            checked_by=user["username"])
+
+
+def _refuse_wording(conn, user, current, reason):
+    """Remember a rejected wording. Anything approved before stays in force."""
+    refused = [w for w in (current["statement"], current["drafted"])
+               if w != current["approved"]]
+    changes = {"rejected": current["rejected"] + refused, "state": "rejected"}
+    if current["approved"] is not None:
+        changes.update(state="approved", statement=current["approved"],
+                       element=current["approved_element"])
+    _save_item(conn, user, current, "rejected", reason, **changes)
+
+
+def reject_item(conn, user, item_id, reason, seen_version):
+    """A steward turns down a draft before it reaches the owner."""
+    _require_role(user, "steward")
+    reason = _text(reason, "a reason")
+    with conn.transaction():
+        current = _locked_item(conn, item_id, seen_version)
+        if current["state"] != "drafted":
+            raise Refused("Only a draft that is waiting for a check can be rejected.")
+        _refuse_wording(conn, user, current, reason)
+
+
+def decide_item(conn, user, item_id, decision, reason, seen_version):
+    """The owner's decision: approve, return or reject."""
+    if decision not in ("approve", "return", "reject"):
+        raise Refused("Unknown decision.")
+    reason = (reason or "").strip()
+    with conn.transaction():
+        current = _locked_item(conn, item_id, seen_version)
+        _require_owner(user, current)
+        if current["state"] != "submitted":
+            raise Refused("A steward has to check and submit this first.")
+        if current["checked_by"] == user["username"]:
+            raise Forbidden("You cannot decide on your own submission.")
+        if decision == "approve":
+            if current["open_question"] is not None:
+                raise Refused(
+                    f"This item waits on open question {current['open_question']}."
+                    " Record the answer first.")
+            _save_item(conn, user, current, "approved", reason,
+                       state="approved", approved=current["statement"],
+                       approved_element=current["element"])
+        elif decision == "return":
+            _save_item(conn, user, current, "returned",
+                       _text(reason, "a reason"), state="drafted")
+        else:
+            _refuse_wording(conn, user, current, _text(reason, "a reason"))
+
+
+# --- mappings of source columns to critical data elements --------------------
+
+MAPPING = "mapping:"
+NO_ELEMENT = "none"
+
+
+def elements(conn):
+    """{CDE ID: term row} for the elements in the division register."""
+    return {row["cde"]: row for row in conn.execute(
+        "SELECT cde, name, definition, owner FROM terms"
+        " WHERE cde LIKE 'CDE-%' ORDER BY cde")}
+
+
+def mapping_id(source_id, column):
+    return f"{MAPPING}{source_id}.{column}"
+
+
+def mapping_wording(column, system, element_id, element_name=None):
+    if element_id == NO_ELEMENT:
+        return (f"Column {column} in the {system} holds no critical data element"
+                " in the register.")
+    return f"Column {column} in the {system} holds {element_id} {element_name}."
+
+
+def mapping_owner(element, system_owner):
+    """(owner role, why): the element's owner, or else the system's."""
+    if element:
+        return element["owner"], "Owns the element."
+    return system_owner, "Owns the system, as no element is mapped."
+
+
+def submit_mapping(conn, user, item_id, element_id, note, seen_version):
+    """A steward has checked a mapping, and may have chosen another element."""
+    _require_role(user, "steward")
+    note = (note or "").strip()
+    with conn.transaction():
+        current = _locked_item(conn, item_id, seen_version)
+        if current["kind"] != "mapping":
+            raise Refused("This item is not a mapping.")
+        if current["state"] == "submitted":
+            raise Refused("This item is already waiting for its owner.")
+        known = elements(conn)
+        if element_id != NO_ELEMENT and element_id not in known:
+            raise Refused("Choose an element from the list.")
+        source_id, column = item_id[len(MAPPING):].split(".", 1)
+        source = next((s for s in latest_scan(conn)
+                       if s["source_id"] == source_id), None)
+        if source is None:
+            raise Refused("This source is no longer in the register.")
+        element = known.get(element_id)
+        statement = mapping_wording(column, source["name"], element_id,
+                                    element and element["name"])
+        if statement == current["approved"]:
+            raise Refused("This mapping is already approved.")
+        if current["state"] != "drafted" and statement == current["statement"]:
+            raise Refused("The mapping has not changed.")
+        owner, basis = mapping_owner(element, source["owner"])
+        if owner not in owner_roles(conn):
+            raise Refused("The element's owner role has no approver.")
+        corrected = element_id != current["element"]
+        _save_item(
+            conn, user, current,
+            "corrected and submitted" if corrected else "checked and submitted",
+            note, statement=statement, element=element_id, owner=owner,
+            owner_basis=basis, state="submitted", checked_by=user["username"])
+
+
+def mappings(conn):
+    """{(source ID, column): the mapping item}."""
+    rows = conn.execute("SELECT * FROM items WHERE kind = 'mapping'").fetchall()
+    return {tuple(row["id"][len(MAPPING):].split(".", 1)): row for row in rows}
+
+
+def gap_inputs(conn):
+    """(elements, mappings, latest scan) in the shape gap_report.build takes."""
+    found = [{"id": cde, "name": row["name"], "owner": row["owner"]}
+             for cde, row in elements(conn).items()]
+    rows = [{"source_id": source, "column": column, "element": m["element"],
+             "approved_element": m["approved_element"], "state": m["state"]}
+            for (source, column), m in mappings(conn).items()]
+    return found, rows, latest_scan(conn)
+
+
+def answer_item_question(conn, user, item_id, answer, seen_version):
+    with conn.transaction():
+        current = _locked_item(conn, item_id, seen_version)
+        _require_owner(user, current)
+        if current["open_question"] is None:
+            raise Refused("This item has no open question.")
+        answer = _text(answer, "the answer")
+        _save_item(conn, user, current, "answered question",
+                   f"{current['open_question']}: {answer}", open_question=None)

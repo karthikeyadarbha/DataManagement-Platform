@@ -139,20 +139,20 @@ Any identifier may be blank in any source. The local client number and name may 
 
 ### Holding fields
 
-All of these are proposals.
+All of these are proposals. IDs starting CDE- are in the division register; those starting CUS-CDE- are specific to this product.
 
 | Field | Lending | Deposits | Trade | Critical element |
 | --- | --- | --- | --- | --- |
 | holding_id | Loan or facility number | Account number | Trade or guarantee number | |
 | local_client_id | Yes | Yes | Yes | |
 | product_type | commercial or personal | current or term | trade or guarantee | |
-| currency | Yes | Yes | Yes | CDE-16 (lending) |
-| outstanding balance | Yes | | | CDE-12 |
-| credit limit | Yes | | | CDE-13 |
-| balance | | Yes | | CDE-18 |
-| trade exposure | | | Yes | CDE-20 |
-| as_of_date | Yes | Yes | Yes | CDE-17, CDE-19 |
-| days past due, risk grade | Yes | | | CDE-14, CDE-15 |
+| currency | Yes | Yes | Yes | CUS-CDE-16 (lending) |
+| outstanding balance | Yes | | | CDE-014 |
+| credit limit | Yes | | | CUS-CDE-13 |
+| balance | | Yes | | CUS-CDE-18 |
+| trade exposure | | | Yes | CUS-CDE-20 |
+| as_of_date | Yes | Yes | Yes | CUS-CDE-17, CUS-CDE-19 |
+| days past due, risk grade | Yes | | | CUS-CDE-14, CDE-016 |
 | person_id | Personal loans only | | | |
 
 Amounts are whole numbers in minor units (cents or pence), in their own currency.
@@ -189,4 +189,4 @@ It has no local client numbers, so each loan, account and trade is matched as if
 | 5 | Does exposure mean outstanding balance, limit or net of provisions, and does it include trade? | Head of commercial lending, with the trade owner (SM-6) |
 | 6 | Do unmatched exposure lines block the load? | Owner of the reconciliation rule |
 | 7 | Is `exposure_line` part of the published product? | Product squad, with our review |
-| 8 | Is country and status Internal (document 02) or Confidential (document 03)? | Data management lead (SM-3) |
+| 8 | Is country and status INTERNAL (document 02) or CONFIDENTIAL-COMM (document 03)? | Data management lead (SM-3) |

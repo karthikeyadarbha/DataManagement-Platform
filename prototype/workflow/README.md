@@ -109,15 +109,35 @@ The made-up users all use the `DEMO_PASSWORD` value in `.env`. To change it, edi
 | --- | --- |
 | `viewer` | Read |
 | `steward` | Comment and propose changes |
-| `approver-client`, `-coverage`, `-lending`, `-deposits`, `-trade`, `-reference`, `-data` | Decide terms in that area |
+| `approver-client`, `-lending`, `-deposits`, `-trade`, `-reference`, `-data` | Decide the product's own terms in that area |
+| `approver-client-ops`, `-onboarding`, `-credit`, `-chief-credit`, `-crime`, `-private`, `-wealth`, `-sales-ops`, `-collateral`, `-product`, `-cash`, `-compliance`, `-privacy` | Decide terms owned by that division register role |
 
 A real user: `docker compose run --rm init python manage.py add-user NAME --role steward`. Approvers also need `--owner "Head of deposits"`.
 
 ## Try the flow
 
 1. Sign in as `steward`, open **Legal name**, change the definition, give a reason and submit.
-2. Sign out, sign in as `approver-client`, open **My queue** and decide.
+2. Sign out, sign in as `approver-onboarding`, open **My queue** and decide.
 3. Open **Log** to see both steps.
+
+## Review concepts, relations and rules
+
+**Review** lists 46 items a model drafted, besides the source mappings: the ontology's concepts, relations and rules, and the rules drafted from BCBS 239. None is approved.
+
+1. Sign in as `steward`, open an item from **My queue** and read the evidence. Correct the wording or owner role if needed, then **Send to owner**, or reject the draft.
+2. Sign in as the owner's approver, for example `approver-lending`, and approve, return or reject it.
+
+- A draft cannot be approved until a steward has sent it. The model's account, `model-drafter`, cannot sign in.
+- Approved wording stays in force until a new wording is approved. A rejected wording is not drafted again.
+- Concepts and relations that depend on an open question need its answer first.
+- Correcting the wording changes what is approved, not the ontology or rules files. Update those files to match.
+- Approving a rule does not run it. Eight rules have a check, run with [../checks/](../checks/README.md); **Check results** shows the last result of each.
+
+Proposed owner roles are in [../model/customer.owners.yaml](../model/customer.owners.yaml). No one has confirmed them. Send new or changed drafts to the portal with the `sync` command below.
+
+## Sources
+
+**Sources** shows the source register, what the last scan of each system found, and which critical data element each column is drafted or approved to hold. Run the scan and the drafting from [../assessment/](../assessment/README.md). Mappings are reviewed under **Review**, like concepts and rules. **Gap report** lists which systems hold each critical data element, from approved mappings only.
 
 ## Backups
 
@@ -131,6 +151,17 @@ docker compose up -d
 ```
 
 `down -v` deletes the current data, so take a fresh dump first. The restore prints `role "workflow_app" does not exist` errors. They are expected: the last command recreates that user and its permissions.
+
+## Bring the portal up to changed files
+
+`init` loads the glossary only once. After the file changes:
+
+```sh
+docker compose build init web
+docker compose run --rm init python manage.py sync
+```
+
+It also sends new and reworded concepts, relations and rules to the review. For the glossary, it adds new terms and updates unapproved ones. Approved terms, comments, proposals and answered questions are left alone, and every change is logged. A proposal made against old text can then only be returned or rejected.
 
 ## Export for developers
 

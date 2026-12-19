@@ -2,6 +2,7 @@
 
 import os
 import secrets
+import sys
 from functools import wraps
 from pathlib import Path
 
@@ -27,6 +28,9 @@ def create_app(connect=store.connect):
     model_dir = Path(os.environ.get("MODEL_DIR", HERE.parent / "model"))
     contract_path = Path(os.environ.get(
         "CONTRACT_PATH", HERE.parent / "contract" / "customer.odcs.yaml"))
+
+    sys.path.append(str(model_dir))  # the gap report is shared with the assistant
+    import gap_report
 
     def db():
         if "db" not in g:
@@ -184,6 +188,118 @@ def create_app(connect=store.connect):
         return act(term_id, "Decision recorded.", store.decide, proposal_id,
                    request.form.get("decision"), request.form.get("reason"))
 
+    # --- concepts, relations and rules ------------------------------------
+
+    def find_item(item_id):
+        item = store.item(db(), item_id)
+        if item is None:
+            abort(404)
+        return item
+
+    def act_on_item(item_id, message, action, *args):
+        find_item(item_id)
+        try:
+            action(db(), g.user, item_id, *args, seen_version())
+            flash(message, "ok")
+        except store.Refused as refused:
+            flash(str(refused), "bad")
+        except store.Forbidden as forbidden:
+            abort(403, str(forbidden))
+        return redirect(url_for("show_item", item_id=item_id))
+
+    @app.get("/review")
+    @signed_in
+    def review():
+        kind = request.args.get("kind", "")
+        state = request.args.get("state", "")
+        rows = store.items(db())
+        shown = [r for r in rows
+                 if kind in ("", r["kind"]) and state in ("", r["state"])]
+        return render_template(
+            "review.html", items=shown, kind=kind, state=state,
+            kinds=sorted({r["kind"] for r in rows}),
+            approved=sum(r["approved"] is not None for r in rows),
+            total=len(rows))
+
+    @app.get("/review/<item_id>")
+    @signed_in
+    def show_item(item_id):
+        item = find_item(item_id)
+        question = (store.question(db(), item["open_question"])
+                    if item["open_question"] is not None else None)
+        # Approvals made straight into the log, outside this review.
+        outside = []
+        if item["kind"] == "quality rule":
+            outside = db().execute(
+                "SELECT * FROM log WHERE action = 'approved rule'"
+                " AND detail LIKE %s ORDER BY id",
+                (item_id.split(":", 1)[1] + ":%",)).fetchall()
+        check = (store.latest_checks(db()).get(item_id.split(":", 1)[1])
+                 if item["kind"] == "quality rule" else None)
+        elements = (store.elements(db()).values()
+                    if item["kind"] == "mapping" else [])
+        return render_template(
+            "item.html", item=item, question=question, outside=outside,
+            elements=elements,
+            check=check,
+            owners=store.owner_roles(db()),
+            can_decide=(g.user["role"] == "approver"
+                        and g.user["owner_role"] == item["owner"]))
+
+    @app.post("/review/<item_id>/submit")
+    @signed_in
+    def submit_item(item_id):
+        return act_on_item(item_id, "Sent to the owner.", store.submit_item,
+                           request.form.get("statement"),
+                           request.form.get("owner"), request.form.get("note"))
+
+    @app.post("/review/<item_id>/map")
+    @signed_in
+    def map_item(item_id):
+        return act_on_item(item_id, "Sent to the owner.", store.submit_mapping,
+                           request.form.get("element"), request.form.get("note"))
+
+    @app.post("/review/<item_id>/reject")
+    @signed_in
+    def reject_item(item_id):
+        return act_on_item(item_id, "Draft rejected.", store.reject_item,
+                           request.form.get("reason"))
+
+    @app.post("/review/<item_id>/decide")
+    @signed_in
+    def decide_item(item_id):
+        return act_on_item(item_id, "Decision recorded.", store.decide_item,
+                           request.form.get("decision"),
+                           request.form.get("reason"))
+
+    @app.post("/review/<item_id>/answer")
+    @signed_in
+    def answer_item(item_id):
+        return act_on_item(item_id, "Answer recorded.",
+                           store.answer_item_question,
+                           request.form.get("answer"))
+
+    @app.get("/checks")
+    @signed_in
+    def checks():
+        owners = {i["id"].split(":", 1)[1]: i for i in store.items(db())
+                  if i["kind"] == "quality rule"}
+        return render_template(
+            "checks.html", results=store.latest_checks(db()).values(),
+            rules=owners)
+
+    @app.get("/sources")
+    @signed_in
+    def sources():
+        return render_template("sources.html", sources=store.latest_scan(db()),
+                               mappings=store.mappings(db()))
+
+    @app.get("/gaps")
+    @signed_in
+    def gaps():
+        return render_template(
+            "gaps.html", report=gap_report.build(*store.gap_inputs(db())))
+
     @app.get("/queue")
     @signed_in
     def queue():
@@ -196,8 +312,15 @@ def create_app(connect=store.connect):
                        if r["status"] == "proposed" and not r["open_proposal"]]
         elif g.user["role"] == "steward":
             proposals = [r for r in rows if r["open_proposal"]]
+        drafts = []
+        if g.user["role"] == "approver":
+            drafts = [i for i in store.items(db())
+                      if i["state"] == "submitted"
+                      and i["owner"] == g.user["owner_role"]]
+        elif g.user["role"] == "steward":
+            drafts = [i for i in store.items(db()) if i["state"] == "drafted"]
         return render_template("queue.html", proposals=proposals,
-                               waiting=waiting)
+                               waiting=waiting, drafts=drafts)
 
     @app.get("/model")
     @signed_in

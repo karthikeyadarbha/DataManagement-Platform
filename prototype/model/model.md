@@ -2,7 +2,7 @@
 
 Generated from `customer.model.yaml` by `model_tool.py --write`. Do not edit.
 
-Version 0.1.0, status: draft.
+Version 0.2.0, status: draft.
 
 ```mermaid
 erDiagram

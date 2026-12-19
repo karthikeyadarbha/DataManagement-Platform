@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Sources{% endblock %}
+{% block body %}
+<h1>Sources</h1>
+<p>The source register and what the last scan found. The scan keeps names and counts, never values. Owner roles are proposed.</p>
+{% if sources %}<p>Last scan: {{ sources[0].run_at.strftime('%d %b %Y %H:%M') }} UTC.</p>
+<table>
+  <tr><th>System</th><th>Type</th><th>Owner role</th><th>Data leaves by</th><th>Rows</th></tr>
+  {% for s in sources %}
+  <tr><td><a href="#{{ s.source_id }}">{{ s.name }}</a></td><td>{{ s.type }}</td><td>{{ s.owner }}</td>
+      <td>{{ s.leaves_by }}, {{ s.frequency }}</td><td>{{ s.row_count if s.row_count is not none else 'not scanned' }}</td></tr>
+  {% endfor %}
+</table>
+{% for s in sources %}
+<section id="{{ s.source_id }}">
+  <h2>{{ s.name }}</h2>
+  {% if s.problem %}<p class="flash bad">Not scanned: {{ s.problem }}</p>{% else %}
+  <table>
+    <tr><th>Column</th><th>Type</th><th>Blank</th><th>Different values</th><th>Rows sharing a value</th><th>Holds (critical data element)</th></tr>
+    {% for c in s['columns'] %}
+    <tr><td>{{ c.name }}</td><td>{{ c.type }}</td><td>{{ c.blank }}</td><td>{{ c.distinct }}</td><td>{{ c.repeated }}</td>
+      <td>{% set m = mappings.get((s.source_id, c.name)) %}{% if m %}<a href="{{ url_for('show_item', item_id=m.id) }}">{{ m.element }}</a> <span class="status {{ m.state }}">{{ m.state }}</span>{% else %}not drafted{% endif %}</td></tr>
+    {% endfor %}
+  </table>{% endif %}
+</section>
+{% endfor %}
+{% else %}<p>Nothing has been scanned.</p>{% endif %}
+{% endblock %}

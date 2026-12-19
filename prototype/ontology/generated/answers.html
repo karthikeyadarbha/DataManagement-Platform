@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Customer ontology: thin slice</title>
+<style>
+:root { color-scheme: light dark; --line: #8886; --ink: #222; --bg: #fff; --open: #f59e0b; }
+@media (prefers-color-scheme: dark) { :root { --ink: #eee; --bg: #121212; } }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 1000px; margin: 0 auto; padding: 24px; color: var(--ink); background: var(--bg); }
+.note { background: #f59e0b26; padding: 8px 12px; border-radius: 6px; }
+svg { width: 100%; height: auto; margin: 12px 0; }
+polyline { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: .7; }
+.hollow { fill: var(--bg); stroke: var(--ink); } .solid { fill: var(--ink); }
+rect.box { fill: #2563eb1f; stroke: #2563eb; } rect.open { fill: #f59e0b26; stroke: var(--open); stroke-width: 2; }
+text { fill: var(--ink); } .name { text-anchor: middle; font-weight: 600; font-size: 15px; } .rel { font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
+.answer { font-size: 17px; }
+</style></head><body>
+<h1>Customer ontology: thin slice</h1>
+<p class="note">Draft. Concepts and definitions are proposals that no owner has approved. The rules are statements; nothing checks data against them.</p>
+<svg viewBox="0 0 960 600" role="img" aria-label="Customer concepts">
+<defs><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1L11 6L1 11z" class="hollow"/></marker><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="solid"/></marker></defs>
+<polyline points="250,380 250,348 490,348 490,316" marker-end="url(#open)"/>
+<polyline points="140,500 140,468 250,468 250,436" marker-end="url(#open)"/>
+<polyline points="370,500 370,468 250,468 250,436" marker-end="url(#open)"/>
+<polyline points="570,380 570,348 490,348 490,316" marker-end="url(#open)"/>
+<polyline points="820,380 820,348 490,348 490,316" marker-end="url(#open)"/>
+<polyline points="490,140 490,76" marker-end="url(#arrow)"/>
+<text x="498" y="112" class="rel">describes</text>
+<polyline points="490,260 490,196" marker-end="url(#arrow)"/>
+<text x="498" y="232" class="rel">recorded under</text>
+<polyline points="370,556 370,585 945,585 945,48 920,48" marker-end="url(#arrow)"/>
+<text x="760" y="577" class="rel">borrowed by</text>
+<polyline points="720,48 590,48" marker-end="url(#arrow)"/>
+<text x="624" y="40" class="rel">linked to</text>
+<polyline points="160,76 160,288 390,288" marker-end="url(#arrow)"/>
+<text x="176" y="280" class="rel">arises from</text>
+<polyline points="260,48 390,48" marker-end="url(#arrow)"/>
+<text x="296" y="40" class="rel">owed by</text>
+<rect x="390" y="20" width="200" height="56" rx="8" class="box"/>
+<text x="490" y="54" class="name">Commercial client</text>
+<rect x="390" y="140" width="200" height="56" rx="8" class="box"/>
+<text x="490" y="174" class="name">Source client record</text>
+<rect x="390" y="260" width="200" height="56" rx="8" class="box"/>
+<text x="490" y="294" class="name">Holding</text>
+<rect x="150" y="380" width="200" height="56" rx="8" class="box"/>
+<text x="250" y="414" class="name">Loan</text>
+<rect x="40" y="500" width="200" height="56" rx="8" class="box"/>
+<text x="140" y="534" class="name">Commercial loan</text>
+<rect x="270" y="500" width="200" height="56" rx="8" class="box"/>
+<text x="370" y="534" class="name">Personal loan</text>
+<rect x="470" y="380" width="200" height="56" rx="8" class="box"/>
+<text x="570" y="414" class="name">Deposit account</text>
+<rect x="720" y="380" width="200" height="56" rx="8" class="open"/>
+<text x="820" y="414" class="name">Trade or guarantee</text>
+<rect x="720" y="20" width="200" height="56" rx="8" class="box"/>
+<text x="820" y="54" class="name">Person</text>
+<rect x="60" y="20" width="200" height="56" rx="8" class="open"/>
+<text x="160" y="54" class="name">Exposure</text>
+</svg>
+<p>A hollow arrowhead means “is a kind of”. An amber box waits on an open question.</p>
+<h2>Rules</h2>
+<table><tr><th>Rule, as proposed</th></tr><tr><td>A client record describes at most one client at a time.</td></tr><tr><td>A commercial loan sits under one client record.</td></tr><tr><td>A deposit account sits under one client record.</td></tr><tr><td>A trade sits under one client record.</td></tr><tr><td>A personal loan has one borrower.</td></tr><tr><td>A borrower is linked to at least one commercial client.</td></tr><tr><td>Each exposure comes from one holding.</td></tr><tr><td>Exposure has at most one client. Unmatched exposure has none yet.</td></tr></table>
+<h2>1. Which fields hold confidential or restricted client data?</h2>
+<p class="answer">14 fields in the contract are classified above internal. But 9 fields in tables the contract does not publish carry the same business term as one of them, and have no classification.</p>
+<table><tr><th>Classified field</th><th>Class</th></tr>
+<tr><td>client_360.currency</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>client_360.deposit_as_of_date</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>client_360.deposit_total</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>client_360.exposure_as_of_date</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>client_360.exposure_total</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>client_360.personal_exposure_total</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>client_360.personal_loan_count</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>golden_client.country</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>golden_client.legal_name</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>golden_client.lei</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>golden_client.registration_number</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>golden_client.status</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>golden_client.tax_id</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>match_decision.decided_by</td><td>CONFIDENTIAL-COMM</td></tr>
+</table>
+<table><tr><th>Unclassified field</th><th>Same term as</th><th>Classified elsewhere as</th></tr>
+<tr><td>exposure_line.exposure_amount</td><td>Exposure</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>holding.balance</td><td>Deposit balance</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>holding.currency</td><td>Exposure currency</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>holding.product_type</td><td>Personal loan</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>source_client.country</td><td>Country of incorporation</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>source_client.lei</td><td>Legal Entity Identifier (LEI)</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>source_client.name</td><td>Corporate Legal Name</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>source_client.registration_number</td><td>Registration number</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>source_client.tax_id</td><td>Tax Identification Number</td><td>CONFIDENTIAL-COMM</td></tr>
+</table>
+<h2>2. Which holdings count towards a client&#x27;s exposure?</h2>
+<p class="answer">Counted: Commercial loan, Personal loan. Not counted: Deposit account. Not decided: Trade or guarantee.</p>
+<table><tr><th>Holding</th><th>Counts</th><th>Why</th></tr>
+<tr><td>Commercial loan</td><td>yes</td><td>Lending exposure in client_360.</td></tr>
+<tr><td>Personal loan</td><td>yes</td><td>Decision D17, shown as marked personal.</td></tr>
+<tr><td>Trade or guarantee</td><td>undecided</td><td>The exposure definition does not say.</td></tr>
+<tr><td>Deposit account</td><td>no</td><td>Reported separately as deposit_total.</td></tr>
+</table>
+<h2>3. What is affected if the definition of exposure changes?</h2>
+<p class="answer">11 fields, rules, terms and concepts to look at. These follow links between terms, fields and open questions; the model holds no field-level lineage.</p>
+<table><tr><th>Kind</th><th>Item</th></tr>
+<tr><td>Concept</td><td>Trade or guarantee</td></tr>
+<tr><td>Field</td><td>client_360.exposure_total</td></tr>
+<tr><td>Field</td><td>exposure_line.exposure_amount</td></tr>
+<tr><td>Field of a counted holding (to check)</td><td>client_360.personal_exposure_total</td></tr>
+<tr><td>Field of a counted holding (to check)</td><td>client_360.personal_loan_count</td></tr>
+<tr><td>Field of a counted holding (to check)</td><td>holding.product_type</td></tr>
+<tr><td>Field of a waiting term</td><td>holding.outstanding_balance</td></tr>
+<tr><td>Field of a waiting term</td><td>holding.trade_exposure</td></tr>
+<tr><td>Quality rule</td><td>CUS-REC-01</td></tr>
+<tr><td>Term waiting on the same question</td><td>Trade exposure</td></tr>
+<tr><td>Term waiting on the same question</td><td>Utilized Credit Balance</td></tr>
+</table>
+<h2>4. What connects a person&#x27;s loan to a company?</h2>
+<p class="answer">Personal loan borrowed by Person then Person linked to Commercial client. The last step is not settled: How is a person linked to a company, and what if there are two? (Head of commercial lending)</p>
+<table><tr><th>From</th><th>Relation</th><th>To</th></tr>
+<tr><td>Personal loan</td><td>borrowed by</td><td>Person</td></tr>
+<tr><td>Person</td><td>linked to</td><td>Commercial client</td></tr>
+</table>
+</body></html>

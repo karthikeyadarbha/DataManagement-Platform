@@ -65,7 +65,7 @@ Each `match_decision` row also records the rule used, the score, who decided and
 
 Every row keeps its history, so a wrong merge can be reversed without losing the trail. Every row carries its load ID and load time, so any figure traces to the one load that produced it. Amounts keep their source currency. One agreed rate table converts them; the rate source is an open decision (Annex J).
 
-The LEI is the global 20-character company code. Country codes use the two-letter ISO list. Tax IDs are restricted, as set out under access. The full field list lives in the product's data contract.
+The LEI is the global 20-character company code. Country codes use the two-letter ISO list. Tax IDs are masked, as set out under access. The full field list lives in the product's data contract.
 
 ## Quality checks and certification: what must pass before anyone relies on it
 
@@ -96,13 +96,15 @@ AI-CERTIFIED adds a named AI use case and a named reviewer. Proposal: a failing 
 
 ## Access and masking: who sees what
 
-Access follows the class of each column, not the table it sits in. Restricted values stay masked for everyone outside the steward and audit roles.
+Access follows the class of each column, not the table it sits in. Tax ID has one rule of its own, on top of its class: it stays masked for everyone outside the steward and audit roles.
 
 | Column class | Examples | Who reads it in the trial | Shown to other roles |
 | --- | --- | --- | --- |
-| Restricted | Tax ID | Stewards and the audit role | Last four characters only |
-| Confidential | Legal name, exposure, balances | Relationship managers, credit analysts, executives | Not visible |
-| Internal | Country, segment, status | All trial roles | Full value |
+| CONFIDENTIAL-COMM, with the Tax ID rule | Tax ID | Stewards and the audit role | Last four characters only |
+| CONFIDENTIAL-COMM | Legal name, exposure, balances | Relationship managers, credit analysts, executives | Not visible |
+| INTERNAL | Country, segment, status | All trial roles | Full value |
+
+The class names are those of the division charter (CPB-DG-STD-001, a draft). The data contract currently classes country and status CONFIDENTIAL-COMM, so which class applies to those two is still open.
 
 How the trial enforces this:
 

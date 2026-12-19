@@ -4,7 +4,7 @@ Design record for the Commercial Data Management Platform trial: the platform de
 
 ## Run the prototypes
 
-Each needs Docker Desktop and has its own steps.
+Each has its own steps. The portal and spike need Docker Desktop.
 
 | What | Where to start |
 | --- | --- |
@@ -12,3 +12,7 @@ Each needs Docker Desktop and has its own steps.
 | Spike: generate, load and check synthetic client data | [prototype/spike/README.md](prototype/spike/README.md) |
 | Information model and glossary | [prototype/model/README.md](prototype/model/README.md) |
 | Customer product data contract | [prototype/contract/README.md](prototype/contract/README.md) |
+| Ontology thin slice: concepts, rules and four test questions | [prototype/ontology/README.md](prototype/ontology/README.md) |
+| Ask about governance artefacts with a local model (MCP server and chat) | [prototype/mcp/README.md](prototype/mcp/README.md) |
+| Documents for search, standing in for SharePoint | [prototype/sharepoint/README.md](prototype/sharepoint/README.md) |
+| Draft rules from BCBS 239, for a steward to review | [prototype/rules/bcbs239.rules.md](prototype/rules/bcbs239.rules.md) |

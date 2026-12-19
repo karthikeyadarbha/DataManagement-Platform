@@ -49,6 +49,7 @@ class PortalTest(unittest.TestCase):
             conn.execute("CREATE SCHEMA public")
             conn.execute("GRANT USAGE ON SCHEMA public TO PUBLIC")
             manage.init(conn)
+            manage.sync_items(conn)
             for username, role, owner in manage.DEMO_USERS:
                 manage.add_user(conn, username, role, owner, PASSWORD, iterations=1000)
         self.app = portal.create_app()
@@ -81,7 +82,8 @@ class PortalTest(unittest.TestCase):
 
     def actions(self):
         with store.connect() as conn:
-            return [r["action"] for r in conn.execute("SELECT action FROM log ORDER BY id")]
+            return [r["action"] for r in conn.execute(
+                "SELECT action FROM log WHERE username <> 'model-drafter' ORDER BY id")]
 
     def propose(self, term_id="legal-name", text="A new definition."):
         steward = self.sign_in("steward")
@@ -121,7 +123,7 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_every_screen_loads(self):
-        for name in ("steward", "approver-client"):
+        for name in ("steward", "approver-onboarding"):
             client = self.sign_in(name)
             for path in ("/", "/?status=proposed", "/queue", "/model", "/log", "/terms/lei"):
                 self.assertEqual(client.get(path).status_code, 200, (name, path))
@@ -155,7 +157,7 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(self.post(other, "/terms/lei/approve", version=1).status_code, 403)
 
     def test_approver_cannot_propose(self):
-        approver = self.sign_in("approver-client")
+        approver = self.sign_in("approver-onboarding")
         response = self.post(approver, "/terms/lei/propose", definition="x", reason="y", version=1)
         self.assertEqual(response.status_code, 403)
 
@@ -164,7 +166,7 @@ class PortalTest(unittest.TestCase):
         with manage.owner_connection() as conn:  # the steward changes job
             conn.execute(
                 "UPDATE users SET role = 'approver',"
-                " owner_role = 'Head of commercial client data'"
+                " owner_role = 'Head of Commercial Onboarding'"
                 " WHERE username = 'steward'")
         client = self.sign_in("steward")
         self.assertEqual(self.decide(client, proposal, "approve").status_code, 403)
@@ -173,20 +175,20 @@ class PortalTest(unittest.TestCase):
     def test_propose_and_approve(self):
         proposal = self.propose()
         self.assertEqual(self.term("legal-name")["status"], "proposed")
-        self.decide(self.sign_in("approver-client"), proposal, "approve")
+        self.decide(self.sign_in("approver-onboarding"), proposal, "approve")
         term = self.term("legal-name")
         self.assertEqual((term["status"], term["definition"]), ("approved", "A new definition."))
-        self.assertEqual(term["history"][-1]["by"], "approver-client")
+        self.assertEqual(term["history"][-1]["by"], "approver-onboarding")
         self.assertEqual(self.actions(), ["proposed", "approved"])
 
     def test_approve_as_it_stands(self):
-        approver = self.sign_in("approver-client")
+        approver = self.sign_in("approver-onboarding")
         self.post(approver, "/terms/lei/approve", version=1)
         self.assertEqual(self.term("lei")["status"], "approved")
         self.assertEqual(self.actions(), ["approved"])
 
     def test_approved_definition_stays_while_a_change_is_pending(self):
-        approver = self.sign_in("approver-client")
+        approver = self.sign_in("approver-onboarding")
         self.post(approver, "/terms/legal-name/approve", version=1)
         before = self.term("legal-name")["definition"]
         self.propose()
@@ -195,7 +197,7 @@ class PortalTest(unittest.TestCase):
 
     def test_reject_and_return_need_a_reason(self):
         proposal = self.propose()
-        approver = self.sign_in("approver-client")
+        approver = self.sign_in("approver-onboarding")
         for decision in ("reject", "return"):
             page = self.decide(approver, proposal, decision)
             self.assertIn("Enter a reason", page.get_data(as_text=True))
@@ -213,7 +215,7 @@ class PortalTest(unittest.TestCase):
         proposal = self.propose()
         with manage.owner_connection() as conn:
             conn.execute("UPDATE terms SET version = version + 1 WHERE id = 'legal-name'")
-        page = self.decide(self.sign_in("approver-client"), proposal, "approve")
+        page = self.decide(self.sign_in("approver-onboarding"), proposal, "approve")
         self.assertIn("changed after this was proposed", page.get_data(as_text=True))
         self.assertEqual(self.term("legal-name")["status"], "proposed")
 
@@ -239,13 +241,31 @@ class PortalTest(unittest.TestCase):
                     conn.execute(statement)
 
     def test_running_init_again_keeps_decisions(self):
-        self.post(self.sign_in("approver-client"), "/terms/lei/approve", version=1)
+        self.post(self.sign_in("approver-onboarding"), "/terms/lei/approve", version=1)
         with manage.owner_connection() as conn:
             self.assertFalse(manage.init(conn))
         self.assertEqual(self.term("lei")["status"], "approved")
 
+    def test_sync_updates_unapproved_terms_and_keeps_the_record(self):
+        self.post(self.sign_in("approver-onboarding"), "/terms/lei/approve", version=1)
+        proposal = self.propose()
+        with manage.owner_connection() as conn:
+            conn.execute("UPDATE terms SET definition = 'Old text.'"
+                         " WHERE id IN ('lei', 'legal-name')")
+            conn.execute("DELETE FROM terms WHERE id = 'product-trust-score'")
+            added, changed, approved = manage.sync(conn)
+        self.assertEqual((added, changed, approved),
+                         (["product-trust-score"], ["legal-name"], ["lei"]))
+        self.assertEqual(self.term("lei")["definition"], "Old text.")
+        self.assertNotEqual(self.term("legal-name")["definition"], "Old text.")
+        # the proposal was made against the old text, so it cannot be approved
+        page = self.decide(self.sign_in("approver-onboarding"), proposal, "approve")
+        self.assertIn("changed after this was proposed", page.get_data(as_text=True))
+        with manage.owner_connection() as conn:
+            self.assertEqual(manage.sync(conn), ([], [], ["lei"]))
+
     def test_export_passes_the_model_check(self):
-        self.post(self.sign_in("approver-client"), "/terms/lei/approve", version=1)
+        self.post(self.sign_in("approver-onboarding"), "/terms/lei/approve", version=1)
         out = io.StringIO()
         with redirect_stdout(out):
             manage.main(["export"])
@@ -258,7 +278,7 @@ class PortalTest(unittest.TestCase):
     def test_backup_restores_the_same_record(self):
         proposal = self.propose()
         self.post(self.sign_in("steward"), "/terms/legal-name/comment", body="see note")
-        self.decide(self.sign_in("approver-client"), proposal, "approve")
+        self.decide(self.sign_in("approver-onboarding"), proposal, "approve")
 
         def compose(*args, **kwargs):
             return subprocess.run(
@@ -269,7 +289,7 @@ class PortalTest(unittest.TestCase):
             with manage.owner_connection(dbname) as conn:
                 return {
                     t: conn.execute(f"SELECT * FROM {t} ORDER BY 1").fetchall()
-                    for t in ("terms", "proposals", "comments", "log")
+                    for t in ("terms", "proposals", "comments", "items", "log")
                 }
 
         dump = compose("pg_dump", "-U", "workflow_owner", "-d", TEST_DB)
@@ -280,6 +300,296 @@ class PortalTest(unittest.TestCase):
         compose("psql", "-q", "-v", "ON_ERROR_STOP=1", "-U", "workflow_owner",
                 "-d", restored, input=dump)
         self.assertEqual(contents(restored), contents(TEST_DB))
+
+    # concepts, relations and rules ----------------------------------------
+    RULE = "rule:B239-05"
+    RULE_OWNER = "approver-lending"
+
+    def item(self, item_id=RULE):
+        with store.connect() as conn:
+            return store.item(conn, item_id)
+
+    def act_on(self, name, action, item_id=RULE, **data):
+        data.setdefault("version", self.item(item_id)["version"])
+        return self.post(self.sign_in(name), f"/review/{item_id}/{action}", **data)
+
+    def submit(self, item_id=RULE, **data):
+        data.setdefault("statement", self.item(item_id)["statement"])
+        data.setdefault("owner", self.item(item_id)["owner"])
+        return self.act_on("steward", "submit", item_id, **data)
+
+    def approve_item(self, item_id=RULE, name=RULE_OWNER):
+        return self.act_on(name, "decide", item_id, decision="approve", reason="")
+
+    def drafts(self, **wording):
+        """The drafts from the files, with some reworded."""
+        drafts = manage.review_drafts()
+        for draft in drafts:
+            if draft["id"] in wording:
+                draft["statement"] = wording[draft["id"]]
+        return drafts
+
+    def sync_items(self, **wording):
+        with manage.owner_connection() as conn:
+            return manage.sync_items(conn, self.drafts(**wording))
+
+    def test_every_item_has_an_owner_who_can_sign_in(self):
+        with store.connect() as conn:
+            items, roles = store.items(conn), store.owner_roles(conn)
+        self.assertEqual(len(items), 46)
+        self.assertEqual({i["state"] for i in items}, {"drafted"})
+        self.assertEqual([i["id"] for i in items if i["owner"] not in roles], [])
+
+    def test_review_screens_load(self):
+        for name in ("viewer", "steward", self.RULE_OWNER):
+            client = self.sign_in(name)
+            for path in ("/review", "/review?kind=concept", f"/review/{self.RULE}",
+                         "/review/concept:Exposure", "/queue"):
+                self.assertEqual(client.get(path).status_code, 200, (name, path))
+        self.assertEqual(client.get("/review/rule:none").status_code, 404)
+
+    def test_the_model_account_cannot_sign_in_or_decide(self):
+        with manage.owner_connection() as conn:  # even with a known password
+            conn.execute("UPDATE users SET password_hash = %s WHERE username = 'model-drafter'",
+                         (store.hash_password(PASSWORD, 1000),))
+        self.assertEqual(self.sign_in("model-drafter").get("/").status_code, 302)
+        with store.connect() as conn:
+            drafter = store.find_user(conn, "model-drafter")
+            for action, args in (
+                (store.submit_item, ("new", "Data Management Lead", "", 1)),
+                (store.reject_item, ("no", 1)),
+                (store.decide_item, ("approve", "", 1)),
+            ):
+                with self.assertRaises(store.Forbidden):
+                    action(conn, drafter, self.RULE, *args)
+
+    def test_a_draft_cannot_reach_approval_without_a_steward(self):
+        page = self.approve_item()
+        self.assertIn("A steward has to check", page.get_data(as_text=True))
+        self.assertIsNone(self.item()["approved"])
+
+    def test_check_then_approve(self):
+        self.submit()
+        self.approve_item()
+        item = self.item()
+        self.assertEqual((item["state"], item["approved"]), ("approved", item["statement"]))
+        self.assertEqual([h["by"] for h in item["history"]], ["steward", self.RULE_OWNER])
+        self.assertEqual(self.actions()[-2:], ["checked and submitted", "approved"])
+
+    def test_steward_can_correct_the_wording_and_owner(self):
+        self.submit(statement="Better wording.", owner="Data Management Lead")
+        other = self.approve_item()
+        self.assertEqual(other.status_code, 403)
+        self.approve_item(name="approver-data")
+        self.assertEqual(self.item()["approved"], "Better wording.")
+        self.assertEqual(self.actions()[-2], "corrected and submitted")
+
+    def test_only_the_right_roles_act_on_items(self):
+        self.assertEqual(self.act_on("viewer", "reject", reason="x").status_code, 403)
+        self.assertEqual(self.act_on(self.RULE_OWNER, "submit", statement="x",
+                                     owner="Data Management Lead").status_code, 403)
+        self.submit()
+        self.assertEqual(self.approve_item(name="steward").status_code, 403)
+        self.assertEqual(self.approve_item(name="approver-deposits").status_code, 403)
+
+    def test_returned_item_goes_back_to_the_steward(self):
+        self.submit()
+        page = self.act_on(self.RULE_OWNER, "decide", decision="return", reason="")
+        self.assertIn("Enter a reason", page.get_data(as_text=True))
+        self.act_on(self.RULE_OWNER, "decide", decision="return", reason="unclear")
+        self.assertEqual(self.item()["state"], "drafted")
+
+    def test_rejected_wording_is_not_drafted_again(self):
+        first = self.item()["statement"]
+        self.act_on("steward", "reject", reason="not what BCBS says")
+        self.assertEqual(self.item()["state"], "rejected")
+        self.assertEqual(self.sync_items(), ([], []))
+        self.assertEqual(self.sync_items(**{self.RULE: "A new reading."}),
+                         ([], [self.RULE]))
+        self.assertEqual(self.item()["state"], "drafted")
+        self.assertEqual(self.sync_items(**{self.RULE: first}), ([], []))
+
+    def test_approved_wording_stays_until_the_new_one_is_approved(self):
+        self.submit()
+        self.approve_item()
+        approved = self.item()["approved"]
+        self.sync_items(**{self.RULE: "A new reading."})
+        item = self.item()
+        self.assertEqual((item["state"], item["approved"]), ("drafted", approved))
+        self.act_on("steward", "reject", reason="no")
+        item = self.item()
+        self.assertEqual((item["state"], item["statement"]), ("approved", approved))
+
+    def test_a_draft_reworded_after_opening_cannot_be_approved(self):
+        self.submit()
+        seen = self.item()["version"]
+        self.sync_items(**{self.RULE: "Changed underneath."})
+        page = self.act_on(self.RULE_OWNER, "decide", decision="approve",
+                           reason="", version=seen)
+        self.assertIn("changed since you opened it", page.get_data(as_text=True))
+        self.assertIsNone(self.item()["approved"])
+
+    def test_check_results_are_shown_and_cannot_be_changed(self):
+        with store.connect() as conn:
+            conn.execute(
+                "INSERT INTO check_results (rule_id, outcome, counts, detail,"
+                " tests, not_tested) VALUES ('B239-05', 'fail', false,"
+                " 'Off by 3.', 'Totals.', 'Accounts.')")
+        client = self.sign_in("viewer")
+        for path in ("/checks", f"/review/{self.RULE}"):
+            page = client.get(path).get_data(as_text=True)
+            self.assertIn("Off by 3.", page, path)
+            self.assertIn("does not count", page.lower(), path)
+        for statement in ("DELETE FROM check_results",
+                          "UPDATE check_results SET outcome = 'pass'"):
+            with store.connect() as conn:
+                with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                    conn.execute(statement)
+
+    def test_source_scans_are_shown_and_cannot_be_changed(self):
+        client = self.sign_in("viewer")
+        self.assertIn("Nothing has been scanned", client.get("/sources").get_data(as_text=True))
+        with store.connect() as conn:
+            conn.execute(
+                "INSERT INTO source_scans (source_id, name, type, owner, leaves_by,"
+                " frequency, row_count, columns) VALUES ('a', 'Old system', 'legacy',"
+                " 'Head of deposits', 'CSV file', 'daily', 4, '[{\"name\": \"tax_id\","
+                " \"type\": \"text\", \"blank\": 1, \"distinct\": 3, \"repeated\": 0}]')")
+        page = client.get("/sources").get_data(as_text=True)
+        for text in ("Old system", "tax_id", "Head of deposits"):
+            self.assertIn(text, page)
+        for statement in ("DELETE FROM source_scans",
+                          "UPDATE source_scans SET row_count = 0"):
+            with store.connect() as conn:
+                with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                    conn.execute(statement)
+
+    MAP = "mapping:lending.tax_id"
+
+    def draft_mapping(self, element="CDE-003", **options):
+        with store.connect() as conn:
+            if not store.latest_scan(conn):
+                conn.execute(
+                    "INSERT INTO source_scans (source_id, name, type, owner,"
+                    " leaves_by, frequency, row_count) VALUES ('lending',"
+                    " 'Lending system', 'application', 'Head of deposits',"
+                    " 'CSV file', 'daily', 4)")
+            known = store.elements(conn)
+        found = known.get(element)
+        owner, basis = store.mapping_owner(found, "Head of deposits")
+        draft = {
+            "id": self.MAP, "kind": "mapping", "title": "Lending system: tax_id",
+            "statement": store.mapping_wording("tax_id", "Lending system", element,
+                                               found and found["name"]),
+            "element": element, "evidence": [], "owner": owner,
+            "owner_basis": basis, "first_batch": False, "open_question": None,
+        }
+        with manage.owner_connection() as conn:
+            return manage.sync_items(conn, [draft], **options)
+
+    def map_to(self, element):
+        return self.act_on("steward", "map", self.MAP, element=element)
+
+    def owner_of(self, element):
+        with store.connect() as conn:
+            name = store.elements(conn)[element]["owner"]
+        return next(u for u, _, o in manage.DEMO_USERS if o == name)
+
+    def test_the_register_has_its_25_elements_with_approvers(self):
+        with store.connect() as conn:
+            elements, roles = store.elements(conn), store.owner_roles(conn)
+        self.assertEqual(len(elements), 25)
+        self.assertEqual([e for e in elements.values() if e["owner"] not in roles], [])
+
+    def test_a_mapping_needs_a_steward_then_the_elements_owner(self):
+        self.draft_mapping("CDE-003")
+        owner = self.owner_of("CDE-003")
+        page = self.approve_item(self.MAP, owner)
+        self.assertIn("A steward has to check", page.get_data(as_text=True))
+        self.map_to("CDE-003")
+        self.approve_item(self.MAP, owner)
+        item = self.item(self.MAP)
+        self.assertEqual((item["state"], item["approved_element"]), ("approved", "CDE-003"))
+
+    def test_steward_corrects_the_element_and_the_owner_follows(self):
+        self.draft_mapping("CDE-003")
+        self.map_to("CDE-004")
+        item = self.item(self.MAP)
+        self.assertEqual(item["element"], "CDE-004")
+        self.assertIn("Tax Identification Number", item["statement"])
+        self.assertEqual(self.approve_item(self.MAP, self.owner_of("CDE-003")).status_code, 403)
+        self.approve_item(self.MAP, self.owner_of("CDE-004"))
+        self.assertEqual(self.item(self.MAP)["approved_element"], "CDE-004")
+        # the same suggestion again changes nothing
+        self.assertEqual(self.draft_mapping("CDE-003"), ([], []))
+
+    def test_a_mapping_is_chosen_from_the_list_not_typed(self):
+        self.draft_mapping()
+        page = self.submit(self.MAP, statement="Anything.")
+        self.assertIn("Choose the element", page.get_data(as_text=True))
+        page = self.map_to("CDE-999")
+        self.assertIn("Choose an element", page.get_data(as_text=True))
+        self.assertEqual(self.item(self.MAP)["state"], "drafted")
+
+    def test_a_new_suggestion_does_not_overwrite_work_in_progress(self):
+        self.draft_mapping("CDE-003")
+        self.map_to("CDE-004")
+        self.assertEqual(self.draft_mapping("CDE-002", keep_submitted=True), ([], []))
+        self.assertEqual(self.item(self.MAP)["element"], "CDE-004")
+
+    def test_refusing_a_new_suggestion_keeps_the_approved_element(self):
+        self.draft_mapping("CDE-004")
+        self.map_to("CDE-004")
+        self.approve_item(self.MAP, self.owner_of("CDE-004"))
+        self.draft_mapping("CDE-003")
+        self.assertEqual(self.item(self.MAP)["element"], "CDE-003")
+        self.act_on("steward", "reject", self.MAP, reason="no")
+        item = self.item(self.MAP)
+        self.assertEqual((item["state"], item["element"], item["owner"] != ""),
+                         ("approved", "CDE-004", True))
+
+    def test_the_gap_report_counts_a_mapping_once_approved(self):
+        self.draft_mapping("CDE-004")
+        with store.connect() as conn:
+            conn.execute(
+                "INSERT INTO source_scans (source_id, name, type, owner, leaves_by,"
+                " frequency, row_count, columns) VALUES ('lending', 'Lending system',"
+                " 'application', 'Head of deposits', 'CSV file', 'daily', 4,"
+                " '[{\"name\": \"tax_id\", \"type\": \"text\", \"blank\": 1,"
+                " \"distinct\": 3, \"repeated\": 0}]')")
+        viewer = self.sign_in("viewer")
+        page = viewer.get("/gaps").get_data(as_text=True)
+        self.assertIn("0 of 1 scanned columns", page)
+        self.assertNotIn("one approved source", page)
+        self.map_to("CDE-004")
+        self.approve_item(self.MAP, self.owner_of("CDE-004"))
+        page = viewer.get("/gaps").get_data(as_text=True)
+        self.assertIn("1 of 1 scanned columns", page)
+        self.assertIn("one approved source", page)
+        self.assertIn("1 blank of 4", page)
+
+    def test_mapping_screens_load(self):
+        self.draft_mapping()
+        with store.connect() as conn:
+            conn.execute(
+                "INSERT INTO source_scans (source_id, name, type, owner, leaves_by,"
+                " frequency, row_count, columns) VALUES ('lending', 'Lending system',"
+                " 'application', 'Head of deposits', 'CSV file', 'daily', 4,"
+                " '[{\"name\": \"tax_id\", \"type\": \"text\", \"blank\": 0,"
+                " \"distinct\": 4, \"repeated\": 0}]')")
+        steward = self.sign_in("steward")
+        self.assertIn("CDE-003", steward.get("/sources").get_data(as_text=True))
+        page = steward.get(f"/review/{self.MAP}").get_data(as_text=True)
+        self.assertIn("None in the register", page)
+
+    def test_blocked_item_needs_its_answer_first(self):
+        item_id = "concept:Exposure"
+        self.submit(item_id)
+        page = self.approve_item(item_id)
+        self.assertIn("waits on open question 5", page.get_data(as_text=True))
+        self.act_on(self.RULE_OWNER, "answer", item_id, answer="Outstanding balance.")
+        self.approve_item(item_id)
+        self.assertEqual(self.item(item_id)["state"], "approved")
 
 
 if __name__ == "__main__":

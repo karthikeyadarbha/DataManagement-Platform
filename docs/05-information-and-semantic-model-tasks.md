@@ -8,7 +8,7 @@ The numbering and wording are ours. They may differ from the task list first dra
 
 - **The information model** is the shape of the data inside each product: its tables, keys and fields. The product squads design it, we review it, and the platform records it as metadata so the catalog can show it.
 - **The semantic model** is what the words mean: an approved glossary, one taxonomy, links from each term to where it is used, and one definition per KPI. Governance approves it.
-- **A formal ontology** (machine-readable rules with reasoning) is premature. It waits for Stage 3 at the earliest (document 01, Annex C).
+- **A formal ontology** (machine-readable rules with reasoning) is premature. It waits for Stage 3 at the earliest (document 01, Annex C). A thin slice of 10 concepts, without reasoning, was brought forward on 18 December 2026 to test what it adds (`prototype/ontology/`).
 
 Owners are roles, not people. The bank assigns names at Stage 1. A task is done when its output is approved and stored in Git or the catalog, not when a document is written.
 
@@ -39,7 +39,7 @@ Owners are roles, not people. The bank assigns names at Stage 1. A task is done 
 - **Exposure definition not written.** Part of SM-6.
 - **Sensitivity scheme, including MNPI, is open.** Part of SM-3.
 - **Group structure and relationship-manager sources not identified.** Needed for the client relationships domain. Not sourced in the trial.
-- **Industry code list to confirm** (CDE-08 in document 03).
+- **Industry code list to confirm** (CDE-008 in document 03).
 - **Named owners needed** for IM-4, SM-1, SM-3 and SM-6.
 
 ## Not in this document

@@ -65,3 +65,13 @@ The data also holds one trap: two different clients with the same legal name, bu
 The defaults are placeholders until trial volumes are decided.
 
 **Placeholder assumption:** a personal loan is linked to its commercial client by the client's Tax ID. The data owners have not confirmed this. It is not the bank's rule.
+
+## A steward's examples
+
+To test the checks against a person's judgement, give a steward [examples/STEWARD.md](examples/STEWARD.md) and the blank sheet `examples/records.csv`. Then run:
+
+```sh
+python3 run_examples.py
+```
+
+It reports, per example, where the load disagrees with the steward and whether a check noticed. It covers three checks (blank Tax IDs, false merges, client totals), needs no database, and does not test the step that writes to PostgreSQL.

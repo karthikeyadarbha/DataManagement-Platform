@@ -9,5 +9,7 @@
 <h2>Your terms not yet approved</h2>
 <ul>{% for t in waiting %}<li><a href="{{ url_for('show_term', term_id=t.id) }}">{{ t.name }}</a>{% if t.open_question is not none %} (waits on question {{ t.open_question }}){% endif %}</li>{% else %}<li>None.</li>{% endfor %}</ul>
 {% endif %}
+<h2>{{ 'Concepts and rules to decide' if g.user.role == 'approver' else 'Drafts to check' }}</h2>
+<ul>{% for i in drafts %}<li><a href="{{ url_for('show_item', item_id=i.id) }}">{{ i.title }}</a> <small>{{ i.kind }}{{ ', first batch' if i.first_batch }}</small></li>{% else %}<li>None.</li>{% endfor %}</ul>
 {% endif %}
 {% endblock %}

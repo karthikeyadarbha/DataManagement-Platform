@@ -6,7 +6,7 @@
 # in_contract: yes = the contract must match; no = internal; undecided = open question.
 
 model: customer
-version: 0.1.0
+version: 0.2.0
 status: draft
 
 entities:
@@ -31,14 +31,14 @@ entities:
     in_contract: "yes"
     key: [golden_id]
     attributes:
-      - {name: golden_id, type: text, cde: CDE-01}
-      - {name: status, type: text, cde: CDE-07}
+      - {name: golden_id, type: text, cde: CDE-001}
+      - {name: status, type: text, cde: CUS-CDE-07}
       - {name: surviving_golden_id, type: text}
-      - {name: legal_name, type: text, cde: CDE-02}
-      - {name: country, type: text, cde: CDE-04}
-      - {name: tax_id, type: text, cde: CDE-03}
-      - {name: lei, type: text, cde: CDE-06}
-      - {name: registration_number, type: text, cde: CDE-05}
+      - {name: legal_name, type: text, cde: CDE-003}
+      - {name: country, type: text, cde: CUS-CDE-04}
+      - {name: tax_id, type: text, cde: CDE-004}
+      - {name: lei, type: text, cde: CDE-002}
+      - {name: registration_number, type: text, cde: CUS-CDE-05}
       - {name: load_id, type: text}
       - {name: load_time, type: timestamp}
 
@@ -51,7 +51,7 @@ entities:
       - {name: local_client_id, type: text}
       - {name: valid_from, type: timestamp}
       - {name: valid_to, type: timestamp}
-      - {name: golden_id, type: text, cde: CDE-21}
+      - {name: golden_id, type: text, cde: CUS-CDE-21}
       - {name: load_id, type: text}
       - {name: load_time, type: timestamp}
 
@@ -130,14 +130,14 @@ entities:
     attributes:
       - {name: load_id, type: text}
       - {name: golden_id, type: text}
-      - {name: currency, type: text, cde: CDE-16}
-      - {name: exposure_total, type: bigint, cde: CDE-12}
+      - {name: currency, type: text, cde: CUS-CDE-16}
+      - {name: exposure_total, type: bigint, cde: CDE-014}
       - {name: personal_exposure_total, type: bigint}
       - {name: personal_loan_count, type: integer}
-      - {name: exposure_as_of_date, type: date, cde: CDE-17}
-      - {name: deposit_total, type: bigint, cde: CDE-18}
-      - {name: deposit_as_of_date, type: date, cde: CDE-19}
-      - {name: load_time, type: timestamp, cde: CDE-24}
+      - {name: exposure_as_of_date, type: date, cde: CUS-CDE-17}
+      - {name: deposit_total, type: bigint, cde: CUS-CDE-18}
+      - {name: deposit_as_of_date, type: date, cde: CUS-CDE-19}
+      - {name: load_time, type: timestamp, cde: CUS-CDE-24}
 
 # "many" is the from side, "one" is the to side.
 relationships:

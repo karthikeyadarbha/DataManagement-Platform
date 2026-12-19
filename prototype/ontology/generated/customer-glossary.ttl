@@ -1,0 +1,492 @@
+@prefix c: <https://example.org/customer#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/customer#term/assets-under-management> a skos:Concept ;
+    skos:definition "Total market value of investments and deposits managed for a Private Client."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-021" ;
+    skos:prefLabel "Assets Under Management"@en ;
+    c:inDomain <https://example.org/customer#domain/private-banking> ;
+    c:ownerRole "Head of Private Banking" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/available-undrawn-limit> a skos:Concept ;
+    skos:definition "Total Committed Exposure − Utilized Credit Balance."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-015" ;
+    skos:prefLabel "Available Undrawn Limit"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:ownerRole "Head of Commercial Lending" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/bian-product-code> a skos:Concept ;
+    skos:definition "Standardized BIAN taxonomy code mapped from legacy mainframe product IDs."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-019" ;
+    skos:prefLabel "BIAN Product Code"@en ;
+    c:inDomain <https://example.org/customer#domain/reference> ;
+    c:ownerRole "Head of Product Management" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/certification-status> a skos:Concept ;
+    skos:definition "Whether a product is certified for use, and whether it is certified for AI, for a given load."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-23" ;
+    skos:prefLabel "Certification status"@en ;
+    c:inDomain <https://example.org/customer#domain/governance> ;
+    c:ownerRole "Data Management Lead" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/client-status> a skos:Concept ;
+    skos:definition "Whether the client record is active, merged into another, or closed."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-07" ;
+    skos:prefLabel "Client status"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of commercial client data" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/commercial-segment> a skos:Concept ;
+    skos:definition "The coverage segment the client belongs to, as shown in executive reports."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-09" ;
+    skos:prefLabel "Commercial segment"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of commercial client data" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/counterparty-link> a skos:Concept ;
+    skos:definition "Which commercial client a trade belongs to."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-21" ;
+    skos:prefLabel "Counterparty link"@en ;
+    c:inDomain <https://example.org/customer#domain/trade> ;
+    c:openQuestion 2 ;
+    c:ownerRole "Head of Trade Finance" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/country-of-incorporation> a skos:Concept ;
+    skos:definition "The country where the client is registered, as a two-letter ISO code. It is not the country of an address or account."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-04" ;
+    skos:prefLabel "Country of incorporation"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of commercial client data" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/covenant-compliance-status> a skos:Concept ;
+    skos:definition "Borrower adherence to financial covenants ( IN_COMPLIANCE , BREACH , WAIVED )."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-017" ;
+    skos:prefLabel "Covenant Compliance Status"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:ownerRole "Head of Commercial Credit" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/credit-limit> a skos:Concept ;
+    skos:definition "The largest amount the bank has approved the client to borrow."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-13" ;
+    skos:prefLabel "Credit limit"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:ownerRole "Head of Commercial Lending" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/current-account-balance> a skos:Concept ;
+    skos:definition "End-of-day or intraday cleared deposit balance in account currency."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-020" ;
+    skos:prefLabel "Current Account Balance"@en ;
+    c:inDomain <https://example.org/customer#domain/deposits> ;
+    c:ownerRole "Head of Cash Management" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/data-as-of-time> a skos:Concept ;
+    skos:definition "When the published profile was last refreshed."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-24" ;
+    skos:prefLabel "Data as-of time"@en ;
+    c:inDomain <https://example.org/customer#domain/governance> ;
+    c:ownerRole "Data Management Lead" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/data-processing-consent> a skos:Concept ;
+    skos:definition "Explicit customer consent state for analytics and AI personalization."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-024" ;
+    skos:prefLabel "Data Processing Consent"@en ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Data Protection Officer (DPO)" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/days-past-due> a skos:Concept ;
+    skos:definition "The number of days the oldest unpaid amount is overdue."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-14" ;
+    skos:prefLabel "Days past due"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:ownerRole "Head of Commercial Lending" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/deposit-as-of-date> a skos:Concept ;
+    skos:definition "The date the deposit figures describe."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-19" ;
+    skos:prefLabel "Deposit as-of date"@en ;
+    c:inDomain <https://example.org/customer#domain/deposits> ;
+    c:ownerRole "Head of deposits" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/deposit-balance> a skos:Concept ;
+    skos:definition "What the client holds with the bank, in the account's currency. NOT YET DEFINED: whether term deposits and accrued interest count."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-18" ;
+    skos:prefLabel "Deposit balance"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/deposits> ;
+    c:openQuestion 9 ;
+    c:ownerRole "Head of deposits" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/exposure> a skos:Concept ;
+    skos:definition "What the bank stands to lose on a client. NOT YET DEFINED: outstanding balance, balance net of provisions, or including the undrawn limit, and with or without trade."@en ;
+    skos:inScheme c:glossary ;
+    skos:prefLabel "Exposure"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:openQuestion 5 ;
+    c:ownerRole "Head of Commercial Lending" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/exposure-as-of-date> a skos:Concept ;
+    skos:definition "The date the lending figures describe. It is not the date they were loaded."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-17" ;
+    skos:prefLabel "Exposure as-of date"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:ownerRole "Head of Commercial Lending" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/exposure-currency> a skos:Concept ;
+    skos:definition "The ISO currency of an amount. Amounts are not converted, so totals are kept separately for each currency."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-16" ;
+    skos:prefLabel "Exposure currency"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:ownerRole "Head of Commercial Lending" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/fx-rate> a skos:Concept ;
+    skos:definition "The rate that turns another currency into the reporting currency on a given date. No rate source is chosen."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-22" ;
+    skos:prefLabel "FX rate used for conversion"@en ;
+    c:inDomain <https://example.org/customer#domain/reference> ;
+    c:ownerRole "Reference data steward" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/golden-customer-id> a skos:Concept ;
+    skos:definition "Unique bank-wide identifier linking a client across all legacy systems (Commercial & Private)."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-001" ;
+    skos:prefLabel "Golden Party ID"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of Client Operations" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/industry-code> a skos:Concept ;
+    skos:definition "Standardized NAICS/SIC economic sector code used for portfolio concentration risk."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-008" ;
+    skos:prefLabel "Industry Classification"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of Commercial Credit" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/internal-risk-grade> a skos:Concept ;
+    skos:definition "Internal Probability of Default grade assigned by Credit Risk."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-016" ;
+    skos:prefLabel "Credit Risk Rating (PD)"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:ownerRole "Chief Credit Officer" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/kyc-verification-status> a skos:Concept ;
+    skos:definition "Current compliance state ( VERIFIED , PENDING , EXPIRED , RESTRICTED )."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-007" ;
+    skos:prefLabel "KYC / KYB Verification Status"@en ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of Financial Crime / KYC" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/legal-name> a skos:Concept ;
+    skos:definition "Registered legal name of the corporate borrower or counterparty."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-003" ;
+    skos:prefLabel "Corporate Legal Name"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of Commercial Onboarding" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/lei> a skos:Concept ;
+    skos:definition "Global 20-character ISO 17442 code identifying a corporate legal entity."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-002" ;
+    skos:prefLabel "Legal Entity Identifier (LEI)"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of Commercial Onboarding" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/master-credit-facility-id> a skos:Concept ;
+    skos:definition "Unique identifier of the overarching credit agreement governing sub-loans."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-012" ;
+    skos:prefLabel "Master Credit Facility ID"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:ownerRole "Head of Commercial Lending" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/mnpi-wall-cross-indicator> a skos:Concept ;
+    skos:definition "Flag restricting cross-division visibility due to Material Non-Public Information."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-023" ;
+    skos:prefLabel "MNPI Wall-Cross Indicator"@en ;
+    c:inDomain <https://example.org/customer#domain/governance> ;
+    c:ownerRole "Head of Compliance" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/outstanding-loan-balance> a skos:Concept ;
+    skos:definition "Current principal drawn and outstanding against committed credit facilities."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-014" ;
+    skos:prefLabel "Utilized Credit Balance"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:openQuestion 5 ;
+    c:ownerRole "Head of Commercial Lending" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/parent-client> a skos:Concept ;
+    skos:definition "Root Golden Party ID of the ultimate parent conglomerate for group exposure."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-005" ;
+    skos:prefLabel "Parent Corporate Group ID"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-relationships> ;
+    c:ownerRole "Head of Commercial Credit" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/personal-loan> a skos:Concept ;
+    skos:broader <https://example.org/customer#term/holding> ;
+    skos:definition "A personal or home loan borrowed by a person linked to a commercial client, counted in that client's exposure and marked personal."@en ;
+    skos:inScheme c:glossary ;
+    skos:prefLabel "Personal loan"@en ;
+    skos:related <https://example.org/customer#term/person> ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:openQuestion 4 ;
+    c:ownerRole "Head of Commercial Lending" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/pledged-collateral-value> a skos:Concept ;
+    skos:definition "Latest appraised market value of assets securing credit facilities."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-018" ;
+    skos:prefLabel "Pledged Collateral Value"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:ownerRole "Head of Collateral Management" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/private-client-risk-appetite> a skos:Concept ;
+    skos:definition "Assessed suitability tier ( CONSERVATIVE , BALANCED , GROWTH , AGGRESSIVE )."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-010" ;
+    skos:prefLabel "Private Client Risk Appetite"@en ;
+    c:inDomain <https://example.org/customer#domain/private-banking> ;
+    c:ownerRole "Head of Private Wealth Advisory" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/private-client-vip-flag> a skos:Concept ;
+    skos:definition "Indicator denoting HNW/UHNW client requiring strict secrecy and masking."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-009" ;
+    skos:prefLabel "Private Client VIP Flag"@en ;
+    c:inDomain <https://example.org/customer#domain/private-banking> ;
+    c:ownerRole "Head of Private Banking" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/product-trust-score> a skos:Concept ;
+    skos:definition "Rolling 30-day weighted DAMA data quality score (0–100%)."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-025" ;
+    skos:prefLabel "Product Trust Score"@en ;
+    c:inDomain <https://example.org/customer#domain/governance> ;
+    c:ownerRole "Data Management Lead" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/registration-number> a skos:Concept ;
+    skos:definition "The number the official company registry gave the client."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-05" ;
+    skos:prefLabel "Registration number"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of commercial client data" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/relationship-manager> a skos:Concept ;
+    skos:definition "Employee ID of the primary banker assigned to manage the client portfolio. The assignment of a banker to a Private Banking client is RESTRICTED-PRIVATE-VIP."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-011" ;
+    skos:prefLabel "Relationship Manager ID"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-relationships> ;
+    c:ownerRole "Division Sales Operations Lead" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/tax-id> a skos:Concept ;
+    skos:definition "Government-issued tax ID (EIN/PAN/TIN); masked for general analysts."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-004" ;
+    skos:prefLabel "Tax Identification Number"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of Client Operations" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/total-committed-exposure> a skos:Concept ;
+    skos:definition "∑(Approved Facility Limits) across all active facilities for a corporate group."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-013" ;
+    skos:prefLabel "Total Committed Exposure"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:ownerRole "Head of Commercial Credit" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/trade-exposure> a skos:Concept ;
+    skos:definition "Exposure from the client's trades and guarantees. NOT YET DEFINED, including whether it counts in Exposure."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CUS-CDE-20" ;
+    skos:prefLabel "Trade exposure"@en ;
+    c:inDomain <https://example.org/customer#domain/trade> ;
+    c:openQuestion 5 ;
+    c:ownerRole "Head of Trade Finance" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/trade-finance-lc-exposure> a skos:Concept ;
+    skos:definition "Total contingent liability under active commercial Letters of Credit."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-022" ;
+    skos:prefLabel "Trade Finance LC Exposure"@en ;
+    c:inDomain <https://example.org/customer#domain/trade> ;
+    c:ownerRole "Head of Trade Finance" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/ultimate-beneficial-owner> a skos:Concept ;
+    skos:definition "Natural person(s) owning/controlling ≥ 25% of a corporate entity."@en ;
+    skos:inScheme c:glossary ;
+    skos:notation "CDE-006" ;
+    skos:prefLabel "Ultimate Beneficial Owner (UBO)"@en ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of Financial Crime / KYC" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/holding> a skos:Concept ;
+    skos:definition "A loan, account, trade or guarantee recorded under a source client record."@en ;
+    skos:inScheme c:glossary ;
+    skos:prefLabel "Holding"@en ;
+    skos:related <https://example.org/customer#term/source-client-record> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Data Management Lead" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/person> a skos:Concept ;
+    skos:definition "An individual who borrows a personal loan and is linked to a commercial client."@en ;
+    skos:inScheme c:glossary ;
+    skos:prefLabel "Person"@en ;
+    c:inDomain <https://example.org/customer#domain/lending> ;
+    c:openQuestion 4 ;
+    c:ownerRole "Head of Commercial Lending" ;
+    c:status "proposed" .
+
+<https://example.org/customer#term/source-client-record> a skos:Concept ;
+    skos:definition "How one system records a client, under that system's own local client number."@en ;
+    skos:inScheme c:glossary ;
+    skos:prefLabel "Source client record"@en ;
+    skos:related <https://example.org/customer#term/commercial-client> ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Data Management Lead" ;
+    c:status "proposed" .
+
+<https://example.org/customer#domain/client-relationships> a skos:Concept ;
+    skos:inScheme c:domains ;
+    skos:prefLabel "Client relationships"@en ;
+    c:bianAnchor "Customer Relationship Management" ;
+    c:bianFit "Partial" .
+
+<https://example.org/customer#domain/reference> a skos:Concept ;
+    skos:inScheme c:domains ;
+    skos:prefLabel "Reference and classification"@en ;
+    c:bianAnchor "None; standard code lists" ;
+    c:bianFit "Not BIAN" .
+
+<https://example.org/customer#domain/deposits> a skos:Concept ;
+    skos:inScheme c:domains ;
+    skos:prefLabel "Deposits"@en ;
+    c:bianAnchor "Savings Account; Term Deposit" ;
+    c:bianFit "Strong" .
+
+<https://example.org/customer#domain/private-banking> a skos:Concept ;
+    skos:inScheme c:domains ;
+    skos:prefLabel "Private banking"@en ;
+    c:bianAnchor "Not checked" ;
+    c:bianFit "Not checked" .
+
+<https://example.org/customer#domain/trade> a skos:Concept ;
+    skos:inScheme c:domains ;
+    skos:prefLabel "Trade and counterparties"@en ;
+    c:bianAnchor "None found" ;
+    c:bianFit "None found" .
+
+<https://example.org/customer#domain/governance> a skos:Concept ;
+    skos:inScheme c:domains ;
+    skos:prefLabel "Governance metadata"@en ;
+    c:bianAnchor "None" ;
+    c:bianFit "Not BIAN" .
+
+c:domains a skos:ConceptScheme ;
+    rdfs:label "Data domains"@en .
+
+<https://example.org/customer#domain/lending> a skos:Concept ;
+    skos:inScheme c:domains ;
+    skos:prefLabel "Lending and credit"@en ;
+    c:bianAnchor "Loan family; Customer Credit Rating" ;
+    c:bianFit "Strong" .
+
+<https://example.org/customer#domain/client-identity> a skos:Concept ;
+    skos:inScheme c:domains ;
+    skos:prefLabel "Client identity"@en ;
+    c:bianAnchor "Party object; Party Reference Data Directory" ;
+    c:bianFit "Strong" .
+
+<https://example.org/customer#term/commercial-client> a skos:Concept ;
+    skos:definition "A company that holds, or has held, a commercial product with the bank. One real-world company is one client."@en ;
+    skos:inScheme c:glossary ;
+    skos:prefLabel "Commercial client"@en ;
+    c:inDomain <https://example.org/customer#domain/client-identity> ;
+    c:ownerRole "Head of commercial client data" ;
+    c:status "proposed" .
+
+c:glossary a skos:ConceptScheme ;
+    rdfs:label "Customer glossary"@en .
+

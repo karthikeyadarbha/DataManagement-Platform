@@ -1,0 +1,59 @@
+# Proposed owner role for each concept, relation and rule under review.
+# PROPOSED: no one has confirmed these. Correct them here, then run the portal's
+# sync, or let the steward change the role when submitting the item.
+#
+# first: true marks the first batch to review (critical data elements and exposure).
+# The owner is the role that owns the data element the item is mainly about.
+# The register has no role for risk data as a whole, so rules that cover every
+# field go to the Data Management Lead.
+
+owners:
+  concept:CommercialClient: {owner: Head of commercial client data, basis: Owns the term Commercial client., first: true}
+  concept:SourceClientRecord: {owner: Data Management Lead, basis: Owns the term Source client record.}
+  concept:Holding: {owner: Data Management Lead, basis: Owns the term Holding.}
+  concept:Loan: {owner: Head of Commercial Lending, basis: Owns the lending data elements.}
+  concept:CommercialLoan: {owner: Head of Commercial Lending, basis: Owns the lending data elements., first: true}
+  concept:PersonalLoan: {owner: Head of Commercial Lending, basis: Owns the term Personal loan., first: true}
+  concept:DepositAccount: {owner: Head of deposits, basis: Owns Deposit balance.}
+  concept:TradeInstrument: {owner: Head of Trade Finance, basis: Owns Trade exposure., first: true}
+  concept:Person: {owner: Head of Commercial Lending, basis: Owns the term Person.}
+  concept:Exposure: {owner: Head of Commercial Lending, basis: Owns the term Exposure., first: true}
+
+  relation:describes: {owner: Head of commercial client data, basis: About which client a source record stands for.}
+  relation:recordedUnder: {owner: Data Management Lead, basis: Covers every kind of holding.}
+  relation:borrowedBy: {owner: Head of Commercial Lending, basis: About personal loans.}
+  relation:linkedTo: {owner: Head of Commercial Lending, basis: Decides open question 4.}
+  relation:arisesFrom: {owner: Head of Commercial Lending, basis: About exposure., first: true}
+  relation:owedBy: {owner: Head of Commercial Lending, basis: About exposure., first: true}
+
+  constraint:SourceClientRecord.describes: {owner: Head of commercial client data, basis: About which client a source record stands for.}
+  constraint:CommercialLoan.recordedUnder: {owner: Head of Commercial Lending, basis: About commercial loans.}
+  constraint:DepositAccount.recordedUnder: {owner: Head of deposits, basis: About deposit accounts.}
+  constraint:TradeInstrument.recordedUnder: {owner: Head of Trade Finance, basis: About trade instruments.}
+  constraint:PersonalLoan.borrowedBy: {owner: Head of Commercial Lending, basis: About personal loans., first: true}
+  constraint:Person.linkedTo: {owner: Head of Commercial Lending, basis: Decides open question 4.}
+  constraint:Exposure.arisesFrom: {owner: Head of Commercial Lending, basis: About exposure., first: true}
+  constraint:Exposure.owedBy: {owner: Head of Commercial Lending, basis: About exposure., first: true}
+
+  rule:B239-01: {owner: Data Management Lead, basis: Covers every published field.}
+  rule:B239-02: {owner: Head of commercial client data, basis: Spans legal name, country and Tax ID.}
+  rule:B239-03: {owner: Data Management Lead, basis: Covers every published field.}
+  rule:B239-04: {owner: Head of Client Operations, basis: Owns Golden Party ID (CDE-001)., first: true}
+  rule:B239-05: {owner: Head of Commercial Lending, basis: About exposure totals., first: true}
+  rule:B239-06: {owner: Data Management Lead, basis: Covers every published field.}
+  rule:B239-07: {owner: Head of Client Operations, basis: About manual match decisions.}
+  rule:B239-08: {owner: Data Management Lead, basis: Covers every quality check.}
+  rule:B239-09: {owner: Data Management Lead, basis: Covers every source and load., first: true}
+  rule:B239-10: {owner: Head of Commercial Lending, basis: About what exposure includes. Trade Finance should be consulted., first: true}
+  rule:B239-11: {owner: Head of Commercial Lending, basis: About how exposure is calculated., first: true}
+  rule:B239-12: {owner: Head of Commercial Lending, basis: About when exposure is published., first: true}
+  rule:B239-13: {owner: Head of Commercial Lending, basis: About exposure totals., first: true}
+  rule:B239-14: {owner: Head of Client Operations, basis: About manual match decisions., first: true}
+  rule:B239-15: {owner: Data Management Lead, basis: Covers every validation rule.}
+  rule:B239-16: {owner: Data Management Lead, basis: Covers every load.}
+  rule:B239-17: {owner: Data Management Lead, basis: Covers every quality limit.}
+  rule:B239-18: {owner: Data Management Lead, basis: Covers every risk data field., first: true}
+  rule:B239-19: {owner: Data Management Lead, basis: About the product as a whole.}
+  rule:B239-20: {owner: Data Management Lead, basis: Covers every data process.}
+  rule:B239-21: {owner: Data Protection Officer (DPO), basis: About who may see personal and private fields., first: true}
+  rule:B239-22: {owner: Head of Compliance, basis: Needs a role that did not build the pipeline. The least certain of these.}

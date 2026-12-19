@@ -120,7 +120,7 @@ The full table, with reasons and costs, is in Part A, section 2.
 
 ## Decisions needed before Stage 1 freezes
 
-1. One sensitivity scheme, including MNPI.
+1. One sensitivity scheme, including MNPI. The division charter (CPB-DG-STD-001, a draft) proposes one.
 2. One catalog tool: OpenMetadata or DataHub. Provisional lean: OpenMetadata, confirmed or reversed by a 2 to 3 day spike on the same synthetic data.
 3. The trust score: its owner and formula, or defer it.
 4. The two or three products for the trial.
@@ -173,7 +173,7 @@ Each idea gets one verdict, a reason and a rough cost. Costs rank effort against
 | Golden Customer ID and reference data | Needed, scoped to customer | Customer identity drives Client 360. A master-data hub for every entity is premature. | High |
 | Policy-as-code, masking and AI gating | Needed for restricted products | Protects bankers' views and AI use. Start with the AI-CERTIFIED check; defer the full AI command center. | Medium to high |
 | Business storefront with nutrition labels | Needed, read-only first | Labels build trust fastest. One-click access requests need their own approval design. | Medium |
-| Taxonomy with BIAN domains and sensitivity tiers | Needed on day one | Gives a shared vocabulary. The canvas lists two sensitivity schemes; we must merge them. | Low |
+| Taxonomy with BIAN domains and sensitivity tiers | Needed on day one | Gives a shared vocabulary. The canvas lists two sensitivity schemes; the division charter (a draft) proposes one to replace both. | Low |
 | Metadata knowledge graph | Needed for trial products only | Links assets to owners and KPIs. An enterprise-wide graph can wait. | Medium |
 | Thin-slice ontology of 8 to 10 entities | Premature as a formal ontology | Use a controlled glossary with relationships first. Formal reasoning waits for a real use case. | High |
 | AI assistant querying the graph at run time | Premature | Speed, cost and failure behaviour are untested. Start with certification and approved formulas. | High |
@@ -291,7 +291,7 @@ Every data product carries a nutrition label. Our proposal: a product without th
 | Name and plain-English definition | What the data means, in banking words | Canvas (plain-English KPIs) |
 | Business owner and steward | Who answers for it | Canvas |
 | BIAN service domain | Where it sits on the shared banking map | Canvas |
-| Sensitivity tier | PII, confidential or public; MNPI still to decide | Canvas, with a gap |
+| Sensitivity tier | PUBLIC, INTERNAL, CONFIDENTIAL-COMM, RESTRICTED-PRIVATE-VIP or MNPI-WALLED | Division charter (draft) |
 | Freshness and SLA | Real-time or T+1, and the promised delay | Canvas |
 | Quality score and last check | How clean it is, and when it was checked | Canvas |
 | Upstream lineage | Legacy sources all the way to the dashboard | Canvas |
@@ -328,7 +328,7 @@ Confirm these before the design freezes:
 The canvas is strong on architecture. These gaps are the ones that will cause trouble if left open.
 
 - **Legacy lineage.** Many mainframe sources cannot emit lineage events on their own. The canvas needs a plan for manual or semi-automated lineage. This is the biggest risk to the audit routine.
-- **Sensitivity scheme.** One part of the canvas lists PII, confidential and public; another lists PII and MNPI. We need one scheme.
+- **Sensitivity scheme.** One part of the canvas lists PII, confidential and public; another lists PII and MNPI. We need one scheme. The division charter (CPB-DG-STD-001, a draft) proposes five classes, with no separate tag for personal data.
 - **Ownership and decision rights.** There is no council charter, and no escalation path beyond stewards.
 - **Metric governance.** No rule says who approves a KPI definition or who may change one.
 - **Issue resolution times.** The canvas routes breaches to stewards but sets no fix-by times or escalation levels.
@@ -358,7 +358,7 @@ Twenty-six decisions must be signed off before Stage 1 freezes: fifteen design d
 
 | No. | Decision | What must be decided | Proposed owner (role) | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Sensitivity scheme, one scheme including MNPI | Confirm the classes and how MNPI is handled | Information security with data management lead | Open |
+| 1 | Sensitivity scheme, one scheme including MNPI | Confirm the charter’s five classes and how MNPI is handled | Information security with data management lead | Open |
 | 2 | Catalog tool | Choose OpenMetadata or DataHub after the spike | Data management lead | Open |
 | 3 | Trust score | Name its owner and formula, or defer it | Commercial sponsor | Open |
 | 4 | Trial products | Name the two or three products | Commercial product owners | Open |

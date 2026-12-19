@@ -7,6 +7,8 @@ x-owner-env: &owner-env
   APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set it in .env}
   DEMO_PASSWORD: ${DEMO_PASSWORD:-}
   MODEL_DIR: /data/model
+  ONTOLOGY_DIR: /data/ontology
+  RULES_DIR: /data/rules
 
 services:
   db:
@@ -33,6 +35,8 @@ services:
     environment: *owner-env
     volumes:
       - ../model:/data/model:ro
+      - ../ontology:/data/ontology:ro
+      - ../rules:/data/rules:ro
     depends_on:
       db:
         condition: service_healthy

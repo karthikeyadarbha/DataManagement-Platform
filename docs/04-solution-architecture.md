@@ -31,7 +31,7 @@ Where a choice is still open, the document says which decision it waits on, and 
 | --- | --- | --- |
 | Collibra integration | Year 2, once the business is comfortable on GCP. No cutover. | 5 |
 | Dataplex or Knowledge Catalog as foundation | Ties the trial to an access decision we do not control. Kept as an optional adapter. | Optional |
-| Auto Ontology and a formal ontology | Premature; the glossary and taxonomy come first. | 3 (test only) |
+| Auto Ontology, and a formal ontology with reasoning | Premature; the glossary and taxonomy come first. A thin slice without reasoning was brought forward on 18 December 2026 (`prototype/ontology/`). | 3 (test only) |
 | Probabilistic matching (Splink) | Rules first; the rules-based passes are enough to test the mechanics. | 3 |
 | Separate policy engine service | The workflow and enforcement adapters are enough for the trial. | Revisit at 3 |
 | Full rule workflow: routed approvals, reminders, escalation, real UAM with login, tamper-evident audit, retention rules, council workflow | Premature for the trial. The trial's pass test needs only the minimal log. No bank data loads until it exists. | 3 (a gate before any bank data) |
@@ -109,7 +109,7 @@ Each component carries a verdict and a cost. Costs rank effort against each othe
 | C11 | Glossary and taxonomy | Terms, BIAN anchors, sensitivity classes, as YAML in Git, loaded into C9 | YAML | Needed | Low |
 | C12 | Rule workflow | Steward proposes, approver signs, council settles disputes, log records who did what. Approved releases written to Git. | Trial: minimal form in the storefront app, fixed approver list, one log table. Stage 3: full workflow tool (see D5). | Needed. Minimal version now; full version premature for the trial. A separate policy engine not needed. | Minimal: low to medium. Full: medium to high. |
 | C13 | Certification | Checks the five conditions and sets the certified flag per product per load, including AI-CERTIFIED | Service inside C4 and C5 | Needed | Medium |
-| C14 | Access and AI gate | Masks by column class, applies row-level security, lets the AI role read certified products only | PostgreSQL roles and views, with enforcement adapters | Needed | Medium |
+| C14 | Access and AI gate | Masks by column class and the Tax ID column rule, applies row-level security, lets the AI role read certified products only | PostgreSQL roles and views, with enforcement adapters | Needed | Medium |
 | C15 | Storefront | Product list, Client 360 page with owner, freshness, six scores, certified status and lineage link | Small web app we build and host | Needed for the trace and banker tests. Not a product UI. | Medium |
 | C16 | Audit log | Append-only record of approvals, steward decisions and access grants | Table in PostgreSQL | Needed | Low |
 | C17 | Test harness | Runs the nine test-plan measures against the manifest | Python and SQL | Needed | Medium |
@@ -160,9 +160,11 @@ Governance runs alongside: a rule change goes through C12, then into Git, then i
 
 | Class | Examples | Who reads it | Other roles see |
 | --- | --- | --- | --- |
-| Restricted | Tax ID | Stewards and audit | Last four characters |
-| Confidential | Legal name, exposure, balances | Relationship managers, credit analysts, executives | Not visible |
-| Internal | Country, segment, status | All trial roles | Full value |
+| CONFIDENTIAL-COMM, with the Tax ID rule | Tax ID | Stewards and audit | Last four characters |
+| CONFIDENTIAL-COMM | Legal name, exposure, balances | Relationship managers, credit analysts, executives | Not visible |
+| INTERNAL | Country, segment, status | All trial roles | Full value |
+
+Tax ID is masked by a rule on the column, not by its class. The class names are those of the division charter (CPB-DG-STD-001, a draft). The data contract currently classes country and status CONFIDENTIAL-COMM, so which class applies to those two is still open.
 
 **Row-level security.** Rules by reader role are open (item 15).
 
@@ -170,7 +172,7 @@ Governance runs alongside: a rule change goes through C12, then into Git, then i
 
 **Identity.** The trial needs one identity source for the roles above. The choice is open (D9).
 
-**Sensitivity.** The merged scheme, including MNPI, is open (item 1). Until it is signed, the storefront shows the three classes above only.
+**Sensitivity.** The merged scheme, including MNPI, is open (item 1). Until it is signed, the storefront uses only the two classes above, with the Tax ID rule.
 
 **Secrets.** Synthetic data only, so the trial holds no real credentials. The rule still applies: no secret in Git, and secrets are passed by environment variables.
 

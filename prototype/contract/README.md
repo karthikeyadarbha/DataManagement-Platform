@@ -19,7 +19,8 @@ The check fails if the file breaks the ODCS schema, or if any of these is true:
 - there is no owner or no freshness promise;
 - a field has no definition, type or sensitivity class;
 - a quality rule carries its own text or threshold (those belong in the approval workflow);
-- a critical data element (CDE-01 to CDE-24) is neither on a field nor listed with a reason for leaving it out.
+- a critical data element (CDE-001 to CDE-025 in the division register, or a product-only CUS-CDE-nn) is neither on a field nor listed with a reason for leaving it out;
+- a field's classification differs from what the register gives its element.
 
 Run the tests with `prototype/contract/.venv/bin/python -m unittest discover -s prototype/contract/tests`.
 

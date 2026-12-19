@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Review{% endblock %}
+{% block body %}
+<h1>Concepts, rules and mappings</h1>
+<p>{{ approved }} of {{ total }} approved. A model drafted all of them. A steward checks each one, then its owner decides.</p>
+<form method="get" class="inline">
+  <label>Kind
+    <select name="kind">
+      <option value="">All</option>
+      {% for k in kinds %}<option {{ 'selected' if k == kind }}>{{ k }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>State
+    <select name="state">
+      <option value="">All</option>
+      {% for s in ['drafted', 'submitted', 'approved', 'rejected'] %}<option {{ 'selected' if s == state }}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>Filter</button>
+</form>
+<table>
+  <tr><th>Item</th><th>Kind</th><th>Proposed owner</th><th>State</th></tr>
+  {% for i in items %}
+  <tr>
+    <td><a href="{{ url_for('show_item', item_id=i.id) }}">{{ i.title }}</a></td>
+    <td>{{ i.kind }}{% if i.first_batch %}<br><small>first batch</small>{% endif %}</td>
+    <td>{{ i.owner }}</td>
+    <td><span class="status {{ i.state }}">{{ i.state }}</span>
+      {% if i.open_question is not none %}<br>waits on question {{ i.open_question }}{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="4">Nothing to show.</td></tr>{% endfor %}
+</table>
+{% endblock %}

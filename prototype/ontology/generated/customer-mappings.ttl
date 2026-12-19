@@ -1,0 +1,457 @@
+@prefix c: <https://example.org/customer#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+c:CommercialClient c:definedByTerm <https://example.org/customer#term/commercial-client> ;
+    c:mapsToEntity <https://example.org/customer#entity/golden_client> .
+
+c:CommercialLoan c:mapsToEntity <https://example.org/customer#entity/holding> .
+
+c:DepositAccount c:mapsToEntity <https://example.org/customer#entity/holding> .
+
+c:Exposure c:definedByTerm <https://example.org/customer#term/exposure> ;
+    c:mapsToEntity <https://example.org/customer#entity/exposure_line> .
+
+c:Holding c:definedByTerm <https://example.org/customer#term/holding> ;
+    c:mapsToEntity <https://example.org/customer#entity/holding> .
+
+c:Loan c:mapsToEntity <https://example.org/customer#entity/holding> .
+
+c:Person c:definedByTerm <https://example.org/customer#term/person> ;
+    c:mapsToEntity <https://example.org/customer#entity/person> .
+
+c:PersonalLoan c:definedByTerm <https://example.org/customer#term/personal-loan> ;
+    c:mapsToEntity <https://example.org/customer#entity/holding> .
+
+c:SourceClientRecord c:definedByTerm <https://example.org/customer#term/source-client-record> ;
+    c:mapsToEntity <https://example.org/customer#entity/source_client> .
+
+c:TradeInstrument c:definedByTerm <https://example.org/customer#term/trade-exposure> ;
+    c:mapsToEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/client_360.load_id> a c:Field ;
+    rdfs:label "client_360.load_id" ;
+    c:inEntity <https://example.org/customer#entity/client_360> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/client_crosswalk.load_id> a c:Field ;
+    rdfs:label "client_crosswalk.load_id" ;
+    c:inEntity <https://example.org/customer#entity/client_crosswalk> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/client_crosswalk.load_time> a c:Field ;
+    rdfs:label "client_crosswalk.load_time" ;
+    c:inEntity <https://example.org/customer#entity/client_crosswalk> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/client_crosswalk.source> a c:Field ;
+    rdfs:label "client_crosswalk.source" ;
+    c:inEntity <https://example.org/customer#entity/client_crosswalk> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/client_crosswalk.valid_from> a c:Field ;
+    rdfs:label "client_crosswalk.valid_from" ;
+    c:inEntity <https://example.org/customer#entity/client_crosswalk> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/client_crosswalk.valid_to> a c:Field ;
+    rdfs:label "client_crosswalk.valid_to" ;
+    c:inEntity <https://example.org/customer#entity/client_crosswalk> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/exposure_line.as_of_date> a c:Field ;
+    rdfs:label "exposure_line.as_of_date" ;
+    c:inEntity <https://example.org/customer#entity/exposure_line> .
+
+<https://example.org/customer#field/exposure_line.currency> a c:Field ;
+    rdfs:label "exposure_line.currency" ;
+    c:inEntity <https://example.org/customer#entity/exposure_line> .
+
+<https://example.org/customer#field/exposure_line.golden_id> a c:Field ;
+    rdfs:label "exposure_line.golden_id" ;
+    c:inEntity <https://example.org/customer#entity/exposure_line> .
+
+<https://example.org/customer#field/exposure_line.holding_id> a c:Field ;
+    rdfs:label "exposure_line.holding_id" ;
+    c:inEntity <https://example.org/customer#entity/exposure_line> .
+
+<https://example.org/customer#field/exposure_line.load_id> a c:Field ;
+    rdfs:label "exposure_line.load_id" ;
+    c:inEntity <https://example.org/customer#entity/exposure_line> .
+
+<https://example.org/customer#field/exposure_line.product_type> a c:Field ;
+    rdfs:label "exposure_line.product_type" ;
+    c:inEntity <https://example.org/customer#entity/exposure_line> .
+
+<https://example.org/customer#field/exposure_line.source> a c:Field ;
+    rdfs:label "exposure_line.source" ;
+    c:inEntity <https://example.org/customer#entity/exposure_line> .
+
+<https://example.org/customer#field/golden_client.load_id> a c:Field ;
+    rdfs:label "golden_client.load_id" ;
+    c:inEntity <https://example.org/customer#entity/golden_client> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/golden_client.load_time> a c:Field ;
+    rdfs:label "golden_client.load_time" ;
+    c:inEntity <https://example.org/customer#entity/golden_client> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/golden_client.surviving_golden_id> a c:Field ;
+    rdfs:label "golden_client.surviving_golden_id" ;
+    c:inEntity <https://example.org/customer#entity/golden_client> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/holding.as_of_date> a c:Field ;
+    rdfs:label "holding.as_of_date" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.local_client_id> a c:Field ;
+    rdfs:label "holding.local_client_id" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.person_id> a c:Field ;
+    rdfs:label "holding.person_id" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.source> a c:Field ;
+    rdfs:label "holding.source" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/match_decision.decided_at> a c:Field ;
+    rdfs:label "match_decision.decided_at" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/match_decision.decided_by> a c:Field ;
+    rdfs:label "match_decision.decided_by" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/match_decision.decision> a c:Field ;
+    rdfs:label "match_decision.decision" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/match_decision.decision_id> a c:Field ;
+    rdfs:label "match_decision.decision_id" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/match_decision.left_local_client_id> a c:Field ;
+    rdfs:label "match_decision.left_local_client_id" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/match_decision.left_source> a c:Field ;
+    rdfs:label "match_decision.left_source" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/match_decision.load_id> a c:Field ;
+    rdfs:label "match_decision.load_id" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/match_decision.load_time> a c:Field ;
+    rdfs:label "match_decision.load_time" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/match_decision.right_local_client_id> a c:Field ;
+    rdfs:label "match_decision.right_local_client_id" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/match_decision.right_source> a c:Field ;
+    rdfs:label "match_decision.right_source" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/match_decision.rule_used> a c:Field ;
+    rdfs:label "match_decision.rule_used" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/match_decision.score> a c:Field ;
+    rdfs:label "match_decision.score" ;
+    c:inEntity <https://example.org/customer#entity/match_decision> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/person_client_link.golden_id> a c:Field ;
+    rdfs:label "person_client_link.golden_id" ;
+    c:inEntity <https://example.org/customer#entity/person_client_link> .
+
+<https://example.org/customer#field/person_client_link.person_id> a c:Field ;
+    rdfs:label "person_client_link.person_id" ;
+    c:inEntity <https://example.org/customer#entity/person_client_link> .
+
+<https://example.org/customer#field/person_client_link.relationship> a c:Field ;
+    rdfs:label "person_client_link.relationship" ;
+    c:inEntity <https://example.org/customer#entity/person_client_link> .
+
+<https://example.org/customer#field/source_client.postcode> a c:Field ;
+    rdfs:label "source_client.postcode" ;
+    c:inEntity <https://example.org/customer#entity/source_client> .
+
+<https://example.org/customer#field/source_client.source> a c:Field ;
+    rdfs:label "source_client.source" ;
+    c:inEntity <https://example.org/customer#entity/source_client> .
+
+<https://example.org/customer#question/1> rdfs:label "Which identifiers does each source hold?"@en ;
+    c:number 1 ;
+    c:ownerRole "Source system owners" .
+
+<https://example.org/customer#question/2> rdfs:label "How are trade records linked to clients?"@en ;
+    c:number 2 ;
+    c:ownerRole "Head of trade finance" .
+
+<https://example.org/customer#question/3> rdfs:label "Where are golden IDs and steward decisions kept so a rebuild does not lose them?"@en ;
+    c:number 3 ;
+    c:ownerRole "Data management lead" .
+
+<https://example.org/customer#question/4> rdfs:label "How is a person linked to a company, and what if there are two?"@en ;
+    c:number 4 ;
+    c:ownerRole "Head of commercial lending" .
+
+<https://example.org/customer#question/5> rdfs:label "Does exposure mean outstanding balance, limit or net of provisions, and does it include trade?"@en ;
+    c:number 5 ;
+    c:ownerRole "Head of commercial lending, with the trade owner" .
+
+<https://example.org/customer#question/6> rdfs:label "Do unmatched exposure lines block the load?"@en ;
+    c:number 6 ;
+    c:ownerRole "Owner of the reconciliation rule" .
+
+<https://example.org/customer#question/7> rdfs:label "Is exposure_line part of the published product?"@en ;
+    c:number 7 ;
+    c:ownerRole "Product squad, with our review" .
+
+<https://example.org/customer#question/8> rdfs:label "Are country and status Internal or Confidential?"@en ;
+    c:number 8 ;
+    c:ownerRole "Data management lead" .
+
+<https://example.org/customer#question/9> rdfs:label "Does the deposit balance include term deposits and accrued interest?"@en ;
+    c:number 9 ;
+    c:ownerRole "Head of deposits" .
+
+<https://example.org/customer#term/client-status> c:field <https://example.org/customer#field/golden_client.status> .
+
+<https://example.org/customer#term/counterparty-link> c:field <https://example.org/customer#field/client_crosswalk.golden_id> .
+
+<https://example.org/customer#term/country-of-incorporation> c:field <https://example.org/customer#field/golden_client.country>,
+        <https://example.org/customer#field/source_client.country> .
+
+<https://example.org/customer#term/credit-limit> c:field <https://example.org/customer#field/holding.credit_limit> .
+
+<https://example.org/customer#term/data-as-of-time> c:field <https://example.org/customer#field/client_360.load_time> .
+
+<https://example.org/customer#term/days-past-due> c:field <https://example.org/customer#field/holding.days_past_due> .
+
+<https://example.org/customer#term/deposit-as-of-date> c:field <https://example.org/customer#field/client_360.deposit_as_of_date> .
+
+<https://example.org/customer#term/deposit-balance> c:field <https://example.org/customer#field/client_360.deposit_total>,
+        <https://example.org/customer#field/holding.balance> .
+
+<https://example.org/customer#term/exposure-as-of-date> c:field <https://example.org/customer#field/client_360.exposure_as_of_date> .
+
+<https://example.org/customer#term/exposure-currency> c:field <https://example.org/customer#field/client_360.currency>,
+        <https://example.org/customer#field/holding.currency> .
+
+<https://example.org/customer#term/golden-customer-id> c:field <https://example.org/customer#field/client_360.golden_id>,
+        <https://example.org/customer#field/golden_client.golden_id> .
+
+<https://example.org/customer#term/internal-risk-grade> c:field <https://example.org/customer#field/holding.risk_grade> .
+
+<https://example.org/customer#term/legal-name> c:field <https://example.org/customer#field/golden_client.legal_name>,
+        <https://example.org/customer#field/source_client.name> .
+
+<https://example.org/customer#term/lei> c:field <https://example.org/customer#field/golden_client.lei>,
+        <https://example.org/customer#field/source_client.lei> .
+
+<https://example.org/customer#term/outstanding-loan-balance> c:field <https://example.org/customer#field/holding.outstanding_balance> .
+
+<https://example.org/customer#term/registration-number> c:field <https://example.org/customer#field/golden_client.registration_number>,
+        <https://example.org/customer#field/source_client.registration_number> .
+
+<https://example.org/customer#term/tax-id> c:field <https://example.org/customer#field/golden_client.tax_id>,
+        <https://example.org/customer#field/source_client.tax_id> .
+
+<https://example.org/customer#field/client_360.currency> a c:Field ;
+    rdfs:label "client_360.currency" ;
+    c:inEntity <https://example.org/customer#entity/client_360> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/client_360.deposit_as_of_date> a c:Field ;
+    rdfs:label "client_360.deposit_as_of_date" ;
+    c:inEntity <https://example.org/customer#entity/client_360> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/client_360.deposit_total> a c:Field ;
+    rdfs:label "client_360.deposit_total" ;
+    c:inEntity <https://example.org/customer#entity/client_360> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/client_360.exposure_as_of_date> a c:Field ;
+    rdfs:label "client_360.exposure_as_of_date" ;
+    c:inEntity <https://example.org/customer#entity/client_360> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/client_360.exposure_total> a c:Field ;
+    rdfs:label "client_360.exposure_total" ;
+    c:inEntity <https://example.org/customer#entity/client_360> ;
+    c:qualityRule "CUS-REC-01" ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/client_360.golden_id> a c:Field ;
+    rdfs:label "client_360.golden_id" ;
+    c:inEntity <https://example.org/customer#entity/client_360> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/client_360.load_time> a c:Field ;
+    rdfs:label "client_360.load_time" ;
+    c:inEntity <https://example.org/customer#entity/client_360> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/client_360.personal_exposure_total> a c:Field ;
+    rdfs:label "client_360.personal_exposure_total" ;
+    c:inEntity <https://example.org/customer#entity/client_360> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/client_360.personal_loan_count> a c:Field ;
+    rdfs:label "client_360.personal_loan_count" ;
+    c:inEntity <https://example.org/customer#entity/client_360> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/client_crosswalk.golden_id> a c:Field ;
+    rdfs:label "client_crosswalk.golden_id" ;
+    c:inEntity <https://example.org/customer#entity/client_crosswalk> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/client_crosswalk.local_client_id> a c:Field ;
+    rdfs:label "client_crosswalk.local_client_id" ;
+    c:inEntity <https://example.org/customer#entity/client_crosswalk> ;
+    c:sensitivity "INTERNAL" .
+
+<https://example.org/customer#field/exposure_line.exposure_amount> a c:Field ;
+    rdfs:label "exposure_line.exposure_amount" ;
+    c:inEntity <https://example.org/customer#entity/exposure_line> .
+
+<https://example.org/customer#field/golden_client.country> a c:Field ;
+    rdfs:label "golden_client.country" ;
+    c:inEntity <https://example.org/customer#entity/golden_client> ;
+    c:qualityRule "CUS-CON-01" ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/golden_client.legal_name> a c:Field ;
+    rdfs:label "golden_client.legal_name" ;
+    c:inEntity <https://example.org/customer#entity/golden_client> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/golden_client.lei> a c:Field ;
+    rdfs:label "golden_client.lei" ;
+    c:inEntity <https://example.org/customer#entity/golden_client> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/golden_client.registration_number> a c:Field ;
+    rdfs:label "golden_client.registration_number" ;
+    c:inEntity <https://example.org/customer#entity/golden_client> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/golden_client.status> a c:Field ;
+    rdfs:label "golden_client.status" ;
+    c:inEntity <https://example.org/customer#entity/golden_client> ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/golden_client.tax_id> a c:Field ;
+    rdfs:label "golden_client.tax_id" ;
+    c:inEntity <https://example.org/customer#entity/golden_client> ;
+    c:qualityRule "CUS-CMP-01" ;
+    c:sensitivity "CONFIDENTIAL-COMM" .
+
+<https://example.org/customer#field/holding.balance> a c:Field ;
+    rdfs:label "holding.balance" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.credit_limit> a c:Field ;
+    rdfs:label "holding.credit_limit" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.currency> a c:Field ;
+    rdfs:label "holding.currency" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.days_past_due> a c:Field ;
+    rdfs:label "holding.days_past_due" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.holding_id> a c:Field ;
+    rdfs:label "holding.holding_id" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.outstanding_balance> a c:Field ;
+    rdfs:label "holding.outstanding_balance" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.product_type> a c:Field ;
+    rdfs:label "holding.product_type" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.risk_grade> a c:Field ;
+    rdfs:label "holding.risk_grade" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/holding.trade_exposure> a c:Field ;
+    rdfs:label "holding.trade_exposure" ;
+    c:inEntity <https://example.org/customer#entity/holding> .
+
+<https://example.org/customer#field/person.person_id> a c:Field ;
+    rdfs:label "person.person_id" ;
+    c:inEntity <https://example.org/customer#entity/person> .
+
+<https://example.org/customer#field/source_client.country> a c:Field ;
+    rdfs:label "source_client.country" ;
+    c:inEntity <https://example.org/customer#entity/source_client> .
+
+<https://example.org/customer#field/source_client.lei> a c:Field ;
+    rdfs:label "source_client.lei" ;
+    c:inEntity <https://example.org/customer#entity/source_client> .
+
+<https://example.org/customer#field/source_client.local_client_id> a c:Field ;
+    rdfs:label "source_client.local_client_id" ;
+    c:inEntity <https://example.org/customer#entity/source_client> .
+
+<https://example.org/customer#field/source_client.name> a c:Field ;
+    rdfs:label "source_client.name" ;
+    c:inEntity <https://example.org/customer#entity/source_client> .
+
+<https://example.org/customer#field/source_client.registration_number> a c:Field ;
+    rdfs:label "source_client.registration_number" ;
+    c:inEntity <https://example.org/customer#entity/source_client> .
+
+<https://example.org/customer#field/source_client.tax_id> a c:Field ;
+    rdfs:label "source_client.tax_id" ;
+    c:inEntity <https://example.org/customer#entity/source_client> .
+
+<https://example.org/customer#term/commercial-client> c:field <https://example.org/customer#field/golden_client.golden_id> .
+
+<https://example.org/customer#term/exposure> c:field <https://example.org/customer#field/client_360.exposure_total>,
+        <https://example.org/customer#field/exposure_line.exposure_amount> .
+
+<https://example.org/customer#term/holding> c:field <https://example.org/customer#field/holding.holding_id> .
+
+<https://example.org/customer#term/person> c:field <https://example.org/customer#field/person.person_id> .
+
+<https://example.org/customer#term/personal-loan> c:field <https://example.org/customer#field/client_360.personal_exposure_total>,
+        <https://example.org/customer#field/client_360.personal_loan_count>,
+        <https://example.org/customer#field/holding.product_type> .
+
+<https://example.org/customer#term/source-client-record> c:field <https://example.org/customer#field/client_crosswalk.local_client_id>,
+        <https://example.org/customer#field/source_client.local_client_id> .
+
+<https://example.org/customer#term/trade-exposure> c:field <https://example.org/customer#field/holding.trade_exposure> .
+
+<https://example.org/customer#field/golden_client.golden_id> a c:Field ;
+    rdfs:label "golden_client.golden_id" ;
+    c:inEntity <https://example.org/customer#entity/golden_client> ;
+    c:sensitivity "INTERNAL" .
+

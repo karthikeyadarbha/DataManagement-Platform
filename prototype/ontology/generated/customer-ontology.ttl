@@ -1,0 +1,128 @@
+@prefix c: <https://example.org/customer#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+c:CommercialLoan a owl:Class ;
+    rdfs:label "Commercial loan"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "A commercial loan sits under one client record."@en ;
+            owl:onClass c:SourceClientRecord ;
+            owl:onProperty c:recordedUnder ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        c:Loan ;
+    c:basis "Lending exposure in client_360."@en ;
+    c:countsTowardsExposure "yes" .
+
+c:DepositAccount a owl:Class ;
+    rdfs:label "Deposit account"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "A deposit account sits under one client record."@en ;
+            owl:onClass c:SourceClientRecord ;
+            owl:onProperty c:recordedUnder ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        c:Holding ;
+    c:basis "Reported separately as deposit_total."@en ;
+    c:countsTowardsExposure "no" .
+
+c:TradeInstrument a owl:Class ;
+    rdfs:label "Trade or guarantee"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "A trade sits under one client record."@en ;
+            owl:onClass c:SourceClientRecord ;
+            owl:onProperty c:recordedUnder ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        c:Holding ;
+    c:basis "The exposure definition does not say."@en ;
+    c:countsTowardsExposure "undecided" ;
+    c:openQuestion 5 .
+
+c:arisesFrom a owl:ObjectProperty ;
+    rdfs:label "arises from"@en ;
+    rdfs:domain c:Exposure ;
+    rdfs:range c:Holding .
+
+c:borrowedBy a owl:ObjectProperty ;
+    rdfs:label "borrowed by"@en ;
+    rdfs:domain c:PersonalLoan ;
+    rdfs:range c:Person .
+
+c:describes a owl:ObjectProperty ;
+    rdfs:label "describes"@en ;
+    rdfs:domain c:SourceClientRecord ;
+    rdfs:range c:CommercialClient .
+
+c:linkedTo a owl:ObjectProperty ;
+    rdfs:label "linked to"@en ;
+    rdfs:domain c:Person ;
+    rdfs:range c:CommercialClient ;
+    c:openQuestion 4 .
+
+c:owedBy a owl:ObjectProperty ;
+    rdfs:label "owed by"@en ;
+    rdfs:domain c:Exposure ;
+    rdfs:range c:CommercialClient .
+
+c:Exposure a owl:Class ;
+    rdfs:label "Exposure"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Each exposure comes from one holding."@en ;
+            owl:onClass c:Holding ;
+            owl:onProperty c:arisesFrom ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            rdfs:comment "Exposure has at most one client. Unmatched exposure has none yet."@en ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass c:CommercialClient ;
+            owl:onProperty c:owedBy ] ;
+    c:openQuestion 5 .
+
+c:PersonalLoan a owl:Class ;
+    rdfs:label "Personal loan"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "A personal loan has one borrower."@en ;
+            owl:onClass c:Person ;
+            owl:onProperty c:borrowedBy ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        c:Loan ;
+    c:basis "Decision D17, shown as marked personal."@en ;
+    c:countsTowardsExposure "yes" .
+
+c:Loan a owl:Class ;
+    rdfs:label "Loan"@en ;
+    rdfs:subClassOf c:Holding .
+
+c:Person a owl:Class ;
+    rdfs:label "Person"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "A borrower is linked to at least one commercial client."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass c:CommercialClient ;
+            owl:onProperty c:linkedTo ] .
+
+c:recordedUnder a owl:ObjectProperty ;
+    rdfs:label "recorded under"@en ;
+    rdfs:domain c:Holding ;
+    rdfs:range c:SourceClientRecord .
+
+c:SourceClientRecord a owl:Class ;
+    rdfs:label "Source client record"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "A client record describes at most one client at a time."@en ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass c:CommercialClient ;
+            owl:onProperty c:describes ] .
+
+c:CommercialClient a owl:Class ;
+    rdfs:label "Commercial client"@en .
+
+c:Holding a owl:Class ;
+    rdfs:label "Holding"@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( c:Loan c:DepositAccount c:TradeInstrument ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( c:CommercialLoan c:PersonalLoan ) .
+

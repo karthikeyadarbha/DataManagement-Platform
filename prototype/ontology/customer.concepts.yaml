@@ -1,0 +1,96 @@
+# Customer product: ontology thin slice. DRAFT: proposed, not approved.
+# Business concepts and the rules between them. build_ontology.py turns this file,
+# the glossary, the model and the contract into OWL and SKOS.
+#
+# term / entity: the glossary term and model entity this concept maps to.
+# exposure: whether a holding counts towards client exposure (yes, no, undecided).
+# open_question: number in ../model/customer.model.yaml.
+# position: top-left corner of the box in the generated diagram.
+
+ontology: customer
+version: 0.1.0
+status: draft
+namespace: "https://example.org/customer#"
+
+concepts:
+  - {id: CommercialClient, label: Commercial client, term: commercial-client, entity: golden_client, position: [390, 20]}
+  - {id: SourceClientRecord, label: Source client record, term: source-client-record, entity: source_client, position: [390, 140]}
+  - {id: Holding, label: Holding, term: holding, entity: holding, position: [390, 260]}
+  - {id: Loan, label: Loan, parent: Holding, entity: holding, position: [150, 380]}
+  - id: CommercialLoan
+    label: Commercial loan
+    parent: Loan
+    entity: holding
+    exposure: "yes"
+    basis: Lending exposure in client_360.
+    position: [40, 500]
+  - id: PersonalLoan
+    label: Personal loan
+    parent: Loan
+    term: personal-loan
+    entity: holding
+    exposure: "yes"
+    basis: Decision D17, shown as marked personal.
+    position: [270, 500]
+  - id: DepositAccount
+    label: Deposit account
+    parent: Holding
+    entity: holding
+    exposure: "no"
+    basis: Reported separately as deposit_total.
+    position: [470, 380]
+  - id: TradeInstrument
+    label: Trade or guarantee
+    parent: Holding
+    term: trade-exposure
+    entity: holding
+    exposure: undecided
+    basis: The exposure definition does not say.
+    open_question: 5
+    position: [720, 380]
+  - {id: Person, label: Person, term: person, entity: person, position: [720, 20]}
+  - {id: Exposure, label: Exposure, term: exposure, entity: exposure_line, open_question: 5, position: [60, 20]}
+
+disjoint:
+  - [Loan, DepositAccount, TradeInstrument]
+  - [CommercialLoan, PersonalLoan]
+
+properties:
+  - {id: describes, label: describes, domain: SourceClientRecord, range: CommercialClient}
+  - {id: recordedUnder, label: recorded under, domain: Holding, range: SourceClientRecord}
+  - {id: borrowedBy, label: borrowed by, domain: PersonalLoan, range: Person}
+  - {id: linkedTo, label: linked to, domain: Person, range: CommercialClient, open_question: 4}
+  - {id: arisesFrom, label: arises from, domain: Exposure, range: Holding}
+  - {id: owedBy, label: owed by, domain: Exposure, range: CommercialClient}
+
+# kind: exactly, min or max.
+rules:
+  - {concept: SourceClientRecord, property: describes, kind: max, count: 1, meaning: A client record describes at most one client at a time.}
+  - {concept: CommercialLoan, property: recordedUnder, kind: exactly, count: 1, meaning: A commercial loan sits under one client record.}
+  - {concept: DepositAccount, property: recordedUnder, kind: exactly, count: 1, meaning: A deposit account sits under one client record.}
+  - {concept: TradeInstrument, property: recordedUnder, kind: exactly, count: 1, meaning: A trade sits under one client record.}
+  - {concept: PersonalLoan, property: borrowedBy, kind: exactly, count: 1, meaning: A personal loan has one borrower.}
+  - {concept: Person, property: linkedTo, kind: min, count: 1, meaning: A borrower is linked to at least one commercial client.}
+  - {concept: Exposure, property: arisesFrom, kind: exactly, count: 1, meaning: Each exposure comes from one holding.}
+  - {concept: Exposure, property: owedBy, kind: max, count: 1, meaning: Exposure has at most one client. Unmatched exposure has none yet.}
+
+# Taxonomy (SM-2), from document 03. BIAN names are from the v10.0 view and
+# still have to be confirmed against release 14.0.
+domains:
+  - {id: client-identity, label: Client identity, bian: "Party object; Party Reference Data Directory", fit: Strong, cdes: [CDE-001, CDE-002, CDE-003, CDE-004, CDE-006, CDE-007, CDE-008, CDE-024, CUS-CDE-04, CUS-CDE-05, CUS-CDE-07, CUS-CDE-09]}
+  - {id: client-relationships, label: Client relationships, bian: Customer Relationship Management, fit: Partial, cdes: [CDE-005, CDE-011]}
+  - {id: lending, label: Lending and credit, bian: "Loan family; Customer Credit Rating", fit: Strong, cdes: [CDE-012, CDE-013, CDE-014, CDE-015, CDE-016, CDE-017, CDE-018, CUS-CDE-13, CUS-CDE-14, CUS-CDE-16, CUS-CDE-17]}
+  - {id: deposits, label: Deposits, bian: "Savings Account; Term Deposit", fit: Strong, cdes: [CDE-020, CUS-CDE-18, CUS-CDE-19]}
+  - {id: trade, label: Trade and counterparties, bian: None found, fit: None found, cdes: [CDE-022, CUS-CDE-20, CUS-CDE-21]}
+  - {id: private-banking, label: Private banking, bian: Not checked, fit: Not checked, cdes: [CDE-009, CDE-010, CDE-021]}
+  - {id: reference, label: Reference and classification, bian: "None; standard code lists", fit: Not BIAN, cdes: [CDE-019, CUS-CDE-22]}
+  - {id: governance, label: Governance metadata, bian: None, fit: Not BIAN, cdes: [CDE-023, CDE-025, CUS-CDE-23, CUS-CDE-24]}
+
+# Terms that are not critical data elements, placed by hand.
+term_domains:
+  commercial-client: client-identity
+  source-client-record: client-identity
+  holding: client-identity
+  person: lending
+  personal-loan: lending
+  exposure: lending

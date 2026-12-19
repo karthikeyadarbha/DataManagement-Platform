@@ -1,0 +1,85 @@
+# Governance MCP server (step 1, and a first version of document search)
+
+Ask about the Customer data product in plain English, using a model that runs on this Mac. Brief: [briefs/MCP-01-governance-mcp.md](briefs/MCP-01-governance-mcp.md).
+
+**Trial only.** No hosted model is used and no client data is reachable. Nothing here is approved, and a local model can still get things wrong.
+
+```
+You → Open WebUI → local model (Ollama)
+          ↓ tools
+      MCP server → glossary, model, contract, ontology (read only)
+                 → approval portal: term status (read only)
+                 → document folder, standing in for SharePoint (read only)
+```
+
+## Start
+
+You need Docker Desktop, [Ollama](https://ollama.com) with a model that can call tools, and the [approval portal](../workflow/README.md) running.
+
+```sh
+ollama pull qwen2:7b
+ollama pull nomic-embed-text
+python3 setup.py
+docker compose up -d --build
+```
+
+Open http://127.0.0.1:3000 and sign in as `admin@local.test`. The password is `WEBUI_ADMIN_PASSWORD` in `.env`.
+
+`setup.py` writes `.env` and creates a portal database user, `gov_mcp`, that can only read term names, definitions, owners and status. Run it again if the portal's database is recreated.
+
+Stop with `docker compose down`. Chat history is kept.
+
+## Ask
+
+- Is the term Legal name approved, and who owns it?
+- Is the field source_client.tax_id classified?
+- Does a personal loan count towards a client's exposure?
+- What is affected if the definition of Exposure changes?
+- Which questions are still open, and who decides them?
+
+**Check for the "View Result from …" line above an answer.** It shows what the server returned. An answer without it came from the model's memory and should not be trusted.
+
+## Tools
+
+| Tool | Answers |
+| --- | --- |
+| `find_term` | Definition, owner role, status |
+| `describe_field` | Term, classification, quality rule IDs |
+| `get_concept` | Kinds, relations, proposed rules |
+| `what_is_affected` | Fields, rules, terms and concepts linked to a term (not data lineage) |
+| `list_open_questions` | What is undecided, and who decides |
+| `search_documents` | Passages from documents, with title, page, version and status |
+| `list_documents` | Which documents can be searched |
+
+Only a term the portal shows as approved is called approved. Concepts, fields and rules have no approval route yet, so they are always "proposed". If the portal is down, term status is "unknown".
+
+Every tool call is written to `logs/calls.jsonl`.
+
+## Documents
+
+Put public or made-up documents in [../sharepoint/](../sharepoint/README.md) and list them in its register. Search combines words and meaning, using `nomic-embed-text` on this Mac. The index is kept in `index/` and rebuilt when a file changes.
+
+**Search misses things.** Using the 22 rules drafted from BCBS 239 as questions, the quoted passage was among the six returned for about 15. Do not treat "not found", or a short answer, as proof that a document says nothing.
+
+## Test
+
+```sh
+docker compose run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD":/app/mcp:ro \
+  mcp python -m unittest discover -s tests
+```
+
+Compare models (answers go to `logs/model_test_results.md`):
+
+```sh
+docker compose exec -T mcp python model_test.py qwen2:7b llama3.2:3b
+```
+
+The comparison calls Ollama directly, not Open WebUI, and scores by matching words. Read the answers before trusting a score.
+
+## Known limits
+
+- The MCP server has no sign-in. It listens on `127.0.0.1` only.
+- Open WebUI's own tools (memory, notes, calendar) are switched off. With them on, `qwen2:7b` ignored the governance tools and said a term was approved when it was not.
+- Settings in `docker-compose.yml` are applied at every start; changes made on the admin screens do not survive a restart.
+- Open WebUI's licence restricts removing its branding in larger deployments. Legal has not reviewed it.
+- Open WebUI is set to use no hosted service, but nothing blocks its network access.

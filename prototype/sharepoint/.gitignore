@@ -1,0 +1,3 @@
+# The documents themselves are never committed; the folders and register are.
+*/*
+!*/.gitkeep

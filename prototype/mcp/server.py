@@ -1,0 +1,117 @@
+"""Governance MCP server: read-only tools over governance artefacts and documents."""
+
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from mcp.server import MCPServer
+from mcp.server.transport_security import TransportSecuritySettings
+
+import portal_status
+from governance import Governance
+from library import DocumentSearch, FolderLibrary, ollama_embedder
+
+PORT = 8765
+HOSTS = [f"mcp:{PORT}", f"127.0.0.1:{PORT}", f"localhost:{PORT}"]
+INSTRUCTIONS = (
+    "Governance information about the bank's Customer data product: glossary"
+    " terms, data fields, business concepts, open questions, and policy,"
+    " standards, procedures, regulatory, legal and risk documents. Every item has a"
+    " status; always tell the user the status, in the tool's words. Answer only"
+    " from tool results. If a tool finds nothing, say the governance records do"
+    " not have it, and add nothing from your own knowledge."
+)
+
+
+def build(governance, log_path, documents):
+    server = MCPServer("governance", instructions=INSTRUCTIONS)
+
+    def logged(tool, arguments, result):
+        entry = {
+            "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "tool": tool,
+            "arguments": arguments,
+            "found": result.get("found"),
+        }
+        with Path(log_path).open("a", encoding="utf-8") as log:
+            log.write(json.dumps(entry) + "\n")
+        return result
+
+    @server.tool()
+    def find_term(query: str) -> dict[str, Any]:
+        """Look up a business term in the glossary: its definition, owner role
+        and approval status. Use for 'what is X', 'is X approved' or 'who owns X'.
+        query: the term's name, for example 'Exposure' or 'Legal name'."""
+        return logged("find_term", {"query": query}, governance.find_term(query))
+
+    @server.tool()
+    def describe_field(field: str) -> dict[str, Any]:
+        """Describe a database field: its business term, sensitivity
+        classification and quality rule IDs.
+        field: copy it exactly as the user wrote it, as table.column or a column
+        name."""
+        return logged("describe_field", {"field": field},
+                      governance.describe_field(field))
+
+    @server.tool()
+    def get_concept(name: str) -> dict[str, Any]:
+        """Show how a business concept relates to others: what kind of thing it
+        is, its relations, proposed rules and whether it counts towards exposure.
+        name: for example 'Personal loan', 'Holding' or 'Commercial client'."""
+        return logged("get_concept", {"name": name}, governance.get_concept(name))
+
+    @server.tool()
+    def what_is_affected(term: str) -> dict[str, Any]:
+        """List the fields, quality rules, terms and concepts to check if the
+        definition of a business term changes.
+        term: the term's name, for example 'Exposure'."""
+        return logged("what_is_affected", {"term": term},
+                      governance.what_is_affected(term))
+
+    @server.tool()
+    def list_open_questions() -> dict[str, Any]:
+        """List the questions not yet decided, who decides each, and which
+        terms are waiting on them."""
+        return logged("list_open_questions", {}, governance.list_open_questions())
+
+    @server.tool()
+    def search_documents(query: str) -> dict[str, Any]:
+        """Search the policy, standards, procedures, regulatory, legal and risk documents and
+        return passages. Use for what a document, regulation or policy says or
+        requires.
+        query: what to look for, in a few words."""
+        return logged("search_documents", {"query": query}, documents.search(query))
+
+    @server.tool()
+    def list_documents() -> dict[str, Any]:
+        """List the documents that can be searched, with version and status."""
+        return logged("list_documents", {}, documents.listing())
+
+    return server
+
+
+def main():
+    governance = Governance(portal_status.load)
+    documents = DocumentSearch(
+        FolderLibrary(os.environ.get("DOCUMENTS_DIR", "/app/sharepoint")),
+        ollama_embedder(os.environ.get("OLLAMA_URL", "http://host.docker.internal:11434"),
+                        "nomic-embed-text"),
+        os.environ.get("INDEX_DIR", "/index"))
+    server = build(governance, os.environ.get("CALL_LOG", "/logs/calls.jsonl"), documents)
+    server.run(
+        "streamable-http",
+        host="0.0.0.0",  # inside the container; published on 127.0.0.1 only
+        port=PORT,
+        stateless_http=True,
+        json_response=True,
+        transport_security=TransportSecuritySettings(
+            allowed_hosts=HOSTS,
+            allowed_origins=[f"http://{host}" for host in HOSTS],
+        ),
+    )
+
+
+if __name__ == "__main__":
+    main()

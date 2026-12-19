@@ -1,0 +1,5 @@
+file,title,owner_role,version,effective_date,status,access,source_url
+regulatory/bcbs239.pdf,BCBS 239: Principles for effective risk data aggregation and risk reporting,Basel Committee on Banking Supervision,January 2013,2013-01-09,in force,open,https://www.bis.org/publications/201301-guidelines-principles-effective-risk-data-aggregation-and-risk-reporting.pdf
+standards/CPB-DG-STD-001-data-governance-charter.pdf,CPB-DG-STD-001: Data Governance Charter & Standards Addendum,"Data Management Lead, Commercial & Private Banking",1.1,,draft,open,
+procedures/CPB-DG-SOP-002-stewardship-and-dq-incident-sop.pdf,CPB-DG-SOP-002: BAU Data Stewardship Playbook & DQ Incident SOP,,1.1,,draft,open,
+standards/CPB-DG-ART-003-cde-register-and-contract-pack.pdf,"CPB-DG-ART-003: CDE Register, BIAN Glossary & ODCS Contract Pack",,1.1,,draft,open,

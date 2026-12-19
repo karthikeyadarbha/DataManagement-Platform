@@ -1,0 +1,96 @@
+# Governance MCP server and Open WebUI. Local trial: published on 127.0.0.1 only.
+# Models run in Ollama on the Mac itself, not in a container.
+# Run `python3 setup.py` once first: it writes .env and the portal login.
+name: govmcp
+
+services:
+  mcp:
+    build: .
+    restart: unless-stopped
+    environment:
+      PORTAL_DB_HOST: host.docker.internal
+      PORTAL_DB_PORT: "5434"
+      PORTAL_DB_PASSWORD: ${MCP_DB_PASSWORD:?run python3 setup.py}
+      CALL_LOG: /logs/calls.jsonl
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - ../model:/app/model:ro
+      - ../contract:/app/contract:ro
+      - ../ontology:/app/ontology:ro
+      - ../sharepoint:/app/sharepoint:ro
+      - ./logs:/logs
+      - ./index:/index
+
+  webui-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: openwebui
+      POSTGRES_PASSWORD: ${WEBUI_DB_PASSWORD:?run python3 setup.py}
+      POSTGRES_DB: openwebui
+    volumes:
+      - webui_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U openwebui -d openwebui"]
+      interval: 3s
+      retries: 20
+
+  webui:
+    image: ghcr.io/open-webui/open-webui:v0.14.3
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"
+    environment:
+      DATABASE_URL: postgresql://openwebui:${WEBUI_DB_PASSWORD}@webui-db:5432/openwebui
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?run python3 setup.py}
+      # one made-up local account; its password is in .env
+      WEBUI_ADMIN_EMAIL: admin@local.test
+      WEBUI_ADMIN_NAME: Trial admin
+      WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD:?run python3 setup.py}
+      ENABLE_SIGNUP: "false"
+      # settings come from this file at every start, not from the admin screens
+      ENABLE_PERSISTENT_CONFIG: "false"
+
+      # local models only, and no calls home
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      ENABLE_OPENAI_API: "false"
+      OFFLINE_MODE: "true"
+      ENABLE_WEB_SEARCH: "false"
+      ENABLE_COMMUNITY_SHARING: "false"
+      ENABLE_EVALUATION_ARENA_MODELS: "false"
+      ANONYMIZED_TELEMETRY: "false"
+      DO_NOT_TRACK: "true"
+      SCARF_NO_ANALYTICS: "true"
+      RAG_EMBEDDING_ENGINE: ollama
+      RAG_EMBEDDING_MODEL: nomic-embed-text
+
+      # no extra model calls for chat titles, tags and suggestions
+      ENABLE_TITLE_GENERATION: "false"
+      ENABLE_TAGS_GENERATION: "false"
+      ENABLE_FOLLOW_UP_GENERATION: "false"
+
+      # Open WebUI adds its own tools (memory, notes, calendar and more) unless
+      # told not to. A small model then ignores ours and answers from memory.
+      ENABLE_MEMORIES: "false"
+      ENABLE_NOTES: "false"
+      ENABLE_CALENDAR: "false"
+      ENABLE_AUTOMATIONS: "false"
+
+      # the governance tools, switched on for every model
+      TOOL_SERVER_CONNECTIONS: >-
+        [{"type": "mcp", "url": "http://mcp:8765/mcp", "path": "",
+          "auth_type": "none", "key": "", "config": {"enable": true},
+          "info": {"id": "governance", "name": "Governance",
+                   "description": "Glossary, fields, concepts, open questions and documents"}}]
+      DEFAULT_MODELS: llama3.1:8b
+      DEFAULT_MODEL_METADATA: >-
+        {"toolIds": ["server:mcp:governance"],
+         "capabilities": {"builtin_tools": false, "memory": false}}
+      DEFAULT_MODEL_PARAMS: '{"function_calling": "native", "temperature": 0, "num_ctx": 8192}'
+    depends_on:
+      webui-db:
+        condition: service_healthy
+
+volumes:
+  webui_pgdata:

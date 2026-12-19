@@ -1,6 +1,7 @@
 """Set up the portal's database and manage users. Needs the owner password.
 
   python manage.py init          create tables, app user, load the glossary once
+  python manage.py sync          bring unapproved terms up to the glossary file
   python manage.py demo-users    made-up users, password DEMO_PASSWORD
   python manage.py add-user NAME --role viewer|steward|approver [--owner ROLE]
   python manage.py export        print the glossary as YAML
@@ -26,12 +27,24 @@ DEMO_USERS = [
     ("viewer", "viewer", None),
     ("steward", "steward", None),
     ("approver-client", "approver", "Head of commercial client data"),
-    ("approver-coverage", "approver", "Head of commercial coverage"),
-    ("approver-lending", "approver", "Head of commercial lending"),
+    ("approver-lending", "approver", "Head of Commercial Lending"),
     ("approver-deposits", "approver", "Head of deposits"),
-    ("approver-trade", "approver", "Head of trade finance"),
+    ("approver-trade", "approver", "Head of Trade Finance"),
     ("approver-reference", "approver", "Reference data steward"),
-    ("approver-data", "approver", "Data management lead"),
+    ("approver-data", "approver", "Data Management Lead"),
+    ("approver-client-ops", "approver", "Head of Client Operations"),
+    ("approver-onboarding", "approver", "Head of Commercial Onboarding"),
+    ("approver-credit", "approver", "Head of Commercial Credit"),
+    ("approver-chief-credit", "approver", "Chief Credit Officer"),
+    ("approver-crime", "approver", "Head of Financial Crime / KYC"),
+    ("approver-private", "approver", "Head of Private Banking"),
+    ("approver-wealth", "approver", "Head of Private Wealth Advisory"),
+    ("approver-sales-ops", "approver", "Division Sales Operations Lead"),
+    ("approver-collateral", "approver", "Head of Collateral Management"),
+    ("approver-product", "approver", "Head of Product Management"),
+    ("approver-cash", "approver", "Head of Cash Management"),
+    ("approver-compliance", "approver", "Head of Compliance"),
+    ("approver-privacy", "approver", "Data Protection Officer (DPO)"),
 ]
 
 GRANTS = """
@@ -82,15 +95,71 @@ def load_glossary(conn, model_dir):
             (item["id"], item["question"], item["owner"]),
         )
     for position, term in enumerate(read("customer.glossary.yaml")["terms"]):
-        conn.execute(
-            "INSERT INTO terms (id, position, name, definition, owner, status,"
-            " cde, fields, related, open_question, history)"
-            " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-            (term["id"], position, term["name"], term["definition"],
-             term["owner"], term["status"], term.get("cde"),
-             Jsonb(term.get("fields", [])), Jsonb(term.get("related", [])),
-             term.get("open_question"), Jsonb(term.get("history", []))),
-        )
+        insert_term(conn, position, term)
+
+
+def insert_term(conn, position, term):
+    conn.execute(
+        "INSERT INTO terms (id, position, name, definition, owner, status,"
+        " cde, fields, related, open_question, history)"
+        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        (term["id"], position, term["name"], term["definition"],
+         term["owner"], term["status"], term.get("cde"),
+         Jsonb(term.get("fields", [])), Jsonb(term.get("related", [])),
+         term.get("open_question"), Jsonb(term.get("history", []))),
+    )
+
+
+def sync(conn, model_dir=MODEL_DIR):
+    """Bring unapproved terms up to the glossary file, without erasing anything.
+
+    An approved term is never changed. Comments, proposals and answered
+    questions stay. A changed term gets a new version, so a proposal made
+    against the old text cannot be approved over the new one.
+    Returns the IDs that were added, changed and left because they are approved.
+    """
+    glossary = yaml.safe_load(
+        (model_dir / "customer.glossary.yaml").read_text(encoding="utf-8")
+    )
+    added, changed, approved = [], [], []
+    with conn.transaction():
+        rows = conn.execute("SELECT * FROM terms FOR UPDATE").fetchall()
+        current = {row["id"]: row for row in rows}
+        for position, term in enumerate(glossary["terms"]):
+            row = current.get(term["id"])
+            wanted = {
+                "name": term["name"], "definition": term["definition"],
+                "owner": term["owner"], "cde": term.get("cde"),
+                "fields": term.get("fields", []),
+                "related": term.get("related", []),
+            }
+            if row is None:
+                insert_term(conn, position, term)
+                added.append(term["id"])
+                detail = "added"
+            else:
+                different = [k for k, v in wanted.items() if row[k] != v]
+                if not different:
+                    continue
+                if row["status"] == "approved":
+                    approved.append(term["id"])
+                    continue
+                conn.execute(
+                    "UPDATE terms SET position = %s, name = %s, definition = %s,"
+                    " owner = %s, cde = %s, fields = %s, related = %s,"
+                    " version = version + 1 WHERE id = %s",
+                    (position, wanted["name"], wanted["definition"],
+                     wanted["owner"], wanted["cde"], Jsonb(wanted["fields"]),
+                     Jsonb(wanted["related"]), term["id"]),
+                )
+                changed.append(term["id"])
+                detail = "changed " + ", ".join(different)
+            conn.execute(
+                "INSERT INTO log (username, action, term_id, detail)"
+                " VALUES ('sync', 'updated from glossary file', %s, %s)",
+                (term["id"], detail),
+            )
+    return added, changed, approved
 
 
 def add_user(conn, username, role, owner, password, iterations=store.ITERATIONS):
@@ -113,6 +182,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init")
     commands.add_parser("demo-users")
+    commands.add_parser("sync")
     commands.add_parser("export")
     new = commands.add_parser("add-user")
     new.add_argument("username")
@@ -124,6 +194,11 @@ def main(argv=None):
     with owner_connection() as conn:
         if args.command == "init":
             print("Glossary loaded." if init(conn) else "Database already set up.")
+        elif args.command == "sync":
+            added, changed, approved = sync(conn)
+            print(f"Added {len(added)}, changed {len(changed)} term(s).")
+            if approved:
+                print("Approved, so left as they are: " + ", ".join(approved))
         elif args.command == "demo-users":
             password = os.environ.get("DEMO_PASSWORD", "")
             for username, role, owner in DEMO_USERS:

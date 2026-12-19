@@ -18,8 +18,19 @@ SCHEMA_PATH = HERE / "schema" / "odcs-json-schema-v3.2.0.json"
 DEFAULT_CONTRACT = HERE / "customer.odcs.yaml"
 
 API_VERSION = "v3.2.0"
-CLASSIFICATIONS = {"restricted", "confidential", "internal", "public"}
-CDE_IDS = {f"CDE-{number:02d}" for number in range(1, 25)}
+CLASSIFICATIONS = {"PUBLIC", "INTERNAL", "CONFIDENTIAL-COMM",
+                   "RESTRICTED-PRIVATE-VIP", "MNPI-WALLED"}
+# CDE-nnn: the division register (CPB-DG-ART-003). CUS-CDE-nn: critical to this
+# product only; the numbers are those of document 03.
+LOCAL_CDES = (4, 5, 7, 9, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+CDE_IDS = ({f"CDE-{number:03d}" for number in range(1, 26)}
+           | {f"CUS-CDE-{number:02d}" for number in LOCAL_CDES})
+# Classification the register gives each of its elements; CONFIDENTIAL-COMM if not listed.
+REGISTER_CLASS = {f"CDE-{number:03d}": level for level, numbers in (
+    ("INTERNAL", (1, 8, 11, 19, 25)),
+    ("RESTRICTED-PRIVATE-VIP", (6, 9, 10, 21)),
+    ("MNPI-WALLED", (17, 23)),
+) for number in numbers}
 RULE_ID = re.compile(r"^CUS-[A-Z]{3}-\d{2}$")
 # A rule entry names a rule and nothing more: its text and thresholds are not here.
 RULE_KEYS = {"id", "type", "engine", "implementation", "dimension"}
@@ -89,6 +100,10 @@ def platform_errors(contract):
             cde = _custom(field, "cdeId")
             if cde:
                 cde_places.setdefault(cde, []).append(place)
+                if cde in CDE_IDS and cde.startswith("CDE-"):
+                    wanted = REGISTER_CLASS.get(cde, "CONFIDENTIAL-COMM")
+                    if field.get("classification") != wanted:
+                        errors.append(f"{place}: the register classifies {cde} {wanted}")
 
     seen = set()
     for place, rule in _rules(contract):

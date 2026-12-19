@@ -109,14 +109,15 @@ The made-up users all use the `DEMO_PASSWORD` value in `.env`. To change it, edi
 | --- | --- |
 | `viewer` | Read |
 | `steward` | Comment and propose changes |
-| `approver-client`, `-coverage`, `-lending`, `-deposits`, `-trade`, `-reference`, `-data` | Decide terms in that area |
+| `approver-client`, `-lending`, `-deposits`, `-trade`, `-reference`, `-data` | Decide the product's own terms in that area |
+| `approver-client-ops`, `-onboarding`, `-credit`, `-chief-credit`, `-crime`, `-private`, `-wealth`, `-sales-ops`, `-collateral`, `-product`, `-cash`, `-compliance`, `-privacy` | Decide terms owned by that division register role |
 
 A real user: `docker compose run --rm init python manage.py add-user NAME --role steward`. Approvers also need `--owner "Head of deposits"`.
 
 ## Try the flow
 
 1. Sign in as `steward`, open **Legal name**, change the definition, give a reason and submit.
-2. Sign out, sign in as `approver-client`, open **My queue** and decide.
+2. Sign out, sign in as `approver-onboarding`, open **My queue** and decide.
 3. Open **Log** to see both steps.
 
 ## Backups
@@ -131,6 +132,17 @@ docker compose up -d
 ```
 
 `down -v` deletes the current data, so take a fresh dump first. The restore prints `role "workflow_app" does not exist` errors. They are expected: the last command recreates that user and its permissions.
+
+## Bring the portal up to a changed glossary file
+
+`init` loads the glossary only once. After the file changes:
+
+```sh
+docker compose build init web
+docker compose run --rm init python manage.py sync
+```
+
+It adds new terms and updates unapproved ones. Approved terms, comments, proposals and answered questions are left alone, and every change is logged. A proposal made against old text can then only be returned or rejected.
 
 ## Export for developers
 

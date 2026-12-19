@@ -278,4 +278,4 @@ def export_glossary(conn):
             if row[key] not in (None, []) or key == "fields":
                 item[key] = row[key]
         exported.append(item)
-    return {"glossary": "customer", "version": "0.1.0", "terms": exported}
+    return {"glossary": "customer", "version": "0.2.0", "terms": exported}

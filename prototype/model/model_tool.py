@@ -26,7 +26,11 @@ RELATION_TYPES = {
     "identifies", "describes", "attribute_of", "held_under", "is_a",
     "borrowed_by", "measured_for",
 }
-CDE_IDS = {f"CDE-{number:02d}" for number in range(1, 25)}
+# CDE-nnn: the division register (CPB-DG-ART-003). CUS-CDE-nn: critical to this
+# product only; the numbers are those of document 03.
+LOCAL_CDES = (4, 5, 7, 9, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24)
+CDE_IDS = ({f"CDE-{number:03d}" for number in range(1, 26)}
+           | {f"CUS-CDE-{number:02d}" for number in LOCAL_CDES})
 
 
 def model_errors(model):

@@ -121,7 +121,7 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_every_screen_loads(self):
-        for name in ("steward", "approver-client"):
+        for name in ("steward", "approver-onboarding"):
             client = self.sign_in(name)
             for path in ("/", "/?status=proposed", "/queue", "/model", "/log", "/terms/lei"):
                 self.assertEqual(client.get(path).status_code, 200, (name, path))
@@ -155,7 +155,7 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(self.post(other, "/terms/lei/approve", version=1).status_code, 403)
 
     def test_approver_cannot_propose(self):
-        approver = self.sign_in("approver-client")
+        approver = self.sign_in("approver-onboarding")
         response = self.post(approver, "/terms/lei/propose", definition="x", reason="y", version=1)
         self.assertEqual(response.status_code, 403)
 
@@ -164,7 +164,7 @@ class PortalTest(unittest.TestCase):
         with manage.owner_connection() as conn:  # the steward changes job
             conn.execute(
                 "UPDATE users SET role = 'approver',"
-                " owner_role = 'Head of commercial client data'"
+                " owner_role = 'Head of Commercial Onboarding'"
                 " WHERE username = 'steward'")
         client = self.sign_in("steward")
         self.assertEqual(self.decide(client, proposal, "approve").status_code, 403)
@@ -173,20 +173,20 @@ class PortalTest(unittest.TestCase):
     def test_propose_and_approve(self):
         proposal = self.propose()
         self.assertEqual(self.term("legal-name")["status"], "proposed")
-        self.decide(self.sign_in("approver-client"), proposal, "approve")
+        self.decide(self.sign_in("approver-onboarding"), proposal, "approve")
         term = self.term("legal-name")
         self.assertEqual((term["status"], term["definition"]), ("approved", "A new definition."))
-        self.assertEqual(term["history"][-1]["by"], "approver-client")
+        self.assertEqual(term["history"][-1]["by"], "approver-onboarding")
         self.assertEqual(self.actions(), ["proposed", "approved"])
 
     def test_approve_as_it_stands(self):
-        approver = self.sign_in("approver-client")
+        approver = self.sign_in("approver-onboarding")
         self.post(approver, "/terms/lei/approve", version=1)
         self.assertEqual(self.term("lei")["status"], "approved")
         self.assertEqual(self.actions(), ["approved"])
 
     def test_approved_definition_stays_while_a_change_is_pending(self):
-        approver = self.sign_in("approver-client")
+        approver = self.sign_in("approver-onboarding")
         self.post(approver, "/terms/legal-name/approve", version=1)
         before = self.term("legal-name")["definition"]
         self.propose()
@@ -195,7 +195,7 @@ class PortalTest(unittest.TestCase):
 
     def test_reject_and_return_need_a_reason(self):
         proposal = self.propose()
-        approver = self.sign_in("approver-client")
+        approver = self.sign_in("approver-onboarding")
         for decision in ("reject", "return"):
             page = self.decide(approver, proposal, decision)
             self.assertIn("Enter a reason", page.get_data(as_text=True))
@@ -213,7 +213,7 @@ class PortalTest(unittest.TestCase):
         proposal = self.propose()
         with manage.owner_connection() as conn:
             conn.execute("UPDATE terms SET version = version + 1 WHERE id = 'legal-name'")
-        page = self.decide(self.sign_in("approver-client"), proposal, "approve")
+        page = self.decide(self.sign_in("approver-onboarding"), proposal, "approve")
         self.assertIn("changed after this was proposed", page.get_data(as_text=True))
         self.assertEqual(self.term("legal-name")["status"], "proposed")
 
@@ -239,13 +239,31 @@ class PortalTest(unittest.TestCase):
                     conn.execute(statement)
 
     def test_running_init_again_keeps_decisions(self):
-        self.post(self.sign_in("approver-client"), "/terms/lei/approve", version=1)
+        self.post(self.sign_in("approver-onboarding"), "/terms/lei/approve", version=1)
         with manage.owner_connection() as conn:
             self.assertFalse(manage.init(conn))
         self.assertEqual(self.term("lei")["status"], "approved")
 
+    def test_sync_updates_unapproved_terms_and_keeps_the_record(self):
+        self.post(self.sign_in("approver-onboarding"), "/terms/lei/approve", version=1)
+        proposal = self.propose()
+        with manage.owner_connection() as conn:
+            conn.execute("UPDATE terms SET definition = 'Old text.'"
+                         " WHERE id IN ('lei', 'legal-name')")
+            conn.execute("DELETE FROM terms WHERE id = 'product-trust-score'")
+            added, changed, approved = manage.sync(conn)
+        self.assertEqual((added, changed, approved),
+                         (["product-trust-score"], ["legal-name"], ["lei"]))
+        self.assertEqual(self.term("lei")["definition"], "Old text.")
+        self.assertNotEqual(self.term("legal-name")["definition"], "Old text.")
+        # the proposal was made against the old text, so it cannot be approved
+        page = self.decide(self.sign_in("approver-onboarding"), proposal, "approve")
+        self.assertIn("changed after this was proposed", page.get_data(as_text=True))
+        with manage.owner_connection() as conn:
+            self.assertEqual(manage.sync(conn), ([], [], ["lei"]))
+
     def test_export_passes_the_model_check(self):
-        self.post(self.sign_in("approver-client"), "/terms/lei/approve", version=1)
+        self.post(self.sign_in("approver-onboarding"), "/terms/lei/approve", version=1)
         out = io.StringIO()
         with redirect_stdout(out):
             manage.main(["export"])
@@ -258,7 +276,7 @@ class PortalTest(unittest.TestCase):
     def test_backup_restores_the_same_record(self):
         proposal = self.propose()
         self.post(self.sign_in("steward"), "/terms/legal-name/comment", body="see note")
-        self.decide(self.sign_in("approver-client"), proposal, "approve")
+        self.decide(self.sign_in("approver-onboarding"), proposal, "approve")
 
         def compose(*args, **kwargs):
             return subprocess.run(

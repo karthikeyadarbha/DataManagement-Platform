@@ -34,3 +34,20 @@ The diagram in the Claude Doc is drawn by hand and is **not** updated from this 
 ## Not built
 
 There is no ontology, and nothing loads this file into a catalog or runs the check on commit.
+
+## Critical data element IDs
+
+The glossary and contract follow the division register (CPB-DG-ART-003, version 1.1, a draft) for names, definitions, owners, IDs and classification. `CDE-nnn` is a register element. `CUS-CDE-nn` is critical to this product and not in the register.
+
+Design documents 03 and 06 use these IDs. For older material, this is how the old numbers map:
+
+| Was | Now | Was | Now |
+| --- | --- | --- | --- |
+| CDE-01 golden ID | CDE-001 | CDE-10 parent client | CDE-005 |
+| CDE-02 legal name | CDE-003 | CDE-11 relationship manager | CDE-011 |
+| CDE-03 tax ID | CDE-004 | CDE-12 loan balance | CDE-014 |
+| CDE-06 LEI | CDE-002 | CDE-15 risk grade | CDE-016 |
+| CDE-08 industry | CDE-008 | All others | `CUS-` and the old number |
+
+Three of ours are close to a register element but not the same, so both are listed: credit limit and CDE-013 (per client, not per group), deposit balance and CDE-020 (all accounts, not only current), trade exposure and CDE-022 (includes guarantees, not only letters of credit).
+

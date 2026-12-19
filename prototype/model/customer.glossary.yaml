@@ -4,10 +4,13 @@
 # status: proposed or approved. An approved term needs a history entry
 #         ({date, by, decision}); nobody has approved anything yet.
 # owner:  a role. The bank names the people.
+# cde:    CDE-nnn is an element of the division register (CPB-DG-ART-003 v1.1,
+#         a draft). Its term takes the register's name, definition and owner.
+#         CUS-CDE-nn is critical to this product and not in the register.
 # open_question: the term's definition waits on this question in the model file.
 
 glossary: customer
-version: 0.1.0
+version: 0.2.0
 
 terms:
   # Who the client is
@@ -19,37 +22,37 @@ terms:
     fields: [golden_client.golden_id]
 
   - id: golden-customer-id
-    name: Golden Customer ID
-    definition: The one permanent ID for a commercial client across all systems.
-    owner: Head of commercial client data
+    name: Golden Party ID
+    definition: Unique bank-wide identifier linking a client across all legacy systems (Commercial & Private).
+    owner: Head of Client Operations
     status: proposed
-    cde: CDE-01
+    cde: CDE-001
     fields: [golden_client.golden_id, client_360.golden_id]
     related: [{type: identifies, term: commercial-client}]
 
   - id: source-client-record
     name: Source client record
     definition: How one system records a client, under that system's own local client number.
-    owner: Data management lead
+    owner: Data Management Lead
     status: proposed
     fields: [source_client.local_client_id, client_crosswalk.local_client_id]
     related: [{type: describes, term: commercial-client}]
 
   - id: legal-name
-    name: Legal name
-    definition: The registered name of the client.
-    owner: Head of commercial client data
+    name: Corporate Legal Name
+    definition: Registered legal name of the corporate borrower or counterparty.
+    owner: Head of Commercial Onboarding
     status: proposed
-    cde: CDE-02
+    cde: CDE-003
     fields: [golden_client.legal_name, source_client.name]
     related: [{type: attribute_of, term: commercial-client}]
 
   - id: tax-id
-    name: Tax ID
-    definition: The national tax number of the client.
-    owner: Head of commercial client data
+    name: Tax Identification Number
+    definition: Government-issued tax ID (EIN/PAN/TIN); masked for general analysts.
+    owner: Head of Client Operations
     status: proposed
-    cde: CDE-03
+    cde: CDE-004
     fields: [golden_client.tax_id, source_client.tax_id]
     related: [{type: attribute_of, term: commercial-client}]
 
@@ -58,7 +61,7 @@ terms:
     definition: The country where the client is registered, as a two-letter ISO code. It is not the country of an address or account.
     owner: Head of commercial client data
     status: proposed
-    cde: CDE-04
+    cde: CUS-CDE-04
     fields: [golden_client.country, source_client.country]
     related: [{type: attribute_of, term: commercial-client}]
 
@@ -67,16 +70,16 @@ terms:
     definition: The number the official company registry gave the client.
     owner: Head of commercial client data
     status: proposed
-    cde: CDE-05
+    cde: CUS-CDE-05
     fields: [golden_client.registration_number, source_client.registration_number]
     related: [{type: attribute_of, term: commercial-client}]
 
   - id: lei
-    name: LEI
-    definition: The 20-character global company code, where the client holds one.
-    owner: Head of commercial client data
+    name: Legal Entity Identifier (LEI)
+    definition: Global 20-character ISO 17442 code identifying a corporate legal entity.
+    owner: Head of Commercial Onboarding
     status: proposed
-    cde: CDE-06
+    cde: CDE-002
     fields: [golden_client.lei, source_client.lei]
     related: [{type: attribute_of, term: commercial-client}]
 
@@ -85,16 +88,16 @@ terms:
     definition: Whether the client record is active, merged into another, or closed.
     owner: Head of commercial client data
     status: proposed
-    cde: CDE-07
+    cde: CUS-CDE-07
     fields: [golden_client.status]
     related: [{type: attribute_of, term: commercial-client}]
 
   - id: industry-code
-    name: Industry code
-    definition: The sector the client works in, from an agreed code list. The list is not yet chosen.
-    owner: Head of commercial client data
+    name: Industry Classification
+    definition: Standardized NAICS/SIC economic sector code used for portfolio concentration risk.
+    owner: Head of Commercial Credit
     status: proposed
-    cde: CDE-08
+    cde: CDE-008
     fields: []
     related: [{type: attribute_of, term: commercial-client}]
 
@@ -103,25 +106,25 @@ terms:
     definition: The coverage segment the client belongs to, as shown in executive reports.
     owner: Head of commercial client data
     status: proposed
-    cde: CDE-09
+    cde: CUS-CDE-09
     fields: []
     related: [{type: attribute_of, term: commercial-client}]
 
   - id: parent-client
-    name: Parent client
-    definition: The commercial client that controls this one in a group structure.
-    owner: Head of commercial coverage
+    name: Parent Corporate Group ID
+    definition: Root Golden Party ID of the ultimate parent conglomerate for group exposure.
+    owner: Head of Commercial Credit
     status: proposed
-    cde: CDE-10
+    cde: CDE-005
     fields: []
     related: [{type: attribute_of, term: commercial-client}]
 
   - id: relationship-manager
-    name: Relationship manager
-    definition: The member of staff who covers the client.
-    owner: Head of commercial coverage
+    name: Relationship Manager ID
+    definition: Employee ID of the primary banker assigned to manage the client portfolio. The assignment of a banker to a Private Banking client is RESTRICTED-PRIVATE-VIP.
+    owner: Division Sales Operations Lead
     status: proposed
-    cde: CDE-11
+    cde: CDE-011
     fields: []
     related: [{type: attribute_of, term: commercial-client}]
 
@@ -129,7 +132,7 @@ terms:
   - id: holding
     name: Holding
     definition: A loan, account, trade or guarantee recorded under a source client record.
-    owner: Data management lead
+    owner: Data Management Lead
     status: proposed
     fields: [holding.holding_id]
     related: [{type: held_under, term: source-client-record}]
@@ -137,7 +140,7 @@ terms:
   - id: person
     name: Person
     definition: An individual who borrows a personal loan and is linked to a commercial client.
-    owner: Head of commercial lending
+    owner: Head of Commercial Lending
     status: proposed
     fields: [person.person_id]
     open_question: 4
@@ -145,7 +148,7 @@ terms:
   - id: personal-loan
     name: Personal loan
     definition: A personal or home loan borrowed by a person linked to a commercial client, counted in that client's exposure and marked personal.
-    owner: Head of commercial lending
+    owner: Head of Commercial Lending
     status: proposed
     fields: [holding.product_type, client_360.personal_loan_count, client_360.personal_exposure_total]
     related: [{type: is_a, term: holding}, {type: borrowed_by, term: person}]
@@ -155,18 +158,18 @@ terms:
   - id: exposure
     name: Exposure
     definition: "What the bank stands to lose on a client. NOT YET DEFINED: outstanding balance, balance net of provisions, or including the undrawn limit, and with or without trade."
-    owner: Head of commercial lending
+    owner: Head of Commercial Lending
     status: proposed
     fields: [client_360.exposure_total, exposure_line.exposure_amount]
     related: [{type: measured_for, term: commercial-client}]
     open_question: 5
 
   - id: outstanding-loan-balance
-    name: Outstanding loan balance
-    definition: The amount the client currently owes on its loans.
-    owner: Head of commercial lending
+    name: Utilized Credit Balance
+    definition: Current principal drawn and outstanding against committed credit facilities.
+    owner: Head of Commercial Lending
     status: proposed
-    cde: CDE-12
+    cde: CDE-014
     fields: [holding.outstanding_balance]
     related: [{type: measured_for, term: commercial-client}]
     open_question: 5
@@ -174,41 +177,41 @@ terms:
   - id: credit-limit
     name: Credit limit
     definition: The largest amount the bank has approved the client to borrow.
-    owner: Head of commercial lending
+    owner: Head of Commercial Lending
     status: proposed
-    cde: CDE-13
+    cde: CUS-CDE-13
     fields: [holding.credit_limit]
 
   - id: days-past-due
     name: Days past due
     definition: The number of days the oldest unpaid amount is overdue.
-    owner: Head of commercial lending
+    owner: Head of Commercial Lending
     status: proposed
-    cde: CDE-14
+    cde: CUS-CDE-14
     fields: [holding.days_past_due]
 
   - id: internal-risk-grade
-    name: Internal risk grade
-    definition: The bank's own rating of the client's credit risk, on an agreed grade scale.
-    owner: Head of commercial lending
+    name: Credit Risk Rating (PD)
+    definition: Internal Probability of Default grade assigned by Credit Risk.
+    owner: Chief Credit Officer
     status: proposed
-    cde: CDE-15
+    cde: CDE-016
     fields: [holding.risk_grade]
 
   - id: exposure-currency
     name: Exposure currency
     definition: The ISO currency of an amount. Amounts are not converted, so totals are kept separately for each currency.
-    owner: Head of commercial lending
+    owner: Head of Commercial Lending
     status: proposed
-    cde: CDE-16
+    cde: CUS-CDE-16
     fields: [client_360.currency, holding.currency]
 
   - id: exposure-as-of-date
     name: Exposure as-of date
     definition: The date the lending figures describe. It is not the date they were loaded.
-    owner: Head of commercial lending
+    owner: Head of Commercial Lending
     status: proposed
-    cde: CDE-17
+    cde: CUS-CDE-17
     fields: [client_360.exposure_as_of_date]
 
   - id: deposit-balance
@@ -216,7 +219,7 @@ terms:
     definition: "What the client holds with the bank, in the account's currency. NOT YET DEFINED: whether term deposits and accrued interest count."
     owner: Head of deposits
     status: proposed
-    cde: CDE-18
+    cde: CUS-CDE-18
     fields: [client_360.deposit_total, holding.balance]
     related: [{type: measured_for, term: commercial-client}]
     open_question: 9
@@ -226,24 +229,24 @@ terms:
     definition: The date the deposit figures describe.
     owner: Head of deposits
     status: proposed
-    cde: CDE-19
+    cde: CUS-CDE-19
     fields: [client_360.deposit_as_of_date]
 
   - id: trade-exposure
     name: Trade exposure
     definition: "Exposure from the client's trades and guarantees. NOT YET DEFINED, including whether it counts in Exposure."
-    owner: Head of trade finance
+    owner: Head of Trade Finance
     status: proposed
-    cde: CDE-20
+    cde: CUS-CDE-20
     fields: [holding.trade_exposure]
     open_question: 5
 
   - id: counterparty-link
     name: Counterparty link
     definition: Which commercial client a trade belongs to.
-    owner: Head of trade finance
+    owner: Head of Trade Finance
     status: proposed
-    cde: CDE-21
+    cde: CUS-CDE-21
     fields: [client_crosswalk.golden_id]
     open_question: 2
 
@@ -253,21 +256,150 @@ terms:
     definition: The rate that turns another currency into the reporting currency on a given date. No rate source is chosen.
     owner: Reference data steward
     status: proposed
-    cde: CDE-22
+    cde: CUS-CDE-22
     fields: []
 
   - id: certification-status
     name: Certification status
     definition: Whether a product is certified for use, and whether it is certified for AI, for a given load.
-    owner: Data management lead
+    owner: Data Management Lead
     status: proposed
-    cde: CDE-23
+    cde: CUS-CDE-23
     fields: []
 
   - id: data-as-of-time
     name: Data as-of time
     definition: When the published profile was last refreshed.
-    owner: Data management lead
+    owner: Data Management Lead
     status: proposed
-    cde: CDE-24
+    cde: CUS-CDE-24
     fields: [client_360.load_time]
+
+  # In the division register; the Customer product does not carry them yet
+  - id: ultimate-beneficial-owner
+    name: Ultimate Beneficial Owner (UBO)
+    definition: Natural person(s) owning/controlling ≥ 25% of a corporate entity.
+    owner: Head of Financial Crime / KYC
+    status: proposed
+    cde: CDE-006
+    fields: []
+
+  - id: kyc-verification-status
+    name: KYC / KYB Verification Status
+    definition: Current compliance state ( VERIFIED , PENDING , EXPIRED , RESTRICTED ).
+    owner: Head of Financial Crime / KYC
+    status: proposed
+    cde: CDE-007
+    fields: []
+
+  - id: private-client-vip-flag
+    name: Private Client VIP Flag
+    definition: Indicator denoting HNW/UHNW client requiring strict secrecy and masking.
+    owner: Head of Private Banking
+    status: proposed
+    cde: CDE-009
+    fields: []
+
+  - id: private-client-risk-appetite
+    name: Private Client Risk Appetite
+    definition: Assessed suitability tier ( CONSERVATIVE , BALANCED , GROWTH , AGGRESSIVE ).
+    owner: Head of Private Wealth Advisory
+    status: proposed
+    cde: CDE-010
+    fields: []
+
+  - id: master-credit-facility-id
+    name: Master Credit Facility ID
+    definition: Unique identifier of the overarching credit agreement governing sub-loans.
+    owner: Head of Commercial Lending
+    status: proposed
+    cde: CDE-012
+    fields: []
+
+  - id: total-committed-exposure
+    name: Total Committed Exposure
+    definition: "∑(Approved Facility Limits) across all active facilities for a corporate group."
+    owner: Head of Commercial Credit
+    status: proposed
+    cde: CDE-013
+    fields: []
+
+  - id: available-undrawn-limit
+    name: Available Undrawn Limit
+    definition: Total Committed Exposure − Utilized Credit Balance.
+    owner: Head of Commercial Lending
+    status: proposed
+    cde: CDE-015
+    fields: []
+
+  - id: covenant-compliance-status
+    name: Covenant Compliance Status
+    definition: Borrower adherence to financial covenants ( IN_COMPLIANCE , BREACH , WAIVED ).
+    owner: Head of Commercial Credit
+    status: proposed
+    cde: CDE-017
+    fields: []
+
+  - id: pledged-collateral-value
+    name: Pledged Collateral Value
+    definition: Latest appraised market value of assets securing credit facilities.
+    owner: Head of Collateral Management
+    status: proposed
+    cde: CDE-018
+    fields: []
+
+  - id: bian-product-code
+    name: BIAN Product Code
+    definition: Standardized BIAN taxonomy code mapped from legacy mainframe product IDs.
+    owner: Head of Product Management
+    status: proposed
+    cde: CDE-019
+    fields: []
+
+  - id: current-account-balance
+    name: Current Account Balance
+    definition: End-of-day or intraday cleared deposit balance in account currency.
+    owner: Head of Cash Management
+    status: proposed
+    cde: CDE-020
+    fields: []
+
+  - id: assets-under-management
+    name: Assets Under Management
+    definition: Total market value of investments and deposits managed for a Private Client.
+    owner: Head of Private Banking
+    status: proposed
+    cde: CDE-021
+    fields: []
+
+  - id: trade-finance-lc-exposure
+    name: Trade Finance LC Exposure
+    definition: Total contingent liability under active commercial Letters of Credit.
+    owner: Head of Trade Finance
+    status: proposed
+    cde: CDE-022
+    fields: []
+
+  - id: mnpi-wall-cross-indicator
+    name: MNPI Wall-Cross Indicator
+    definition: Flag restricting cross-division visibility due to Material Non-Public Information.
+    owner: Head of Compliance
+    status: proposed
+    cde: CDE-023
+    fields: []
+
+  - id: data-processing-consent
+    name: Data Processing Consent
+    definition: Explicit customer consent state for analytics and AI personalization.
+    owner: Data Protection Officer (DPO)
+    status: proposed
+    cde: CDE-024
+    fields: []
+
+  - id: product-trust-score
+    name: Product Trust Score
+    definition: Rolling 30-day weighted DAMA data quality score (0–100%).
+    owner: Data Management Lead
+    status: proposed
+    cde: CDE-025
+    fields: []

@@ -66,9 +66,13 @@ class ContractTest(unittest.TestCase):
         rule["id"] = rule["implementation"] = "CUS-REC-01"
         self.assert_error("used twice")
 
+    def test_classification_differs_from_the_register(self):
+        self.field("golden_client", "tax_id")["classification"] = "INTERNAL"
+        self.assert_error("the register classifies CDE-004 CONFIDENTIAL-COMM")
+
     def test_critical_element_dropped(self):
         del self.field("golden_client", "lei")["customProperties"]
-        self.assert_error("CDE-06 is neither")
+        self.assert_error("CDE-002 is neither")
 
 
 if __name__ == "__main__":

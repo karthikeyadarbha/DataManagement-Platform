@@ -34,7 +34,7 @@ class GlossaryTest(unittest.TestCase):
 
     def test_element_without_a_term(self):
         del self.term("lei")["cde"]
-        self.assertIn("CDE-06 has no term", self.errors())
+        self.assertIn("CDE-002 has no term", self.errors())
 
     def test_link_to_missing_field(self):
         self.term("lei")["fields"] = ["golden_client.nothing"]

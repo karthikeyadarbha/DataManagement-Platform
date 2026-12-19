@@ -62,7 +62,7 @@ An element is critical when a wrong value would fail at least one test below. Th
 | --- | --- | --- | --- |
 | C1 Regulatory | Does it feed a risk, capital or regulatory return? | Exposure and its as-of date, for BCBS 239 risk numbers | Makes it critical |
 | C2 Decision | Does it drive a credit, pricing, onboarding or sanctions decision? | Country of incorporation, for sanctions checks | Makes it critical |
-| C3 Link | Does it join records, or set who the client is? | Golden Customer ID and parent client | Makes it critical |
+| C3 Link | Does it join records, or set who the client is? | Golden Party ID and parent corporate group | Makes it critical |
 | C4 Executive | Does it appear in a number that executives review? | Total exposure in the month-end pack | Makes it critical |
 | C5 Protected | Is it personal or confidential? | Tax ID | Sets masking; does not make it critical |
 | C6 AI | Does an AI use case read it? | Any field the AI reader sees | Sets certification; does not make it critical |
@@ -72,72 +72,84 @@ Two rules keep the list short:
 - An element passes when it meets at least one of C1 to C4. Each domain owner confirms the result.
 - Elements that fail every test stay in the catalog with normal controls. Examples are the BIAN service tag, the product type on a trade, and free-text notes.
 
-The register below applies these tests to the Customer product.
+The list below applies these tests to the Customer product.
 
 ## Critical data elements: 24 proposed, by domain
 
-We propose 24 critical data elements across six domains and governance. Confidential is the default for client data. Tax ID is the only PII element here, and FX rates are public.
+We propose 24 critical data elements across six domains and governance. Nine are in the division register (CPB-DG-ART-003 version 1.1, a draft) and take its ID, name, definition and classification: their IDs start CDE-. The other 15 are specific to this product and start CUS-CDE-. CONFIDENTIAL-COMM is the default for client data, and FX rates are PUBLIC. The register also names an accountable owner for each of its nine, which can differ from the domain owner above.
 
 ### Client identity: 9 elements
 
 | ID | Critical data element | Plain meaning | Tests met | Sensitivity | Quality rule |
 | --- | --- | --- | --- | --- | --- |
-| CDE-01 | Golden Customer ID | The one ID for each client across our systems | C3 | Confidential | One active ID per country and Tax ID |
-| CDE-02 | Legal name | The registered name of the client | C1, C2, C4 | Confidential | Same across sources, or survivorship order applied |
-| CDE-03 | Tax ID | The national tax number of the client | C2 | PII | Completeness under 2%; valid for the country |
-| CDE-04 | Country of incorporation | Where the client is registered | C1, C2 | Confidential | On the ISO country list; same across sources |
-| CDE-05 | Registration number | The official company registry number | C3 | Confidential | Present for registered clients; unique per country |
-| CDE-06 | LEI | The global company code, where the client holds one | C1, C3 | Confidential | Valid check digits; present where held |
-| CDE-07 | Client status | Active, merged or closed | C3 | Confidential | One active record per client |
-| CDE-08 | Industry code | The sector the client works in | C1 | Confidential | On the agreed code list (list to confirm) |
-| CDE-09 | Commercial segment | The coverage segment shown in executive reports | C4 | Confidential | One value per client |
+| CDE-001 | Golden Party ID | Unique bank-wide identifier linking a client across all legacy systems (Commercial & Private). | C3 | INTERNAL | One active ID per country and Tax ID |
+| CDE-003 | Corporate Legal Name | Registered legal name of the corporate borrower or counterparty. | C1, C2, C4 | CONFIDENTIAL-COMM | Same across sources, or survivorship order applied |
+| CDE-004 | Tax Identification Number | Government-issued tax ID (EIN/PAN/TIN); masked for general analysts. | C2 | CONFIDENTIAL-COMM | Completeness under 2%; valid for the country |
+| CUS-CDE-04 | Country of incorporation | Where the client is registered | C1, C2 | CONFIDENTIAL-COMM | On the ISO country list; same across sources |
+| CUS-CDE-05 | Registration number | The official company registry number | C3 | CONFIDENTIAL-COMM | Present for registered clients; unique per country |
+| CDE-002 | Legal Entity Identifier (LEI) | Global 20-character ISO 17442 code identifying a corporate legal entity. | C1, C3 | CONFIDENTIAL-COMM | Valid check digits; present where held |
+| CUS-CDE-07 | Client status | Active, merged or closed | C3 | CONFIDENTIAL-COMM | One active record per client |
+| CDE-008 | Industry Classification | Standardized NAICS/SIC economic sector code used for portfolio concentration risk. | C1 | INTERNAL | On the agreed code list (NAICS or SIC, to confirm) |
+| CUS-CDE-09 | Commercial segment | The coverage segment shown in executive reports | C4 | CONFIDENTIAL-COMM | One value per client |
 
 ### Client relationships: 2 elements
 
 | ID | Critical data element | Plain meaning | Tests met | Sensitivity | Quality rule |
 | --- | --- | --- | --- | --- | --- |
-| CDE-10 | Parent client | The group parent of the client | C1, C3 | Confidential | No loops; one parent per client |
-| CDE-11 | Relationship manager | The person who covers the client | C2 | Confidential | Every active client has one |
+| CDE-005 | Parent Corporate Group ID | Root Golden Party ID of the ultimate parent conglomerate for group exposure. | C1, C3 | CONFIDENTIAL-COMM | No loops; one parent per client |
+| CDE-011 | Relationship Manager ID | Employee ID of the primary banker assigned to manage the client portfolio. The assignment of a banker to a Private Banking client is RESTRICTED-PRIVATE-VIP. | C2 | INTERNAL | Every active client has one |
 
 ### Lending and credit: 6 elements
 
 | ID | Critical data element | Plain meaning | Tests met | Sensitivity | Quality rule |
 | --- | --- | --- | --- | --- | --- |
-| CDE-12 | Outstanding loan balance | What the client owes us | C1, C4 | Confidential | Reconciles to the lending total |
-| CDE-13 | Credit limit | The largest approved exposure | C1, C2 | Confidential | Reconciles to the lending total |
-| CDE-14 | Days past due | How late the payments are | C1, C2 | Confidential | Whole number, zero or more; reconciles |
-| CDE-15 | Internal risk grade | Our rating of the client's credit risk | C2 | Confidential | On the agreed grade scale; changes dated |
-| CDE-16 | Exposure currency | The currency of the lending figures | C1 | Confidential | On the ISO currency list |
-| CDE-17 | Exposure as-of date | The date the lending figures describe | C1 | Confidential | Present; never later than the load date |
+| CDE-014 | Utilized Credit Balance | Current principal drawn and outstanding against committed credit facilities. | C1, C4 | CONFIDENTIAL-COMM | Reconciles to the lending total |
+| CUS-CDE-13 | Credit limit | The largest approved exposure | C1, C2 | CONFIDENTIAL-COMM | Reconciles to the lending total |
+| CUS-CDE-14 | Days past due | How late the payments are | C1, C2 | CONFIDENTIAL-COMM | Whole number, zero or more; reconciles |
+| CDE-016 | Credit Risk Rating (PD) | Internal Probability of Default grade assigned by Credit Risk. | C2 | CONFIDENTIAL-COMM | On the agreed grade scale; changes dated |
+| CUS-CDE-16 | Exposure currency | The currency of the lending figures | C1 | CONFIDENTIAL-COMM | On the ISO currency list |
+| CUS-CDE-17 | Exposure as-of date | The date the lending figures describe | C1 | CONFIDENTIAL-COMM | Present; never later than the load date |
 
 ### Deposits: 2 elements
 
 | ID | Critical data element | Plain meaning | Tests met | Sensitivity | Quality rule |
 | --- | --- | --- | --- | --- | --- |
-| CDE-18 | Deposit balance | What the client holds with us, in its currency | C1, C4 | Confidential | Reconciles to the deposit total |
-| CDE-19 | Deposit as-of date | The date the deposit figures describe | C4 | Confidential | Present; never later than the load date |
+| CUS-CDE-18 | Deposit balance | What the client holds with us, in its currency | C1, C4 | CONFIDENTIAL-COMM | Reconciles to the deposit total |
+| CUS-CDE-19 | Deposit as-of date | The date the deposit figures describe | C4 | CONFIDENTIAL-COMM | Present; never later than the load date |
 
 ### Trade and counterparties: 2 elements
 
 | ID | Critical data element | Plain meaning | Tests met | Sensitivity | Quality rule |
 | --- | --- | --- | --- | --- | --- |
-| CDE-20 | Trade exposure | Exposure from trades and guarantees | C1 | Confidential | Reconciles to the trade total |
-| CDE-21 | Counterparty link | Which client each trade belongs to | C3 | Confidential | Every trade matched, or in the steward queue |
+| CUS-CDE-20 | Trade exposure | Exposure from trades and guarantees | C1 | CONFIDENTIAL-COMM | Reconciles to the trade total |
+| CUS-CDE-21 | Counterparty link | Which client each trade belongs to | C3 | CONFIDENTIAL-COMM | Every trade matched, or in the steward queue |
 
 ### Reference and classification: 1 element
 
 | ID | Critical data element | Plain meaning | Tests met | Sensitivity | Quality rule |
 | --- | --- | --- | --- | --- | --- |
-| CDE-22 | FX rate used for conversion | The rate that turns other currencies into the reporting currency | C1 | Public | One rate per currency per date |
+| CUS-CDE-22 | FX rate used for conversion | The rate that turns other currencies into the reporting currency | C1 | PUBLIC | One rate per currency per date |
 
 ### Governance metadata: 2 elements
 
 | ID | Critical data element | Plain meaning | Tests met | Sensitivity | Quality rule |
 | --- | --- | --- | --- | --- | --- |
-| CDE-23 | Certification status | Whether a product is certified, and for AI | C2 | Confidential | Only certified products feed AI readers |
-| CDE-24 | Data as-of time | When the published profile was last refreshed | C4 | Confidential | Shown on every page; timeliness rule applies |
+| CUS-CDE-23 | Certification status | Whether a product is certified, and for AI | C2 | CONFIDENTIAL-COMM | Only certified products feed AI readers |
+| CUS-CDE-24 | Data as-of time | When the published profile was last refreshed | C4 | INTERNAL | Shown on every page; timeliness rule applies |
 
 The Executive Trust Score is a combined measure, not a data element, so it is not listed. It waits until its formula is agreed.
+
+### Division register elements this product does not carry
+
+The register has 25 elements and this product matches nine. Three of the other 16 are close to one of ours but are not the same, so both are kept.
+
+| Register element | Our element | Difference |
+| --- | --- | --- |
+| CDE-013 Total Committed Exposure | CUS-CDE-13 Credit limit | Theirs is per corporate group, ours per client |
+| CDE-020 Current Account Balance | CUS-CDE-18 Deposit balance | Theirs covers current accounts only |
+| CDE-022 Trade Finance LC Exposure | CUS-CDE-20 Trade exposure | Ours includes guarantees as well as letters of credit |
+
+The other 13 are Ultimate Beneficial Owner (CDE-006), KYC / KYB Verification Status (007), Private Client VIP Flag (009), Private Client Risk Appetite (010), Master Credit Facility ID (012), Available Undrawn Limit (015), Covenant Compliance Status (017), Pledged Collateral Value (018), BIAN Product Code (019), Assets Under Management (021), MNPI Wall-Cross Indicator (023), Data Processing Consent (024) and Product Trust Score (025).
 
 ### BIAN anchor for each CDE
 
@@ -145,30 +157,30 @@ Nineteen of the 24 elements have a BIAN object or service domain. Five have none
 
 | ID | Critical data element | BIAN anchor | Fit | Code list or standard |
 | --- | --- | --- | --- | --- |
-| CDE-01 | Golden Customer ID | Party object | Partial | Our own key |
-| CDE-02 | Legal name | Party object | Strong | None |
-| CDE-03 | Tax ID | Party object | Strong | Tax number format by country |
-| CDE-04 | Country of incorporation | Party object | Strong | ISO country list |
-| CDE-05 | Registration number | Party object | Strong | National company registry |
-| CDE-06 | LEI | Party object | Strong | LEI standard |
-| CDE-07 | Client status | Party object | Strong | Our status list |
-| CDE-08 | Industry code | None found | None found | Agreed sector code list, to choose |
-| CDE-09 | Commercial segment | Customer Relationship Management | Partial | Bank’s own segment list |
-| CDE-10 | Parent client | Party object | Partial | No group hierarchy found |
-| CDE-11 | Relationship manager | Customer Relationship Management | Strong | Staff ID |
-| CDE-12 | Outstanding loan balance | Loan | Strong | ISO currency list |
-| CDE-13 | Credit limit | Facility object | Strong | ISO currency list |
-| CDE-14 | Days past due | Loan | Strong | Whole number |
-| CDE-15 | Internal risk grade | Customer Credit Rating | Strong | Agreed grade scale |
-| CDE-16 | Exposure currency | Facility object | Strong | ISO currency list |
-| CDE-17 | Exposure as-of date | Loan | Strong | Calendar date |
-| CDE-18 | Deposit balance | Savings Account; Term Deposit | Strong | ISO currency list |
-| CDE-19 | Deposit as-of date | Savings Account; Term Deposit | Strong | Calendar date |
-| CDE-20 | Trade exposure | None found | None found | ISO currency list; trade search still open |
-| CDE-21 | Counterparty link | Party object | Partial | No counterparty domain found |
-| CDE-22 | FX rate used for conversion | None found | None found | ISO currency list; rate source to choose |
-| CDE-23 | Certification status | Not BIAN | Not BIAN | Platform rule |
-| CDE-24 | Data as-of time | Not BIAN | Not BIAN | Platform rule |
+| CDE-001 | Golden Party ID | Party object | Partial | Our own key |
+| CDE-003 | Corporate Legal Name | Party object | Strong | None |
+| CDE-004 | Tax Identification Number | Party object | Strong | Tax number format by country |
+| CUS-CDE-04 | Country of incorporation | Party object | Strong | ISO country list |
+| CUS-CDE-05 | Registration number | Party object | Strong | National company registry |
+| CDE-002 | Legal Entity Identifier (LEI) | Party object | Strong | LEI standard |
+| CUS-CDE-07 | Client status | Party object | Strong | Our status list |
+| CDE-008 | Industry Classification | None found | None found | NAICS or SIC, to choose |
+| CUS-CDE-09 | Commercial segment | Customer Relationship Management | Partial | Bank’s own segment list |
+| CDE-005 | Parent Corporate Group ID | Party object | Partial | No group hierarchy found |
+| CDE-011 | Relationship Manager ID | Customer Relationship Management | Strong | Staff ID |
+| CDE-014 | Utilized Credit Balance | Loan | Strong | ISO currency list |
+| CUS-CDE-13 | Credit limit | Facility object | Strong | ISO currency list |
+| CUS-CDE-14 | Days past due | Loan | Strong | Whole number |
+| CDE-016 | Credit Risk Rating (PD) | Customer Credit Rating | Strong | Agreed grade scale |
+| CUS-CDE-16 | Exposure currency | Facility object | Strong | ISO currency list |
+| CUS-CDE-17 | Exposure as-of date | Loan | Strong | Calendar date |
+| CUS-CDE-18 | Deposit balance | Savings Account; Term Deposit | Strong | ISO currency list |
+| CUS-CDE-19 | Deposit as-of date | Savings Account; Term Deposit | Strong | Calendar date |
+| CUS-CDE-20 | Trade exposure | None found | None found | ISO currency list; trade search still open |
+| CUS-CDE-21 | Counterparty link | Party object | Partial | No counterparty domain found |
+| CUS-CDE-22 | FX rate used for conversion | None found | None found | ISO currency list; rate source to choose |
+| CUS-CDE-23 | Certification status | Not BIAN | Not BIAN | Platform rule |
+| CUS-CDE-24 | Data as-of time | Not BIAN | Not BIAN | Platform rule |
 
 The BIAN pages checked give object and service names, not a field-level list. The element list therefore still comes from the business and the source systems.
 
@@ -178,21 +190,22 @@ Each owner works through their tasks before the Stage 1 freeze. Record each answ
 
 **Client identity owner**
 
-- [ ] Confirm CDE-01 to CDE-09, and add any element the business uses that is missing.
+- [ ] Confirm the nine client identity elements, and add any element the business uses that is missing.
 - [ ] Confirm the survivorship order for legal name, with the reference extract first (proposal).
-- [ ] Choose the industry code list for CDE-08.
-- [ ] Decide whether a sole trader's legal name counts as PII.
+- [ ] Choose NAICS or SIC for CDE-008.
+- [ ] Decide how a sole trader's legal name is classified; the division scheme has no personal-data tag.
 
 **Client relationships owner**
 
 - [ ] Name the source of group structures; the trial does not have one yet.
-- [ ] Name the source of relationship manager coverage for CDE-11; the trial does not have one yet.
+- [ ] Name the source of relationship manager coverage for CDE-011; the trial does not have one yet.
 
 **Lending and credit owner**
 
 - [ ] Define exposure for Client 360: gross balance, net of provisions, or including undrawn limit.
-- [ ] Confirm CDE-12 to CDE-17, and who may see the internal risk grade (CDE-15).
-- [ ] Confirm whether days past due (CDE-14) shows to relationship managers or to credit only.
+- [ ] Confirm the six lending elements, and who may see the credit risk rating (CDE-016).
+- [ ] Confirm whether days past due (CUS-CDE-14) shows to relationship managers or to credit only.
+- [ ] Decide whether personal loans count in CDE-014, whose definition covers committed credit facilities only.
 
 **Deposits owner**
 
@@ -200,22 +213,22 @@ Each owner works through their tasks before the Stage 1 freeze. Record each answ
 
 **Trade owner**
 
-- [ ] Define trade exposure (CDE-20) and the rule that links a trade to a client (CDE-21).
+- [ ] Define trade exposure (CUS-CDE-20) and the rule that links a trade to a client (CUS-CDE-21).
 
 **Reference data steward**
 
-- [ ] Choose the FX rate source and the date convention for CDE-22.
+- [ ] Choose the FX rate source and the date convention for CUS-CDE-22.
 - [ ] Confirm the country, currency and industry code lists.
 
 **Data management lead**
 
-- [ ] Agree the sensitivity scheme, including MNPI, before any tag is applied.
+- [ ] Confirm the division’s classification scheme (CPB-DG-STD-001, a draft), including MNPI-WALLED.
 - [ ] Confirm the six tests in the criteria section.
 - [ ] Name one steward for each domain, so every critical element has a person to call.
 
 ## Sources and gaps: where the list came from and what is missing
 
-The list draws on three inputs: the Experiment Canvas for business terms and stakeholder needs, the Customer product technical design for fields and trial sources, and the synthetic trial data. The canvas names business terms such as Client 360, exposure and Golden Customer ID, but it does not list data elements. The register is therefore our proposal.
+The list draws on three inputs: the Experiment Canvas for business terms and stakeholder needs, the Customer product technical design for fields and trial sources, and the synthetic trial data. The canvas names business terms such as Client 360, exposure and Golden Customer ID, but it does not list data elements. The list is therefore our proposal.
 
 - Commercial Data Management Platform Experiment Canvas, uploaded file, pages 2 to 5: stakeholder needs, the metadata terms and the BAU routines.
 - [Customer product technical design](https://claude.ai/artifact/PTeogYJf3fFcmceEFMhioo): the fields, sources and matching rules.
@@ -230,5 +243,5 @@ No web sources were needed for this list.
 - The canvas mentions commercial KPIs without listing them. The executive test therefore rests on the Client 360 fields.
 - The exposure definition (gross, net or including undrawn limit) is not written anywhere yet.
 - Legal names of sole traders are personal data, so the sensitivity scheme must decide.
-- The sensitivity scheme, including MNPI, is still open. Listed clients' exposure may carry MNPI.
+- The division's classification scheme, including MNPI-WALLED, is still a draft. Listed clients' exposure may carry MNPI.
 - The group structure and relationship manager sources are not identified.

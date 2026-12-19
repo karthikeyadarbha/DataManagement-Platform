@@ -82,6 +82,15 @@ def build(governance, log_path, documents):
                       governance.get_check_results(about))
 
     @server.tool()
+    def get_element_sources(element: str = "") -> dict[str, Any]:
+        """Show which source systems hold a critical data element, and where
+        there are gaps. Use for 'which systems hold X' or 'what has no source'.
+        element: a name or ID such as 'Tax ID' or 'CDE-004', or empty for the
+        whole gap report."""
+        return logged("get_element_sources", {"element": element},
+                      governance.get_element_sources(element))
+
+    @server.tool()
     def what_is_affected(term: str) -> dict[str, Any]:
         """List the fields, quality rules, terms and concepts to check if the
         definition of a business term changes.
@@ -113,7 +122,8 @@ def build(governance, log_path, documents):
 
 def main():
     governance = Governance(portal_status.load, items=portal_status.load_items,
-                            checks=portal_status.load_checks)
+                            checks=portal_status.load_checks,
+                            sources=portal_status.load_sources)
     documents = DocumentSearch(
         FolderLibrary(os.environ.get("DOCUMENTS_DIR", "/app/sharepoint")),
         ollama_embedder(os.environ.get("OLLAMA_URL", "http://host.docker.internal:11434"),

@@ -446,6 +446,142 @@ class PortalTest(unittest.TestCase):
                 with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                     conn.execute(statement)
 
+    def test_source_scans_are_shown_and_cannot_be_changed(self):
+        client = self.sign_in("viewer")
+        self.assertIn("Nothing has been scanned", client.get("/sources").get_data(as_text=True))
+        with store.connect() as conn:
+            conn.execute(
+                "INSERT INTO source_scans (source_id, name, type, owner, leaves_by,"
+                " frequency, row_count, columns) VALUES ('a', 'Old system', 'legacy',"
+                " 'Head of deposits', 'CSV file', 'daily', 4, '[{\"name\": \"tax_id\","
+                " \"type\": \"text\", \"blank\": 1, \"distinct\": 3, \"repeated\": 0}]')")
+        page = client.get("/sources").get_data(as_text=True)
+        for text in ("Old system", "tax_id", "Head of deposits"):
+            self.assertIn(text, page)
+        for statement in ("DELETE FROM source_scans",
+                          "UPDATE source_scans SET row_count = 0"):
+            with store.connect() as conn:
+                with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                    conn.execute(statement)
+
+    MAP = "mapping:lending.tax_id"
+
+    def draft_mapping(self, element="CDE-003", **options):
+        with store.connect() as conn:
+            if not store.latest_scan(conn):
+                conn.execute(
+                    "INSERT INTO source_scans (source_id, name, type, owner,"
+                    " leaves_by, frequency, row_count) VALUES ('lending',"
+                    " 'Lending system', 'application', 'Head of deposits',"
+                    " 'CSV file', 'daily', 4)")
+            known = store.elements(conn)
+        found = known.get(element)
+        owner, basis = store.mapping_owner(found, "Head of deposits")
+        draft = {
+            "id": self.MAP, "kind": "mapping", "title": "Lending system: tax_id",
+            "statement": store.mapping_wording("tax_id", "Lending system", element,
+                                               found and found["name"]),
+            "element": element, "evidence": [], "owner": owner,
+            "owner_basis": basis, "first_batch": False, "open_question": None,
+        }
+        with manage.owner_connection() as conn:
+            return manage.sync_items(conn, [draft], **options)
+
+    def map_to(self, element):
+        return self.act_on("steward", "map", self.MAP, element=element)
+
+    def owner_of(self, element):
+        with store.connect() as conn:
+            name = store.elements(conn)[element]["owner"]
+        return next(u for u, _, o in manage.DEMO_USERS if o == name)
+
+    def test_the_register_has_its_25_elements_with_approvers(self):
+        with store.connect() as conn:
+            elements, roles = store.elements(conn), store.owner_roles(conn)
+        self.assertEqual(len(elements), 25)
+        self.assertEqual([e for e in elements.values() if e["owner"] not in roles], [])
+
+    def test_a_mapping_needs_a_steward_then_the_elements_owner(self):
+        self.draft_mapping("CDE-003")
+        owner = self.owner_of("CDE-003")
+        page = self.approve_item(self.MAP, owner)
+        self.assertIn("A steward has to check", page.get_data(as_text=True))
+        self.map_to("CDE-003")
+        self.approve_item(self.MAP, owner)
+        item = self.item(self.MAP)
+        self.assertEqual((item["state"], item["approved_element"]), ("approved", "CDE-003"))
+
+    def test_steward_corrects_the_element_and_the_owner_follows(self):
+        self.draft_mapping("CDE-003")
+        self.map_to("CDE-004")
+        item = self.item(self.MAP)
+        self.assertEqual(item["element"], "CDE-004")
+        self.assertIn("Tax Identification Number", item["statement"])
+        self.assertEqual(self.approve_item(self.MAP, self.owner_of("CDE-003")).status_code, 403)
+        self.approve_item(self.MAP, self.owner_of("CDE-004"))
+        self.assertEqual(self.item(self.MAP)["approved_element"], "CDE-004")
+        # the same suggestion again changes nothing
+        self.assertEqual(self.draft_mapping("CDE-003"), ([], []))
+
+    def test_a_mapping_is_chosen_from_the_list_not_typed(self):
+        self.draft_mapping()
+        page = self.submit(self.MAP, statement="Anything.")
+        self.assertIn("Choose the element", page.get_data(as_text=True))
+        page = self.map_to("CDE-999")
+        self.assertIn("Choose an element", page.get_data(as_text=True))
+        self.assertEqual(self.item(self.MAP)["state"], "drafted")
+
+    def test_a_new_suggestion_does_not_overwrite_work_in_progress(self):
+        self.draft_mapping("CDE-003")
+        self.map_to("CDE-004")
+        self.assertEqual(self.draft_mapping("CDE-002", keep_submitted=True), ([], []))
+        self.assertEqual(self.item(self.MAP)["element"], "CDE-004")
+
+    def test_refusing_a_new_suggestion_keeps_the_approved_element(self):
+        self.draft_mapping("CDE-004")
+        self.map_to("CDE-004")
+        self.approve_item(self.MAP, self.owner_of("CDE-004"))
+        self.draft_mapping("CDE-003")
+        self.assertEqual(self.item(self.MAP)["element"], "CDE-003")
+        self.act_on("steward", "reject", self.MAP, reason="no")
+        item = self.item(self.MAP)
+        self.assertEqual((item["state"], item["element"], item["owner"] != ""),
+                         ("approved", "CDE-004", True))
+
+    def test_the_gap_report_counts_a_mapping_once_approved(self):
+        self.draft_mapping("CDE-004")
+        with store.connect() as conn:
+            conn.execute(
+                "INSERT INTO source_scans (source_id, name, type, owner, leaves_by,"
+                " frequency, row_count, columns) VALUES ('lending', 'Lending system',"
+                " 'application', 'Head of deposits', 'CSV file', 'daily', 4,"
+                " '[{\"name\": \"tax_id\", \"type\": \"text\", \"blank\": 1,"
+                " \"distinct\": 3, \"repeated\": 0}]')")
+        viewer = self.sign_in("viewer")
+        page = viewer.get("/gaps").get_data(as_text=True)
+        self.assertIn("0 of 1 scanned columns", page)
+        self.assertNotIn("one approved source", page)
+        self.map_to("CDE-004")
+        self.approve_item(self.MAP, self.owner_of("CDE-004"))
+        page = viewer.get("/gaps").get_data(as_text=True)
+        self.assertIn("1 of 1 scanned columns", page)
+        self.assertIn("one approved source", page)
+        self.assertIn("1 blank of 4", page)
+
+    def test_mapping_screens_load(self):
+        self.draft_mapping()
+        with store.connect() as conn:
+            conn.execute(
+                "INSERT INTO source_scans (source_id, name, type, owner, leaves_by,"
+                " frequency, row_count, columns) VALUES ('lending', 'Lending system',"
+                " 'application', 'Head of deposits', 'CSV file', 'daily', 4,"
+                " '[{\"name\": \"tax_id\", \"type\": \"text\", \"blank\": 0,"
+                " \"distinct\": 4, \"repeated\": 0}]')")
+        steward = self.sign_in("steward")
+        self.assertIn("CDE-003", steward.get("/sources").get_data(as_text=True))
+        page = steward.get(f"/review/{self.MAP}").get_data(as_text=True)
+        self.assertIn("None in the register", page)
+
     def test_blocked_item_needs_its_answer_first(self):
         item_id = "concept:Exposure"
         self.submit(item_id)

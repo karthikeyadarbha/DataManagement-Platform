@@ -51,11 +51,24 @@ def check_row(outcome, counts=False):
             "run_at": datetime(2026, 12, 19, 9, 0, tzinfo=timezone.utc)}
 
 
-def governed(rows, items=None, checks=None):
+SCAN = [{"source_id": "lending", "name": "Lending system", "row_count": 4,
+         "problem": None,
+         "columns": [{"name": "tax_id", "blank": 1}, {"name": "note", "blank": 0}]}]
+
+
+def source_rows(approved=None, element="CDE-004"):
+    return ([{"source_id": "lending", "column": "tax_id", "element": element,
+              "approved_element": approved,
+              "state": "approved" if approved else "drafted"}], SCAN)
+
+
+def governed(rows, items=None, checks=None, sources=None):
     items = item_rows() if items is None else items
     checks = ({"B239-05": check_row("pass"), "B239-12": check_row("fail")}
               if checks is None else checks)
-    return Governance(lambda: rows, DATA, lambda: items, lambda: checks)
+    sources = source_rows() if sources is None else sources
+    return Governance(lambda: rows, DATA, lambda: items, lambda: checks,
+                      lambda: sources)
 
 
 class StatusTest(unittest.TestCase):
@@ -160,6 +173,24 @@ class ToolTest(unittest.TestCase):
         self.assertEqual(len(governance.get_quality_rules()["rules"]), 22)
         self.assertFalse(governance.get_quality_rules("shoe size")["found"])
 
+    def test_a_drafted_source_is_not_called_a_source(self):
+        found = governed(portal_rows()).get_element_sources("Tax ID")["elements"][0]
+        self.assertEqual(found["approved_sources"], [])
+        self.assertEqual(found["drafts_not_approved"][0]["column"], "tax_id")
+        self.assertIn("may still be found", found["status"])
+
+    def test_an_approved_source_is_reported(self):
+        governance = governed(portal_rows(), sources=source_rows("CDE-004"))
+        for query in ("Tax ID", "CDE-004", "tax identification number"):
+            found = governance.get_element_sources(query)["elements"][0]
+            self.assertEqual(found["approved_sources"][0]["system"], "Lending system")
+        summary = governance.get_element_sources("")
+        self.assertEqual(len(summary["with_approved_sources"]), 1)
+        self.assertIn("1 of 2 scanned columns", summary["status"])
+        self.assertFalse(governance.get_element_sources("shoe size")["found"])
+        self.assertFalse(
+            Governance(lambda: None, DATA).get_element_sources("")["found"])
+
     def test_check_results_say_whether_they_count(self):
         results = governed(
             portal_rows(), checks={"B239-05": check_row("pass", counts=True),
@@ -221,6 +252,7 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
                 ("get_concept", {"name": "Holding"}),
                 ("get_quality_rules", {"about": "B239-05"}),
                 ("get_check_results", {"about": ""}),
+                ("get_element_sources", {"element": "Tax ID"}),
                 ("what_is_affected", {"term": "Exposure"}),
                 ("list_open_questions", {}),
                 ("search_documents", {"query": "exposure review"}),
@@ -256,6 +288,12 @@ class PortalAccessTest(unittest.TestCase):
     def test_reads_check_results(self):
         self.assertIsNotNone(portal_status.load_checks())
 
+    def test_reads_sources_and_mappings(self):
+        mappings, scan = portal_status.load_sources()
+        self.assertEqual(
+            {(m["source_id"], m["column"]) for m in mappings},
+            {(s["source_id"], c["name"]) for s in scan for c in s["columns"]})
+
     def test_cannot_read_users_or_change_anything(self):
         for statement in (
             "SELECT password_hash FROM users",
@@ -263,6 +301,7 @@ class PortalAccessTest(unittest.TestCase):
             "SELECT history FROM terms",
             "SELECT history FROM items",
             "DELETE FROM check_results",
+            "DELETE FROM source_scans",
             "UPDATE items SET approved = statement WHERE false",
             "UPDATE terms SET status = 'approved' WHERE false",
             "INSERT INTO log (username, action) VALUES ('x', 'x')",

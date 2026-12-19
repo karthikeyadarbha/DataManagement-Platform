@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE.parent / "ontology"))
 sys.path.insert(0, str(HERE.parent / "model"))
 
 import build_ontology as ontology
+import gap_report
 import review_items
 
 PROPOSED = "proposed (not approved by any owner)"
@@ -35,12 +36,14 @@ def normal(text):
 
 
 class Governance:
-    def __init__(self, portal, data=None, items=lambda: None, checks=lambda: None):
+    def __init__(self, portal, data=None, items=lambda: None, checks=lambda: None,
+                 sources=lambda: None):
         """portal() returns {term id: row} and items() {item id: row} for the
         concepts, relations and rules; None if the portal cannot be reached."""
         self.portal = portal
         self.item_rows = items
         self.check_rows = checks
+        self.source_rows = sources
         self.data = data or ontology.load_inputs()
         errors = ontology.input_errors(self.data)
         if errors:
@@ -386,6 +389,75 @@ class Governance:
                        f" {tally['fail']} fail, {tally['not run']} not run."
                        f" {counted} of them count.",
             "results": out,
+        }
+
+    def _gap_report(self):
+        found = self.source_rows()
+        if found is None:
+            return None
+        rows = self.portal() or {}
+        elements = [
+            {"id": term["cde"], "name": (rows.get(term_id) or term)["name"],
+             "owner": (rows.get(term_id) or term)["owner"]}
+            for term_id, term in self.terms.items()
+            if term.get("cde", "").startswith("CDE-")
+        ]
+        return gap_report.build(elements, *found)
+
+    def _match_elements(self, query, report):
+        wanted = normal(query)
+        ids = {term["cde"]: term_id for term_id, term in self.terms.items()
+               if term.get("cde")}
+        names = {e["id"]: {normal(e["id"]), normal(e["name"]),
+                           normal(ids[e["id"]])} for e in report["elements"]}
+        exact = [e for e in report["elements"] if wanted in names[e["id"]]]
+        return exact or [e for e in report["elements"]
+                         if wanted and wanted in normal(e["name"])]
+
+    def get_element_sources(self, element=""):
+        """Which systems hold an element. Only approved mappings count."""
+        report = self._gap_report()
+        if report is None:
+            return {"found": False, "message": f"Source mappings are {NO_PORTAL}."}
+
+        def holds(holdings, status):
+            return [{"system": h["system"], "column": h["column"], "status": status,
+                     "blank": f"{h['blank']} of {h['rows']} rows"} for h in holdings]
+
+        progress = (f"{report['reviewed']} of {report['columns']} scanned columns"
+                    " have an approved mapping.")
+        note = ("Only approved sources are sources. Name the others as drafts that"
+                " are not approved.")
+        if normal(element) in ("", "all"):
+            entries = report["elements"]
+            return {
+                "found": True, "status": progress, "note": note,
+                "with_approved_sources": [
+                    f"{e['id']} {e['name']}: {e['systems']} system(s)"
+                    for e in entries if e["systems"]],
+                "with_drafts_only": [
+                    f"{e['id']} {e['name']}" for e in entries
+                    if e["waiting"] and not e["systems"]],
+                "with_nothing_found": [
+                    f"{e['id']} {e['name']}" for e in entries
+                    if not e["waiting"] and not e["systems"]],
+            }
+        matches = self._match_elements(element, report)
+        if not matches:
+            return self._not_found(
+                "critical data element", element,
+                difflib.get_close_matches(
+                    str(element), [e["name"] for e in report["elements"]], n=5,
+                    cutoff=0.3))
+        return {
+            "found": True, "note": note,
+            "elements": [{
+                "element": f"{e['id']} {e['name']}", "owner_role": e["owner"],
+                "status": e["finding"],
+                "approved_sources": holds(e["approved"], "approved"),
+                "drafts_not_approved": holds(e["waiting"], "proposed (not approved)"),
+            } for e in matches[:5]],
+            "progress": progress,
         }
 
     def list_open_questions(self):

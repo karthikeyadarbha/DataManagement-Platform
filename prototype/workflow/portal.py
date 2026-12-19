@@ -2,6 +2,7 @@
 
 import os
 import secrets
+import sys
 from functools import wraps
 from pathlib import Path
 
@@ -27,6 +28,9 @@ def create_app(connect=store.connect):
     model_dir = Path(os.environ.get("MODEL_DIR", HERE.parent / "model"))
     contract_path = Path(os.environ.get(
         "CONTRACT_PATH", HERE.parent / "contract" / "customer.odcs.yaml"))
+
+    sys.path.append(str(model_dir))  # the gap report is shared with the assistant
+    import gap_report
 
     def db():
         if "db" not in g:
@@ -232,8 +236,11 @@ def create_app(connect=store.connect):
                 (item_id.split(":", 1)[1] + ":%",)).fetchall()
         check = (store.latest_checks(db()).get(item_id.split(":", 1)[1])
                  if item["kind"] == "quality rule" else None)
+        elements = (store.elements(db()).values()
+                    if item["kind"] == "mapping" else [])
         return render_template(
             "item.html", item=item, question=question, outside=outside,
+            elements=elements,
             check=check,
             owners=store.owner_roles(db()),
             can_decide=(g.user["role"] == "approver"
@@ -245,6 +252,12 @@ def create_app(connect=store.connect):
         return act_on_item(item_id, "Sent to the owner.", store.submit_item,
                            request.form.get("statement"),
                            request.form.get("owner"), request.form.get("note"))
+
+    @app.post("/review/<item_id>/map")
+    @signed_in
+    def map_item(item_id):
+        return act_on_item(item_id, "Sent to the owner.", store.submit_mapping,
+                           request.form.get("element"), request.form.get("note"))
 
     @app.post("/review/<item_id>/reject")
     @signed_in
@@ -274,6 +287,18 @@ def create_app(connect=store.connect):
         return render_template(
             "checks.html", results=store.latest_checks(db()).values(),
             rules=owners)
+
+    @app.get("/sources")
+    @signed_in
+    def sources():
+        return render_template("sources.html", sources=store.latest_scan(db()),
+                               mappings=store.mappings(db()))
+
+    @app.get("/gaps")
+    @signed_in
+    def gaps():
+        return render_template(
+            "gaps.html", report=gap_report.build(*store.gap_inputs(db())))
 
     @app.get("/queue")
     @signed_in

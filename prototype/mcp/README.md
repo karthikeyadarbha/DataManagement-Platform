@@ -25,7 +25,7 @@ docker compose up -d --build
 
 Open http://127.0.0.1:3000 and sign in as `admin@local.test`. The password is `WEBUI_ADMIN_PASSWORD` in `.env`.
 
-`setup.py` writes `.env` and creates a portal database user, `gov_mcp`, that can only read the wording, owner and status of terms, concepts, relations and rules. Run it again if the portal's database is recreated.
+`setup.py` writes `.env` and creates a portal database user, `gov_mcp`, that can only read the wording, owner and status of terms, concepts, relations, rules and mappings, the check results and the source scan's counts. Run it again if the portal's database is recreated.
 
 Stop with `docker compose down`. Chat history is kept.
 
@@ -38,6 +38,7 @@ Stop with `docker compose down`. Chat history is kept.
 - Which questions are still open, and who decides them?
 - Is quality rule B239-05 approved?
 - Which data quality checks failed in the last run?
+- Which source systems hold the Tax Identification Number?
 
 **Check for the "View Result from …" line above an answer.** It shows what the server returned. An answer without it came from the model's memory and should not be trusted.
 
@@ -49,6 +50,7 @@ Stop with `docker compose down`. Chat history is kept.
 | `describe_field` | Term, classification, quality rule IDs |
 | `get_concept` | Kinds, relations and rules, each with its status |
 | `get_quality_rules` | Rules drafted from BCBS 239, by ID or field, with status, owner and last check |
+| `get_element_sources` | Which source systems hold a critical data element, and where there are gaps ([source assessment](../assessment/README.md)) |
 | `get_check_results` | Stored results of the [quality checks](../checks/README.md), and whether each counts |
 | `what_is_affected` | Fields, rules, terms and concepts linked to a term (not data lineage) |
 | `list_open_questions` | What is undecided, and who decides |

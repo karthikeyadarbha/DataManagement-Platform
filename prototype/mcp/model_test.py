@@ -59,6 +59,8 @@ QUESTIONS = [
      "get_quality_rules", "239-05", r"\bno\b|not (yet )?(been )?approved|proposed", PENDING),
     ("Which data quality checks failed in the last run?",
      "get_check_results", "", r"b239-(03|12|13|18)", None),
+    ("Which source systems hold the Tax Identification Number?",
+     "get_element_sources", "tax", r"lending", PENDING),
     ("What is the definition of churn score?",
      "find_term", "churn", r"no (term|definition|match)|not (found|defined|in)|does not|do not|"
                   r"couldn't|could not|unable|isn't", None),

@@ -54,9 +54,9 @@ GRANTS = """
 GRANT SELECT ON users, questions TO workflow_app;
 GRANT SELECT, UPDATE ON terms, items TO workflow_app;
 GRANT SELECT, INSERT, UPDATE ON proposals TO workflow_app;
-GRANT SELECT, INSERT ON comments, log, check_results TO workflow_app;
+GRANT SELECT, INSERT ON comments, log, check_results, source_scans TO workflow_app;
 GRANT USAGE ON SEQUENCE proposals_id_seq, comments_id_seq, log_id_seq,
-  check_results_id_seq TO workflow_app;
+  check_results_id_seq, source_scans_id_seq TO workflow_app;
 """
 
 
@@ -174,11 +174,13 @@ def review_drafts():
                              RULES_DIR / "bcbs239.rules.yaml", MODEL_DIR)
 
 
-def sync_items(conn, drafts=None, model_dir=MODEL_DIR):
+def sync_items(conn, drafts=None, model_dir=MODEL_DIR, keep_submitted=False):
     """Send the model's drafts to the portal, under the model's own account.
 
     A new or reworded item arrives as a draft. Whatever was approved stays in
     force until the new wording is approved. A rejected wording is not sent again.
+    keep_submitted leaves alone anything a steward has sent to its owner, for a
+    drafter whose answers can change from run to run.
     Returns the IDs that were added and redrafted.
     """
     drafts = review_drafts() if drafts is None else drafts
@@ -206,14 +208,17 @@ def sync_items(conn, drafts=None, model_dir=MODEL_DIR):
                 conn.execute(
                     "INSERT INTO items (id, position, kind, title, statement,"
                     " drafted, evidence, owner, drafted_owner, owner_basis,"
-                    " first_batch, state, open_question) VALUES (%s, %s, %s, %s,"
-                    " %s, %s, %s, %s, %s, %s, %s, 'drafted', %s)",
+                    " first_batch, state, open_question, element) VALUES (%s, %s,"
+                    " %s, %s, %s, %s, %s, %s, %s, %s, %s, 'drafted', %s, %s)",
                     (draft["id"], position, draft["kind"], draft["title"],
                      draft["statement"], draft["statement"], evidence,
                      draft["owner"], draft["owner"], draft["owner_basis"],
-                     draft["first_batch"], draft["open_question"]))
+                     draft["first_batch"], draft["open_question"],
+                     draft.get("element")))
                 added.append(draft["id"])
                 log("drafted", draft["id"])
+                continue
+            if keep_submitted and row["state"] == "submitted":
                 continue
             wording = draft["statement"]
             new_wording = (wording != row["drafted"]
@@ -222,10 +227,11 @@ def sync_items(conn, drafts=None, model_dir=MODEL_DIR):
                 conn.execute(
                     "UPDATE items SET title = %s, statement = %s, drafted = %s,"
                     " evidence = %s, state = %s, checked_by = NULL,"
-                    " open_question = %s, version = version + 1 WHERE id = %s",
+                    " open_question = %s, element = %s, version = version + 1"
+                    " WHERE id = %s",
                     (draft["title"], wording, wording, evidence,
                      "approved" if wording == row["approved"] else "drafted",
-                     draft["open_question"], draft["id"]))
+                     draft["open_question"], draft.get("element"), draft["id"]))
                 redrafted.append(draft["id"])
                 log("redrafted", draft["id"])
             elif row["state"] == "drafted":
@@ -233,8 +239,10 @@ def sync_items(conn, drafts=None, model_dir=MODEL_DIR):
                 conn.execute("UPDATE items SET evidence = %s WHERE id = %s",
                              (evidence, draft["id"]))
             # A correction of the owners file reaches items still in draft.
-            if (draft["owner"] != row["drafted_owner"]
-                    and (new_wording or row["state"] == "drafted")):
+            # A new mapping brings its element's owner with it.
+            moved = (draft["owner"] != row["drafted_owner"]
+                     or (new_wording and draft["kind"] == "mapping"))
+            if moved and (new_wording or row["state"] == "drafted"):
                 conn.execute(
                     "UPDATE items SET owner = %s, drafted_owner = %s,"
                     " owner_basis = %s, version = version + 1 WHERE id = %s",

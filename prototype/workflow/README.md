@@ -122,7 +122,7 @@ A real user: `docker compose run --rm init python manage.py add-user NAME --role
 
 ## Review concepts, relations and rules
 
-**Concepts and rules** lists 46 items a model drafted: the ontology's concepts, relations and rules, and the rules drafted from BCBS 239. None is approved.
+**Review** lists 46 items a model drafted, besides the source mappings: the ontology's concepts, relations and rules, and the rules drafted from BCBS 239. None is approved.
 
 1. Sign in as `steward`, open an item from **My queue** and read the evidence. Correct the wording or owner role if needed, then **Send to owner**, or reject the draft.
 2. Sign in as the owner's approver, for example `approver-lending`, and approve, return or reject it.
@@ -134,6 +134,10 @@ A real user: `docker compose run --rm init python manage.py add-user NAME --role
 - Approving a rule does not run it. Eight rules have a check, run with [../checks/](../checks/README.md); **Check results** shows the last result of each.
 
 Proposed owner roles are in [../model/customer.owners.yaml](../model/customer.owners.yaml). No one has confirmed them. Send new or changed drafts to the portal with the `sync` command below.
+
+## Sources
+
+**Sources** shows the source register, what the last scan of each system found, and which critical data element each column is drafted or approved to hold. Run the scan and the drafting from [../assessment/](../assessment/README.md). Mappings are reviewed under **Review**, like concepts and rules. **Gap report** lists which systems hold each critical data element, from approved mappings only.
 
 ## Backups
 

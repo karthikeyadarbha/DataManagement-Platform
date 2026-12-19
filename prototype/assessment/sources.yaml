@@ -1,0 +1,38 @@
+# Source register. MADE UP: the four synthetic files of the spike stand in for
+# four systems. Owner roles are proposed and nobody has confirmed them.
+#
+# type: application, legacy, data lake or data asset.
+# file: the extract to scan, inside the data folder given to scan_sources.py.
+
+sources:
+  - id: reference
+    name: Client reference extract
+    type: data asset
+    owner: Reference data steward
+    leaves_by: CSV file
+    frequency: on demand
+    file: reference.csv
+
+  - id: lending
+    name: Lending system
+    type: application
+    owner: Head of Commercial Lending
+    leaves_by: CSV file
+    frequency: on demand
+    file: lending.csv
+
+  - id: deposits
+    name: Deposit system
+    type: application
+    owner: Head of deposits
+    leaves_by: CSV file
+    frequency: on demand
+    file: deposits.csv
+
+  - id: trade
+    name: Trade system
+    type: application
+    owner: Head of Trade Finance
+    leaves_by: CSV file
+    frequency: on demand
+    file: trade.csv

@@ -110,3 +110,26 @@ CREATE TABLE IF NOT EXISTS check_results (
   tests TEXT NOT NULL,
   not_tested TEXT NOT NULL
 );
+
+-- What scan_sources.py found in each registered source: names and counts only,
+-- never a value. One row per source for each run.
+CREATE TABLE IF NOT EXISTS source_scans (
+  id SERIAL PRIMARY KEY,
+  run_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  source_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  type TEXT NOT NULL,
+  owner TEXT NOT NULL,
+  leaves_by TEXT NOT NULL,
+  frequency TEXT NOT NULL,
+  row_count INTEGER,
+  columns JSONB NOT NULL DEFAULT '[]',
+  problem TEXT               -- why it was not scanned
+);
+
+-- Mappings of source columns to critical data elements are reviewed as items.
+ALTER TABLE items DROP CONSTRAINT IF EXISTS items_kind_check;
+ALTER TABLE items ADD CONSTRAINT items_kind_check
+  CHECK (kind IN ('concept', 'relation', 'model rule', 'quality rule', 'mapping'));
+ALTER TABLE items ADD COLUMN IF NOT EXISTS element TEXT;           -- CDE ID or 'none'
+ALTER TABLE items ADD COLUMN IF NOT EXISTS approved_element TEXT;

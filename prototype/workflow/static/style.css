@@ -20,8 +20,10 @@ button { font: inherit; padding: 6px 14px; margin-right: 8px; cursor: pointer; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }
 dd { margin: 0; }
 .definition { font-size: 18px; }
+.wording { white-space: pre-line; }
 .status { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line); vertical-align: middle; }
-.status.approved { background: #16a34a33; }
+.status.approved, .status.pass { background: #16a34a33; }
+.status.fail { background: #dc262633; }
 .flash { padding: 8px 12px; border-radius: 6px; }
 .flash.ok { background: #16a34a26; }
 .flash.bad { background: #dc262626; }

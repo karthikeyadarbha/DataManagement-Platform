@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Check results{% endblock %}
+{% block body %}
+<h1>Check results</h1>
+<p>The last result of each check. A result counts only if its rule was approved. A person has not reviewed the checks themselves, so read what each one tests.</p>
+<table>
+  <tr><th>Rule</th><th>Result</th><th>Found</th><th>Tests, and does not test</th></tr>
+  {% for r in results %}{% set rule = rules.get(r.rule_id) %}
+  <tr>
+    <td>{% if rule %}<a href="{{ url_for('show_item', item_id=rule.id) }}">{{ r.rule_id }}</a><br><small>{{ rule.owner }}</small>{% else %}{{ r.rule_id }}{% endif %}</td>
+    <td><span class="status {{ r.outcome | replace(' ', '-') }}">{{ r.outcome }}</span>
+      <br><small>{{ r.run_at.strftime('%d %b %H:%M') }} UTC</small>
+      {% if not r.counts %}<br><small><b>does not count</b></small>{% endif %}</td>
+    <td>{{ r.detail }}</td>
+    <td>{{ r.tests }}<br><small>Not tested: {{ r.not_tested }}</small></td>
+  </tr>
+  {% else %}<tr><td colspan="4">No check has been run.</td></tr>{% endfor %}
+</table>
+{% endblock %}

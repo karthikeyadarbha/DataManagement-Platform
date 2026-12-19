@@ -1,7 +1,8 @@
 """Set up the portal's database and manage users. Needs the owner password.
 
   python manage.py init          create tables, app user, load the glossary once
-  python manage.py sync          bring unapproved terms up to the glossary file
+  python manage.py sync          bring unapproved terms up to the glossary file,
+                                 and send new drafts of concepts and rules
   python manage.py demo-users    made-up users, password DEMO_PASSWORD
   python manage.py add-user NAME --role viewer|steward|approver [--owner ROLE]
   python manage.py export        print the glossary as YAML
@@ -21,6 +22,8 @@ import store
 
 HERE = Path(__file__).resolve().parent
 MODEL_DIR = Path(os.environ.get("MODEL_DIR", HERE.parent / "model"))
+ONTOLOGY_DIR = Path(os.environ.get("ONTOLOGY_DIR", HERE.parent / "ontology"))
+RULES_DIR = Path(os.environ.get("RULES_DIR", HERE.parent / "rules"))
 MIN_PASSWORD = 12
 
 DEMO_USERS = [
@@ -49,10 +52,11 @@ DEMO_USERS = [
 
 GRANTS = """
 GRANT SELECT ON users, questions TO workflow_app;
-GRANT SELECT, UPDATE ON terms TO workflow_app;
+GRANT SELECT, UPDATE ON terms, items TO workflow_app;
 GRANT SELECT, INSERT, UPDATE ON proposals TO workflow_app;
-GRANT SELECT, INSERT ON comments, log TO workflow_app;
-GRANT USAGE ON SEQUENCE proposals_id_seq, comments_id_seq, log_id_seq TO workflow_app;
+GRANT SELECT, INSERT ON comments, log, check_results TO workflow_app;
+GRANT USAGE ON SEQUENCE proposals_id_seq, comments_id_seq, log_id_seq,
+  check_results_id_seq TO workflow_app;
 """
 
 
@@ -162,6 +166,83 @@ def sync(conn, model_dir=MODEL_DIR):
     return added, changed, approved
 
 
+def review_drafts():
+    """The concepts, relations and rules in the files, as review_items builds them."""
+    sys.path.insert(0, str(MODEL_DIR))
+    import review_items
+    return review_items.load(ONTOLOGY_DIR / "customer.concepts.yaml",
+                             RULES_DIR / "bcbs239.rules.yaml", MODEL_DIR)
+
+
+def sync_items(conn, drafts=None, model_dir=MODEL_DIR):
+    """Send the model's drafts to the portal, under the model's own account.
+
+    A new or reworded item arrives as a draft. Whatever was approved stays in
+    force until the new wording is approved. A rejected wording is not sent again.
+    Returns the IDs that were added and redrafted.
+    """
+    drafts = review_drafts() if drafts is None else drafts
+    model = yaml.safe_load(
+        (model_dir / "customer.model.yaml").read_text(encoding="utf-8"))
+    added, redrafted = [], []
+
+    def log(action, item_id):
+        conn.execute(
+            "INSERT INTO log (username, action, item_id)"
+            " VALUES ('model-drafter', %s, %s)", (action, item_id))
+
+    with conn.transaction():
+        for question in model["open_questions"]:
+            conn.execute(
+                "INSERT INTO questions (id, question, owner) VALUES (%s, %s, %s)"
+                " ON CONFLICT (id) DO NOTHING",
+                (question["id"], question["question"], question["owner"]))
+        current = {row["id"]: row for row in
+                   conn.execute("SELECT * FROM items FOR UPDATE").fetchall()}
+        for position, draft in enumerate(drafts):
+            row = current.get(draft["id"])
+            evidence = Jsonb([list(pair) for pair in draft["evidence"]])
+            if row is None:
+                conn.execute(
+                    "INSERT INTO items (id, position, kind, title, statement,"
+                    " drafted, evidence, owner, drafted_owner, owner_basis,"
+                    " first_batch, state, open_question) VALUES (%s, %s, %s, %s,"
+                    " %s, %s, %s, %s, %s, %s, %s, 'drafted', %s)",
+                    (draft["id"], position, draft["kind"], draft["title"],
+                     draft["statement"], draft["statement"], evidence,
+                     draft["owner"], draft["owner"], draft["owner_basis"],
+                     draft["first_batch"], draft["open_question"]))
+                added.append(draft["id"])
+                log("drafted", draft["id"])
+                continue
+            wording = draft["statement"]
+            new_wording = (wording != row["drafted"]
+                           and wording not in row["rejected"])
+            if new_wording:
+                conn.execute(
+                    "UPDATE items SET title = %s, statement = %s, drafted = %s,"
+                    " evidence = %s, state = %s, checked_by = NULL,"
+                    " open_question = %s, version = version + 1 WHERE id = %s",
+                    (draft["title"], wording, wording, evidence,
+                     "approved" if wording == row["approved"] else "drafted",
+                     draft["open_question"], draft["id"]))
+                redrafted.append(draft["id"])
+                log("redrafted", draft["id"])
+            elif row["state"] == "drafted":
+                # Keep what the steward checks against up to date.
+                conn.execute("UPDATE items SET evidence = %s WHERE id = %s",
+                             (evidence, draft["id"]))
+            # A correction of the owners file reaches items still in draft.
+            if (draft["owner"] != row["drafted_owner"]
+                    and (new_wording or row["state"] == "drafted")):
+                conn.execute(
+                    "UPDATE items SET owner = %s, drafted_owner = %s,"
+                    " owner_basis = %s, version = version + 1 WHERE id = %s",
+                    (draft["owner"], draft["owner"], draft["owner_basis"],
+                     draft["id"]))
+    return added, redrafted
+
+
 def add_user(conn, username, role, owner, password, iterations=store.ITERATIONS):
     username = username.strip().lower()
     if len(password) < MIN_PASSWORD:
@@ -199,6 +280,8 @@ def main(argv=None):
             print(f"Added {len(added)}, changed {len(changed)} term(s).")
             if approved:
                 print("Approved, so left as they are: " + ", ".join(approved))
+            added, redrafted = sync_items(conn)
+            print(f"Drafts for review: {len(added)} new, {len(redrafted)} reworded.")
         elif args.command == "demo-users":
             password = os.environ.get("DEMO_PASSWORD", "")
             for username, role, owner in DEMO_USERS:

@@ -12,6 +12,8 @@
   {% if g.user %}
   <nav>
     <a href="{{ url_for('glossary') }}">Glossary</a>
+    <a href="{{ url_for('review') }}">Concepts and rules</a>
+    <a href="{{ url_for('checks') }}">Check results</a>
     <a href="{{ url_for('queue') }}">My queue</a>
     <a href="{{ url_for('model') }}">Model and contract</a>
     {% if g.user.role != 'viewer' %}<a href="{{ url_for('log') }}">Log</a>{% endif %}

@@ -30,7 +30,7 @@ Addressed to systemically important banks. Confirm whether it applies to this ba
 | B239-18 | Every risk data field is listed with a classification and a glossary term, in published and internal tables. | automatic | partly |
 | B239-19 | The product states what it does not cover. | person | partly |
 | B239-20 | Each data process has an agreed service level, and confidentiality, integrity and availability policies apply to it. | person | partly |
-| B239-21 | Restricted fields are masked for everyone without a role that may see them. | automatic | not yet |
+| B239-21 | Tax ID and `RESTRICTED-PRIVATE-VIP` fields are masked for everyone without a role that may see them. | automatic | not yet |
 | B239-22 | Someone who did not build the pipeline or its checks validates them. | person | not yet |
 
 ## B239-01. Every published field has a business owner role and an IT owner role.
@@ -269,7 +269,7 @@ Addressed to systemically important banks. Confirm whether it applies to this ba
 - **To settle:** Which bank policies apply? They are needed to draft rules of their own.
 - **Steward:** agree / change / reject:
 
-## B239-21. Restricted fields are masked for everyone without a role that may see them.
+## B239-21. Tax ID and `RESTRICTED-PRIVATE-VIP` fields are masked for everyone without a role that may see them.
 
 > Risk management reports should be distributed to the relevant parties while ensuring confidentiality is maintained. (principle 11)
 

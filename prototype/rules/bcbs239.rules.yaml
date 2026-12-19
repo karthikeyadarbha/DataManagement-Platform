@@ -236,7 +236,7 @@ rules:
   - id: B239-21
     where: {principle: 11}
     quote: Risk management reports should be distributed to the relevant parties while ensuring confidentiality is maintained.
-    rule: Restricted fields are masked for everyone without a role that may see them.
+    rule: Tax ID and `RESTRICTED-PRIVATE-VIP` fields are masked for everyone without a role that may see them.
     fields: [golden_client.tax_id]
     check: automatic
     pass: A user without the steward or audit role sees a masked Tax ID.

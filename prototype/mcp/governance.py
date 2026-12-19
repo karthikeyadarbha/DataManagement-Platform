@@ -1,8 +1,9 @@
 """Answer questions from the governance artefacts. Read only, metadata only.
 
-Sources: glossary, information model, data contract and ontology (YAML files),
-and the approval portal for the current status of glossary terms. Only a term
-the portal shows as approved is ever called approved.
+Sources: glossary, information model, data contract, ontology and drafted rules
+(YAML files), and the approval portal for the current status of terms, concepts,
+relations and rules. Only what the portal shows as approved is ever called
+approved, and only in the wording that was approved.
 """
 
 import difflib
@@ -11,12 +12,18 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "ontology"))
+sys.path.insert(0, str(HERE.parent / "model"))
 
 import build_ontology as ontology
+import review_items
 
 PROPOSED = "proposed (not approved by any owner)"
 NO_PORTAL = "unknown (the approval portal cannot be reached)"
 NOTE = "Repeat each item's status, in these words, in your answer."
+CHECKED = "not approved: checked by a steward, waiting for its owner"
+REJECTED = "rejected (not approved)"
+COUNTS = "counts: the rule was approved when the check ran"
+TRIAL = "trial only, does not count: the rule was not approved when the check ran"
 
 
 def waiting(number):
@@ -28,9 +35,12 @@ def normal(text):
 
 
 class Governance:
-    def __init__(self, portal, data=None):
-        """portal() returns {term id: row}, or None if it cannot be reached."""
+    def __init__(self, portal, data=None, items=lambda: None, checks=lambda: None):
+        """portal() returns {term id: row} and items() {item id: row} for the
+        concepts, relations and rules; None if the portal cannot be reached."""
         self.portal = portal
+        self.item_rows = items
+        self.check_rows = checks
         self.data = data or ontology.load_inputs()
         errors = ontology.input_errors(self.data)
         if errors:
@@ -38,6 +48,12 @@ class Governance:
         parts = ontology.build_graphs(self.data)
         self.graph = parts[0] + parts[1] + parts[2]
         self.namespace = self.data["concepts"]["namespace"]
+        self.register = review_items.read(review_items.RULES)
+        self.items = {
+            item["id"]: item for item in review_items.build(
+                self.data["concepts"], self.register,
+                review_items.read(review_items.OWNERS), self.data["glossary"])
+        }
         self.terms = {t["id"]: t for t in self.data["glossary"]["terms"]}
         self.concepts = {c["id"]: c for c in self.data["concepts"]["concepts"]}
         self.questions = {q["id"]: q for q in self.data["model"]["open_questions"]}
@@ -71,6 +87,27 @@ class Governance:
         if row["open_question"] is not None:
             return waiting(row["open_question"])
         return PROPOSED
+
+    def _item_status(self, item_id, rows):
+        """The status of a concept, relation or rule as the files word it."""
+        if rows is None:
+            return {"status": NO_PORTAL}
+        row = rows.get(item_id)
+        if row is None:
+            return {"status": "unknown (not in the approval portal)"}
+        if row["approved"] == self.items[item_id]["statement"]:
+            return {"status": "approved"}
+        if row["open_question"] is not None:
+            found = {"status": waiting(row["open_question"])}
+        elif row["state"] == "submitted":
+            found = {"status": CHECKED}
+        elif row["state"] == "rejected":
+            found = {"status": REJECTED}
+        else:
+            found = {"status": PROPOSED}
+        if row["approved"] is not None:
+            found["a_different_wording_is_approved"] = row["approved"]
+        return found
 
     def _question(self, number):
         item = self.questions[number]
@@ -190,28 +227,31 @@ class Governance:
                 "concept", name, [c["label"] for c in self.concepts.values()])
         label = {i: c["label"] for i, c in self.concepts.items()}
         key = match["id"]
+        item_rows = self.item_rows()
         result = {
             "concept": match["label"],
-            "status": waiting(match["open_question"])
-                      if match.get("open_question") else PROPOSED,
+            **self._item_status(f"concept:{key}", item_rows),
             "is_a_kind_of": label.get(match.get("parent")),
             "kinds_of_it": [c["label"] for c in self.concepts.values()
                             if c.get("parent") == key],
             "relations": [],
-            "proposed_rules": [r["meaning"] for r in self.data["concepts"]["rules"]
-                               if r["concept"] == key],
+            "rules": [
+                {"rule": r["meaning"],
+                 **self._item_status(f"constraint:{key}.{r['property']}", item_rows)}
+                for r in self.data["concepts"]["rules"] if r["concept"] == key],
         }
         for item in self.data["concepts"]["properties"]:
             if key in (item["domain"], item["range"]):
                 relation = {"relation": f"{label[item['domain']]} {item['label']}"
-                                        f" {label[item['range']]}"}
+                                        f" {label[item['range']]}",
+                            **self._item_status(f"relation:{item['id']}", item_rows)}
                 if item.get("open_question"):
                     relation["not_settled"] = self._question(item["open_question"])
                 result["relations"].append(relation)
         if match.get("exposure"):
             result["counts_towards_exposure"] = match["exposure"]
             result["why"] = match["basis"]
-        if match.get("open_question"):
+        if match.get("open_question") and result["status"] != "approved":
             result["open_question"] = self._question(match["open_question"])
         if match.get("term"):
             rows = self.portal()
@@ -237,6 +277,115 @@ class Governance:
             "links_status": PROPOSED,
             "limit": "These follow links between terms, fields and open questions."
                      " They are not data lineage, so check before relying on them.",
+        }
+
+    def _rule(self, rule, rows, full):
+        item = self.items[f"rule:{rule['id']}"]
+        row = (rows or {}).get(item["id"])
+        # The portal is the record: show its wording, which a steward may have
+        # corrected, and call it approved only if that wording is approved.
+        wording = (row["approved"] or row["statement"]) if row else item["statement"]
+        if row and row["approved"] is not None:
+            status = {"status": "approved"}
+            if item["statement"] != row["approved"]:
+                status["note"] = "The rules file words this differently."
+        else:
+            status = self._item_status(item["id"], rows)
+        found = {"id": rule["id"], **status}
+        if not full:
+            found["rule"] = wording.split("\n")[0]
+            return found
+        found.update(
+            wording=wording,
+            owner_role=row["owner"] if row else item["owner"],
+            source=dict(item["evidence"])["Source"],
+            fields=rule["fields"],
+            today=f"{rule['today']['state']}: {rule['today']['detail']}",
+            to_settle=rule["unclear"],
+        )
+        checks = self.check_rows()
+        if rule["check"] != "automatic":
+            found["last_check"] = "none: a person has to judge this rule"
+        elif checks is None:
+            found["last_check"] = NO_PORTAL
+        elif rule["id"] not in checks:
+            found["last_check"] = "no check has been run"
+        else:
+            found["last_check"] = self._check(checks[rule["id"]])
+        return found
+
+    def get_quality_rules(self, about=""):
+        wanted = str(about).strip().lower().strip("`")
+        rules = self.register["rules"]
+        rows = self.item_rows()
+        if wanted in ("", "all"):
+            return {"found": True, "note": NOTE,
+                    "rules": [self._rule(r, rows, full=False) for r in rules]}
+        number = wanted.replace("b239", "").strip(" -")
+        matches = [r for r in rules
+                   if wanted == r["id"].lower() or number == r["id"].split("-")[1]]
+        if not matches:
+            matches = [r for r in rules
+                       if any(wanted in (f.lower(), f.lower().split(".")[-1])
+                              or f.lower().split(".")[-1] == wanted.replace(" ", "_")
+                              for f in r["fields"])]
+        if not matches:
+            matches = [r for r in rules if normal(wanted) in normal(r["rule"])]
+        if not matches:
+            return self._not_found("quality rule", about, [])
+        return {"found": True, "note": NOTE,
+                "rules": [self._rule(r, rows, full=len(matches) <= 5)
+                          for r in matches]}
+
+    def _check(self, result):
+        return {
+            "outcome": result["outcome"].upper(),
+            "basis": COUNTS if result["counts"] else TRIAL,
+            "run_at": result["run_at"].strftime("%Y-%m-%d %H:%M UTC"),
+            "found_by_the_check": result["detail"],
+            "does_not_test": result["not_tested"],
+        }
+
+    def get_check_results(self, about=""):
+        """Stored results only. Nothing is run or judged here."""
+        results = self.check_rows()
+        if results is None:
+            return {"found": False, "message": f"Check results are {NO_PORTAL}."}
+        if not results:
+            return {"found": False,
+                    "message": "No check has been run, so nothing has passed or"
+                               " failed."}
+        wanted = str(about).strip().lower()
+        chosen = sorted(results)
+        if "fail" in wanted:
+            chosen = [i for i in chosen if results[i]["outcome"] == "fail"]
+        elif "pass" in wanted:
+            chosen = [i for i in chosen if results[i]["outcome"] == "pass"]
+        elif wanted not in ("", "all"):
+            chosen = [i for i in chosen if i.lower().endswith(wanted.split("-")[-1])]
+        rows = self.item_rows()
+        counted = sum(r["counts"] for r in results.values())
+        tally = {o: sum(r["outcome"] == o for r in results.values())
+                 for o in ("pass", "fail", "not run")}
+        out = []
+        for rule_id in chosen:
+            item = self.items.get(f"rule:{rule_id}")
+            row = (rows or {}).get(f"rule:{rule_id}")
+            entry = {"id": rule_id, **self._check(results[rule_id])}
+            if item:
+                entry["rule"] = item["title"].split(": ", 1)[1]
+                entry["owner_role"] = row["owner"] if row else item["owner"]
+                entry["status"] = ("approved" if row and row["approved"] is not None
+                                   else self._item_status(item["id"], rows)["status"])
+            out.append(entry)
+        return {
+            "found": True,
+            "note": "Give each outcome with its basis. Do not call a trial result"
+                    " an official pass or failure.",
+            "summary": f"{len(results)} checks have results: {tally['pass']} pass,"
+                       f" {tally['fail']} fail, {tally['not run']} not run."
+                       f" {counted} of them count.",
+            "results": out,
         }
 
     def list_open_questions(self):

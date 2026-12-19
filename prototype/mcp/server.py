@@ -58,9 +58,28 @@ def build(governance, log_path, documents):
     @server.tool()
     def get_concept(name: str) -> dict[str, Any]:
         """Show how a business concept relates to others: what kind of thing it
-        is, its relations, proposed rules and whether it counts towards exposure.
+        is, its relations, its rules and whether it counts towards exposure.
         name: for example 'Personal loan', 'Holding' or 'Commercial client'."""
         return logged("get_concept", {"name": name}, governance.get_concept(name))
+
+    @server.tool()
+    def get_quality_rules(about: str = "") -> dict[str, Any]:
+        """Show data quality and risk data rules drafted from BCBS 239, with
+        each rule's approval status and owner role. Use for 'what rules apply
+        to X' or 'is rule B239-05 approved'.
+        about: a rule ID such as 'B239-05', a field such as
+        'golden_client.tax_id', or empty for all rules."""
+        return logged("get_quality_rules", {"about": about},
+                      governance.get_quality_rules(about))
+
+    @server.tool()
+    def get_check_results(about: str = "") -> dict[str, Any]:
+        """Show the last results of the data quality checks: which rules passed,
+        failed or could not run. It runs nothing.
+        about: 'failed', 'passed', a rule ID such as 'B239-05', or empty for
+        all results."""
+        return logged("get_check_results", {"about": about},
+                      governance.get_check_results(about))
 
     @server.tool()
     def what_is_affected(term: str) -> dict[str, Any]:
@@ -93,7 +112,8 @@ def build(governance, log_path, documents):
 
 
 def main():
-    governance = Governance(portal_status.load)
+    governance = Governance(portal_status.load, items=portal_status.load_items,
+                            checks=portal_status.load_checks)
     documents = DocumentSearch(
         FolderLibrary(os.environ.get("DOCUMENTS_DIR", "/app/sharepoint")),
         ollama_embedder(os.environ.get("OLLAMA_URL", "http://host.docker.internal:11434"),

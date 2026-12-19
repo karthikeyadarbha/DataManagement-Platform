@@ -120,6 +120,21 @@ A real user: `docker compose run --rm init python manage.py add-user NAME --role
 2. Sign out, sign in as `approver-onboarding`, open **My queue** and decide.
 3. Open **Log** to see both steps.
 
+## Review concepts, relations and rules
+
+**Concepts and rules** lists 46 items a model drafted: the ontology's concepts, relations and rules, and the rules drafted from BCBS 239. None is approved.
+
+1. Sign in as `steward`, open an item from **My queue** and read the evidence. Correct the wording or owner role if needed, then **Send to owner**, or reject the draft.
+2. Sign in as the owner's approver, for example `approver-lending`, and approve, return or reject it.
+
+- A draft cannot be approved until a steward has sent it. The model's account, `model-drafter`, cannot sign in.
+- Approved wording stays in force until a new wording is approved. A rejected wording is not drafted again.
+- Concepts and relations that depend on an open question need its answer first.
+- Correcting the wording changes what is approved, not the ontology or rules files. Update those files to match.
+- Approving a rule does not run it. Eight rules have a check, run with [../checks/](../checks/README.md); **Check results** shows the last result of each.
+
+Proposed owner roles are in [../model/customer.owners.yaml](../model/customer.owners.yaml). No one has confirmed them. Send new or changed drafts to the portal with the `sync` command below.
+
 ## Backups
 
 The database is the only record. A dump is written to `backups/` at start and every 24 hours **while the portal is running**. The dumps sit on the same machine and contain password hashes. To restore into an empty portal:
@@ -133,7 +148,7 @@ docker compose up -d
 
 `down -v` deletes the current data, so take a fresh dump first. The restore prints `role "workflow_app" does not exist` errors. They are expected: the last command recreates that user and its permissions.
 
-## Bring the portal up to a changed glossary file
+## Bring the portal up to changed files
 
 `init` loads the glossary only once. After the file changes:
 
@@ -142,7 +157,7 @@ docker compose build init web
 docker compose run --rm init python manage.py sync
 ```
 
-It adds new terms and updates unapproved ones. Approved terms, comments, proposals and answered questions are left alone, and every change is logged. A proposal made against old text can then only be returned or rejected.
+It also sends new and reworded concepts, relations and rules to the review. For the glossary, it adds new terms and updates unapproved ones. Approved terms, comments, proposals and answered questions are left alone, and every change is logged. A proposal made against old text can then only be returned or rejected.
 
 ## Export for developers
 

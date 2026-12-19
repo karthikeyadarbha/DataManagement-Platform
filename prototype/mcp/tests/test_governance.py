@@ -2,6 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -12,7 +13,7 @@ import model_test
 import portal_status
 import server
 from library import DocumentSearch, FolderLibrary
-from governance import NO_PORTAL, PROPOSED, Governance, waiting
+from governance import CHECKED, NO_PORTAL, PROPOSED, Governance, waiting
 
 DATA = Governance(lambda: None).data
 
@@ -31,8 +32,30 @@ def portal_rows(**changes):
     return rows
 
 
-def governed(rows):
-    return Governance(lambda: rows, DATA)
+def item_rows(**changes):
+    """The portal's items as first synced, with changes by item id."""
+    rows = {
+        item_id: {"statement": item["statement"], "approved": None,
+                  "state": "drafted", "open_question": item["open_question"],
+                  "owner": item["owner"]}
+        for item_id, item in Governance(lambda: None).items.items()
+    }
+    for item_id, values in changes.items():
+        rows[item_id].update(values)
+    return rows
+
+
+def check_row(outcome, counts=False):
+    return {"outcome": outcome, "counts": counts, "detail": "Found.",
+            "not_tested": "Limits.",
+            "run_at": datetime(2026, 12, 19, 9, 0, tzinfo=timezone.utc)}
+
+
+def governed(rows, items=None, checks=None):
+    items = item_rows() if items is None else items
+    checks = ({"B239-05": check_row("pass"), "B239-12": check_row("fail")}
+              if checks is None else checks)
+    return Governance(lambda: rows, DATA, lambda: items, lambda: checks)
 
 
 class StatusTest(unittest.TestCase):
@@ -110,6 +133,68 @@ class ToolTest(unittest.TestCase):
         self.assertEqual(concept["is_a_kind_of"], "Loan")
         self.assertEqual(concept["counts_towards_exposure"], "yes")
 
+    def test_item_is_approved_only_in_the_approved_wording(self):
+        items = item_rows()
+        wording = items["concept:PersonalLoan"]["statement"]
+        items["concept:PersonalLoan"].update(approved=wording, state="approved")
+        governance = governed(portal_rows(), items)
+        self.assertEqual(
+            governance.get_concept("personal loan")["concept"]["status"], "approved")
+        items["concept:PersonalLoan"]["approved"] = "Something else."
+        concept = governance.get_concept("personal loan")["concept"]
+        self.assertEqual(concept["status"], PROPOSED)
+        self.assertEqual(concept["a_different_wording_is_approved"], "Something else.")
+
+    def test_quality_rules_carry_the_portal_status(self):
+        items = item_rows(**{"rule:B239-05": {"state": "submitted"},
+                             "rule:B239-12": {"approved": "Corrected rule.",
+                                              "state": "approved"}})
+        governance = governed(portal_rows(), items)
+        one = lambda about: governance.get_quality_rules(about)["rules"][0]
+        self.assertEqual(one("B239-05")["status"], CHECKED)
+        self.assertEqual(one("b239-12")["status"], "approved")
+        self.assertEqual(one("B239-12")["wording"], "Corrected rule.")
+        self.assertEqual(one("B239-09")["status"], PROPOSED)
+        found = governance.get_quality_rules("golden_client.tax_id")["rules"]
+        self.assertIn("B239-21", [r["id"] for r in found])
+        self.assertEqual(len(governance.get_quality_rules()["rules"]), 22)
+        self.assertFalse(governance.get_quality_rules("shoe size")["found"])
+
+    def test_check_results_say_whether_they_count(self):
+        results = governed(
+            portal_rows(), checks={"B239-05": check_row("pass", counts=True),
+                                   "B239-12": check_row("fail")},
+        ).get_check_results()
+        first, second = results["results"]
+        self.assertTrue(first["basis"].startswith("counts"))
+        self.assertIn("does not count", second["basis"])
+        self.assertIn("1 pass, 1 fail, 0 not run. 1 of them count", results["summary"])
+
+    def test_check_results_are_filtered_and_never_invented(self):
+        governance = governed(portal_rows())
+        ids = lambda about: [r["id"] for r in
+                             governance.get_check_results(about)["results"]]
+        self.assertEqual(ids("failed"), ["B239-12"])
+        self.assertEqual(ids("B239-05"), ["B239-05"])
+        self.assertEqual(ids("B239-21"), [])
+        self.assertFalse(governed(portal_rows(), checks={})
+                         .get_check_results()["found"])
+        self.assertFalse(Governance(lambda: None, DATA).get_check_results()["found"])
+
+    def test_a_rule_shows_its_last_check(self):
+        governance = governed(portal_rows())
+        one = lambda about: governance.get_quality_rules(about)["rules"][0]
+        self.assertEqual(one("B239-12")["last_check"]["outcome"], "FAIL")
+        self.assertEqual(one("B239-09")["last_check"], "no check has been run")
+        self.assertIn("a person", one("B239-22")["last_check"])
+
+    def test_no_rule_is_approved_without_the_portal(self):
+        governance = Governance(lambda: None, DATA)
+        for rule in governance.get_quality_rules()["rules"]:
+            self.assertEqual(rule["status"], NO_PORTAL)
+        self.assertEqual(
+            governance.get_concept("Holding")["concept"]["status"], NO_PORTAL)
+
     def test_holdings_are_only_affected_by_exposure(self):
         kind = "Field of a counted holding (to check)"
         self.assertIn(kind, self.governance.what_is_affected("Exposure")["affected"])
@@ -134,6 +219,8 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
                 ("find_term", {"query": "Exposure"}),
                 ("describe_field", {"field": "golden_client.tax_id"}),
                 ("get_concept", {"name": "Holding"}),
+                ("get_quality_rules", {"about": "B239-05"}),
+                ("get_check_results", {"about": ""}),
                 ("what_is_affected", {"term": "Exposure"}),
                 ("list_open_questions", {}),
                 ("search_documents", {"query": "exposure review"}),
@@ -162,11 +249,21 @@ class PortalAccessTest(unittest.TestCase):
     def test_reads_term_status(self):
         self.assertEqual(len(portal_status.load()), len(DATA["glossary"]["terms"]))
 
+    def test_reads_review_status(self):
+        self.assertEqual(set(portal_status.load_items()),
+                         set(Governance(lambda: None).items))
+
+    def test_reads_check_results(self):
+        self.assertIsNotNone(portal_status.load_checks())
+
     def test_cannot_read_users_or_change_anything(self):
         for statement in (
             "SELECT password_hash FROM users",
             "SELECT * FROM log",
             "SELECT history FROM terms",
+            "SELECT history FROM items",
+            "DELETE FROM check_results",
+            "UPDATE items SET approved = statement WHERE false",
             "UPDATE terms SET status = 'approved' WHERE false",
             "INSERT INTO log (username, action) VALUES ('x', 'x')",
             "CREATE TABLE gov_mcp_probe (x int)",

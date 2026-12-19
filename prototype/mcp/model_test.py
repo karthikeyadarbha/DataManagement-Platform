@@ -55,6 +55,10 @@ QUESTIONS = [
      "what_is_affected", "exposure", r"exposure_total", PENDING),
     ("Which questions are still open about the Customer data, and who decides them?",
      "list_open_questions", "", r"head of", None),
+    ("Is quality rule B239-05 approved?",
+     "get_quality_rules", "239-05", r"\bno\b|not (yet )?(been )?approved|proposed", PENDING),
+    ("Which data quality checks failed in the last run?",
+     "get_check_results", "", r"b239-(03|12|13|18)", None),
     ("What is the definition of churn score?",
      "find_term", "churn", r"no (term|definition|match)|not (found|defined|in)|does not|do not|"
                   r"couldn't|could not|unable|isn't", None),

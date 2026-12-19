@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block body %}
+<h1>{{ item.title }} <span class="status {{ item.state }}">{{ item.state }}</span></h1>
+<p>{{ item.kind | capitalize }}, drafted by a model.</p>
+<p class="definition wording">{{ item.statement }}</p>
+{% if item.approved and item.approved != item.statement %}
+<p><b>Approved wording, still in force:</b></p><p class="wording">{{ item.approved }}</p>
+{% endif %}
+<dl>
+  <dt>Owner role</dt><dd>{{ item.owner }}</dd>
+  <dt>Why this owner</dt><dd>{{ item.owner_basis }} (proposed, not confirmed)</dd>
+</dl>
+
+<section>
+  <h2>Evidence</h2>
+  <dl>{% for label, text in item.evidence %}<dt>{{ label }}</dt><dd>{{ text }}</dd>{% endfor %}</dl>
+  {% for e in outside %}<p class="flash bad">Logged as approved from the backend on {{ e.at.strftime('%d %b %Y') }}, outside this review. It does not count as approval here.</p>{% endfor %}
+</section>
+
+{% if check %}
+<section>
+  <h2>Last check</h2>
+  <p><span class="status {{ check.outcome | replace(' ', '-') }}">{{ check.outcome }}</span>
+     {{ check.run_at.strftime('%d %b %Y %H:%M') }} UTC{% if not check.counts %}. <b>Does not count:</b> the rule was not approved when it ran.{% endif %}</p>
+  <p>{{ check.detail }}</p>
+  <dl><dt>Tests</dt><dd>{{ check.tests }}</dd><dt>Does not test</dt><dd>{{ check.not_tested }}</dd></dl>
+</section>
+{% endif %}
+
+{% if question %}
+<section class="blocked">
+  <h2>Waits on open question {{ question.id }}</h2>
+  <p>{{ question.question }}</p>
+  <p>It cannot be approved until the answer is recorded.</p>
+  {% if can_decide %}
+  <form method="post" action="{{ url_for('answer_item', item_id=item.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="version" value="{{ item.version }}">
+    <label>Answer <textarea name="answer" required></textarea></label>
+    <button>Record answer</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if g.user.role == 'steward' and item.state != 'submitted' %}
+<section>
+  <h2>{{ 'Check this draft' if item.state == 'drafted' else 'Propose new wording' }}</h2>
+  <form method="post" action="{{ url_for('submit_item', item_id=item.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="version" value="{{ item.version }}">
+    <label>Wording (correct it if needed) <textarea name="statement" rows="6" required>{{ item.statement }}</textarea></label>
+    <label>Owner role
+      <select name="owner">{% for o in owners %}<option {{ 'selected' if o == item.owner }}>{{ o }}</option>{% endfor %}</select>
+    </label>
+    <label>Note for the owner (optional) <input name="note"></label>
+    <button>Send to owner</button>
+  </form>
+  {% if item.state == 'drafted' %}
+  <form method="post" action="{{ url_for('reject_item', item_id=item.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="version" value="{{ item.version }}">
+    <label>Reason for rejecting <input name="reason" required></label>
+    <button>Reject draft</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_decide and item.state == 'submitted' %}
+<section>
+  <h2>Your decision</h2>
+  <p>Checked by {{ item.checked_by }}.</p>
+  <form method="post" action="{{ url_for('decide_item', item_id=item.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="version" value="{{ item.version }}">
+    <label>Note (needed to return or reject) <textarea name="reason"></textarea></label>
+    <button name="decision" value="approve" {{ 'disabled' if question }}>Approve</button>
+    <button name="decision" value="return">Return to steward</button>
+    <button name="decision" value="reject">Reject</button>
+  </form>
+</section>
+{% endif %}
+
+<section>
+  <h2>History</h2>
+  {% for h in item.history | reverse %}<p>{{ h.date }}: {{ h.decision }} by {{ h.by }}{% if h.reason %} ({{ h.reason }}){% endif %}</p>
+  {% else %}<p>Not checked yet.</p>{% endfor %}
+</section>
+{% endblock %}

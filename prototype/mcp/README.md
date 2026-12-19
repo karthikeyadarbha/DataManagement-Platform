@@ -7,8 +7,8 @@ Ask about the Customer data product in plain English, using a model that runs on
 ```
 You → Open WebUI → local model (Ollama)
           ↓ tools
-      MCP server → glossary, model, contract, ontology (read only)
-                 → approval portal: term status (read only)
+      MCP server → glossary, model, contract, ontology, rules (read only)
+                 → approval portal: approval status (read only)
                  → document folder, standing in for SharePoint (read only)
 ```
 
@@ -25,7 +25,7 @@ docker compose up -d --build
 
 Open http://127.0.0.1:3000 and sign in as `admin@local.test`. The password is `WEBUI_ADMIN_PASSWORD` in `.env`.
 
-`setup.py` writes `.env` and creates a portal database user, `gov_mcp`, that can only read term names, definitions, owners and status. Run it again if the portal's database is recreated.
+`setup.py` writes `.env` and creates a portal database user, `gov_mcp`, that can only read the wording, owner and status of terms, concepts, relations and rules. Run it again if the portal's database is recreated.
 
 Stop with `docker compose down`. Chat history is kept.
 
@@ -36,6 +36,8 @@ Stop with `docker compose down`. Chat history is kept.
 - Does a personal loan count towards a client's exposure?
 - What is affected if the definition of Exposure changes?
 - Which questions are still open, and who decides them?
+- Is quality rule B239-05 approved?
+- Which data quality checks failed in the last run?
 
 **Check for the "View Result from …" line above an answer.** It shows what the server returned. An answer without it came from the model's memory and should not be trusted.
 
@@ -45,13 +47,15 @@ Stop with `docker compose down`. Chat history is kept.
 | --- | --- |
 | `find_term` | Definition, owner role, status |
 | `describe_field` | Term, classification, quality rule IDs |
-| `get_concept` | Kinds, relations, proposed rules |
+| `get_concept` | Kinds, relations and rules, each with its status |
+| `get_quality_rules` | Rules drafted from BCBS 239, by ID or field, with status, owner and last check |
+| `get_check_results` | Stored results of the [quality checks](../checks/README.md), and whether each counts |
 | `what_is_affected` | Fields, rules, terms and concepts linked to a term (not data lineage) |
 | `list_open_questions` | What is undecided, and who decides |
 | `search_documents` | Passages from documents, with title, page, version and status |
 | `list_documents` | Which documents can be searched |
 
-Only a term the portal shows as approved is called approved. Concepts, fields and rules have no approval route yet, so they are always "proposed". If the portal is down, term status is "unknown".
+Only what the portal shows as approved is called approved, and for concepts and relations only in the approved wording. Fields have no approval route, so they are always "proposed". If the portal is down, status is "unknown". No tool runs a check or decides a result: they report what `run_checks.py` stored.
 
 Every tool call is written to `logs/calls.jsonl`.
 

@@ -18,6 +18,7 @@ services:
       - ../model:/app/model:ro
       - ../contract:/app/contract:ro
       - ../ontology:/app/ontology:ro
+      - ../rules:/app/rules:ro
       - ../sharepoint:/app/sharepoint:ro
       - ./logs:/logs
       - ./index:/index

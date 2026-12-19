@@ -1,0 +1,264 @@
+# Rules drafted from BCBS 239 by a model. DRAFT: proposed, no person has reviewed them.
+# Every quote is checked against the cited paragraph by rules_tool.py.
+#
+# check:  automatic (a program can pass or fail it), partly (a program finds
+#         candidates, a person decides) or person.
+# today:  met, partly or not yet, with what the prototype has.
+
+source:
+  title: Principles for effective risk data aggregation and risk reporting
+  issuer: Basel Committee on Banking Supervision
+  date: January 2013
+  url: https://www.bis.org/publications/201301-guidelines-principles-effective-risk-data-aggregation-and-risk-reporting.pdf
+  pdf: ../sharepoint/regulatory/bcbs239.pdf
+  note: Addressed to systemically important banks. Confirm whether it applies to this bank (paragraphs 13 to 15).
+
+rules:
+  - id: B239-01
+    where: {paragraph: 34}
+    quote: Roles and responsibilities should be established as they relate to the ownership and quality of risk data and information for both the business and IT functions.
+    rule: Every published field has a business owner role and an IT owner role.
+    fields: [all published fields]
+    check: partly
+    pass: client_360.exposure_total names Head of commercial lending and an IT owner.
+    fail: A published field with no owner, or with a business owner only.
+    today: {state: partly, detail: "Glossary terms and the contract name owner roles. No person is named, and IT ownership is not recorded per field."}
+    unclear: Is a role enough, or must a person be named?
+
+  - id: B239-02
+    where: {paragraph: 34}
+    quote: ensuring data is correctly entered by the relevant front office unit, kept current and aligned with the data definitions
+    rule: Each source value is current and matches the definition of its term.
+    fields: [golden_client.legal_name, golden_client.country, golden_client.tax_id]
+    check: partly
+    existing_rules: [CUS-VAL-01]
+    pass: A country value that is a two-letter ISO code of the country of incorporation.
+    fail: The country of a mailing address held as the country of incorporation.
+    today: {state: partly, detail: "CUS-VAL-01 tests format. Nothing tests that a value means what the definition says."}
+    unclear: Who samples values against the definition, and how often?
+
+  - id: B239-03
+    where: {paragraph: 37}
+    quote: a bank should have a “dictionary” of the concepts used, such that data is defined consistently across an organisation.
+    rule: Every published business field links to one approved glossary term.
+    fields: [all published fields]
+    check: automatic
+    pass: golden_client.tax_id links to the approved term Tax ID.
+    fail: A published field with no term, or whose term is not approved.
+    today: {state: not yet, detail: "30 terms, none approved. 21 of 39 published fields have no term, many of them load and matching columns."}
+    unclear: Do technical columns such as load_id need a term?
+
+  - id: B239-04
+    where: {paragraph: 33}
+    quote: as well as use of single identifiers and/or unified naming conventions for data including legal entities, counterparties, customers and accounts.
+    rule: Each real-world client has exactly one active Golden Customer ID, and it does not change between loads.
+    fields: [golden_client.golden_id, golden_client.tax_id, golden_client.country]
+    check: partly
+    existing_rules: [CUS-UNQ-01]
+    pass: The same client keeps the same ID after a rebuild.
+    fail: Two active IDs for one country and Tax ID, or an ID that moves to another client.
+    today: {state: partly, detail: "The spike matches on Tax ID only, and its golden IDs can change between loads."}
+    unclear: Where are IDs and steward decisions kept (open question 3)?
+
+  - id: B239-05
+    where: {paragraph: 36}
+    quote: Risk data should be reconciled with bank’s sources, including accounting data where appropriate, to ensure that the risk data is accurate.
+    also: {footnote: 17, quote: reconciliation means the process of comparing items or outcomes and explaining the differences.}
+    rule: Each load's exposure equals the source total per currency, and every difference is listed with a reason.
+    fields: [client_360.exposure_total, client_360.currency]
+    check: automatic
+    existing_rules: [CUS-REC-01]
+    pass: Source total 100, published 97, and 3 listed as unmatched with the records and reason.
+    fail: Source total 100, published 97, and nothing says where 3 went.
+    today: {state: partly, detail: "The spike check adds unmatched amounts back to make totals agree. The published table does not hold them. Nothing is reconciled to accounting data."}
+    unclear: The design asks for exact equality and blocks the load. An explained difference may be acceptable (open question 6).
+
+  - id: B239-06
+    where: {paragraph: 36}
+    quote: A bank should strive towards a single authoritative source for risk data per each type of risk.
+    rule: Each published field names the one source it is taken from.
+    fields: [golden_client.legal_name, golden_client.country, golden_client.lei]
+    check: partly
+    pass: Legal name is documented as coming from the reference extract.
+    fail: Two sources can supply a field and no order of preference is written down.
+    today: {state: partly, detail: "The model lists which sources hold each client field, several still to be confirmed."}
+    unclear: Which source wins when they disagree?
+
+  - id: B239-07
+    where: {paragraph: 36}
+    quote: it should have effective mitigants in place (eg end-user computing policies and procedures) and other effective controls that are consistently applied across the bank’s processes.
+    rule: Every manual step that changes risk data is recorded and controlled.
+    fields: [match_decision.decision, match_decision.decided_by]
+    check: person
+    today: {state: partly, detail: "The contract has a match decision table. No control over manual steps is written down, and a rebuild could lose decisions."}
+    unclear: Which spreadsheets or desktop tools feed these sources today?
+
+  - id: B239-08
+    where: {paragraph: 40}
+    quote: Supervisors expect banks to measure and monitor the accuracy of data and to develop appropriate escalation channels and action plans to be in place to rectify poor data quality.
+    rule: Every quality check result is stored, and a failure opens an action with an owner.
+    fields: [all published fields]
+    check: partly
+    pass: A failed check appears with its owner, action and date.
+    fail: A check fails and only a line on a screen records it.
+    today: {state: not yet, detail: "The spike prints results and stores none. There is no escalation."}
+    unclear: Who receives an escalation, and in what time?
+
+  - id: B239-09
+    where: {paragraph: 43}
+    quote: Supervisors expect banks to produce aggregated risk data that is complete and to measure and monitor the completeness of their risk data.
+    also: {paragraph: 43, quote: with any exceptions identified and explained.}
+    rule: Each load records how much data is missing or unmatched, by source, and explains it.
+    fields: [golden_client.tax_id, client_360.exposure_total]
+    check: automatic
+    existing_rules: [CUS-CMP-01]
+    pass: Lending shows 1.2% blank Tax IDs, within the limit, with the amount they hold.
+    fail: Records drop out of client totals and no count or amount is reported.
+    today: {state: partly, detail: "CUS-CMP-01 counts blank Tax IDs. Unmatched amounts are not stored with the published data."}
+    unclear: Should the limit be on the amount left out as well as the number of records?
+
+  - id: B239-10
+    where: {paragraph: 41}
+    quote: should include all material risk exposures, including those that are off-balance sheet.
+    rule: Client exposure includes material off-balance-sheet items, such as guarantees and trade instruments.
+    fields: [client_360.exposure_total]
+    check: partly
+    existing_rules: [CUS-REC-01]
+    pass: A client's guarantee is counted in exposure, or listed as immaterial with a reason.
+    fail: A material guarantee is missing from the client's exposure.
+    today: {state: not yet, detail: "Trade records are never attached to a client, and whether trade counts is undecided (open question 5)."}
+    unclear: What amount is material, and which instruments are off-balance sheet here?
+
+  - id: B239-11
+    where: {paragraph: 42}
+    quote: each system should make clear the specific approach used to aggregate exposures for any given risk measure
+    rule: The published product states how exposure is calculated.
+    fields: [client_360.exposure_total, client_360.personal_exposure_total]
+    check: person
+    today: {state: not yet, detail: "The term Exposure says it is not yet defined (open question 5)."}
+    unclear: Outstanding balance, net of provisions, or including the undrawn limit?
+
+  - id: B239-12
+    where: {paragraph: 44}
+    quote: able to produce aggregate risk information on a timely basis to meet all risk management reporting requirements.
+    also: {paragraph: 46, quote: The aggregated credit exposure to a large corporate borrower.}
+    rule: Exposure per client is published by an agreed time and shows its as-of date.
+    fields: [client_360.exposure_total, client_360.exposure_as_of_date]
+    check: automatic
+    existing_rules: [CUS-TIM-01]
+    pass: Files land by 06:00 next day and each total carries its as-of date.
+    fail: A late file leaves yesterday's total shown without saying so.
+    today: {state: partly, detail: "A 06:00 next-day limit is proposed and as-of dates are in the contract. Lateness is not checked."}
+    unclear: Is next-day fast enough for a large borrower in a stress event?
+
+  - id: B239-13
+    where: {paragraph: 50}
+    quote: industry credit exposures as of a specified date based on a list of industry types across all business lines and geographic areas.
+    rule: Exposure can be totalled by country and by industry as of a chosen date.
+    fields: [golden_client.country, client_360.exposure_total, client_360.exposure_as_of_date]
+    check: automatic
+    pass: Total exposure for a list of industries at a given date can be produced.
+    fail: A client has no industry code, so it cannot be placed.
+    today: {state: not yet, detail: "Country is published. No industry field exists, because no source is named for it."}
+    unclear: Which industry code list, and from which source?
+
+  - id: B239-14
+    where: {paragraph: 25}
+    quote: When expert judgment is applied, supervisors expect that the process be clearly documented and transparent so as to allow for an independent review of the process followed and the criteria used in the decision-making process.
+    rule: Every manual match decision records who, when, the criteria used and the reason.
+    fields: [match_decision.decided_by, match_decision.decided_at, match_decision.rule_used]
+    check: automatic
+    pass: A manual match with name, date, rule and a written reason.
+    fail: A manual match with no reason.
+    today: {state: not yet, detail: "The contract holds who, when and rule used. It has no field for a reason."}
+    unclear: Add a reason column to match_decision?
+
+  - id: B239-15
+    where: {paragraph: 53}
+    quote: including an inventory of the validation rules that are applied to quantitative information.
+    rule: Every validation rule is listed with its ID, logic, limit and owner.
+    fields: [all published fields]
+    check: partly
+    pass: Each rule ID in the contract has its logic, limit and owner in one list.
+    fail: A check runs that is in no list, or a listed rule has no check.
+    today: {state: partly, detail: "Six rule IDs are in the contract; their wording is in document 02. The portal does not hold or approve rules."}
+    unclear: Should the list live in the portal?
+
+  - id: B239-16
+    where: {paragraph: 53}
+    quote: Integrated procedures for identifying, reporting and explaining data errors or weaknesses in data integrity via exceptions reports.
+    rule: Each load produces an exceptions report that a named role reviews.
+    fields: [all published fields]
+    check: partly
+    pass: An exceptions report lists failed records by rule, with explanations.
+    fail: Errors are found but not listed anywhere a person looks.
+    today: {state: not yet, detail: "No exceptions report is produced."}
+    unclear: Who reviews it, and by when?
+
+  - id: B239-17
+    where: {paragraph: 56}
+    quote: A bank should be able to support the rationale for accuracy requirements.
+    rule: Every quality limit has a written reason and an owner who approved it.
+    fields: [all published fields]
+    check: person
+    today: {state: not yet, detail: "Limits of 2%, 99.5% and 98% are proposed, with no reason or approval recorded against them."}
+    unclear: Which owner approves each limit?
+
+  - id: B239-18
+    where: {paragraph: 67}
+    quote: A bank should develop an inventory and classification of risk data items which includes a reference to the concepts used to elaborate the reports.
+    rule: Every risk data field is listed with a classification and a glossary term, in published and internal tables.
+    fields: [source_client.tax_id, holding.balance, exposure_line.exposure_amount]
+    check: automatic
+    pass: source_client.tax_id is classified CONFIDENTIAL-COMM, like the published Tax ID.
+    fail: An internal copy of a confidential field has no classification.
+    today: {state: partly, detail: "Published fields are classified. Nine fields in unpublished tables that share a term with them are not."}
+    unclear: Does the paragraph's "classification" mean sensitivity, or grouping of data items?
+
+  - id: B239-19
+    where: {paragraph: 30}
+    quote: in terms of coverage (eg risks not captured or subsidiaries not included)
+    rule: The product states what it does not cover.
+    fields: [client_360.exposure_total]
+    check: person
+    today: {state: partly, detail: "Open questions record some gaps. The product publishes no statement of coverage."}
+    unclear: Which risks, entities and sources are outside it?
+
+  - id: B239-20
+    where: {paragraph: 27}
+    quote: The framework should include agreed service level standards for both outsourced and in-house risk data-related processes, and a firm’s policies on data confidentiality, integrity and availability
+    rule: Each data process has an agreed service level, and confidentiality, integrity and availability policies apply to it.
+    fields: [all published fields]
+    check: person
+    today: {state: partly, detail: "One freshness level is proposed and fields are classified. No service levels are agreed."}
+    unclear: Which bank policies apply? They are needed to draft rules of their own.
+
+  - id: B239-21
+    where: {principle: 11}
+    quote: Risk management reports should be distributed to the relevant parties while ensuring confidentiality is maintained.
+    rule: Restricted fields are masked for everyone without a role that may see them.
+    fields: [golden_client.tax_id]
+    check: automatic
+    pass: A user without the steward or audit role sees a masked Tax ID.
+    fail: That user sees the full Tax ID.
+    today: {state: not yet, detail: "The contract says Tax ID is masked. Masking is not built."}
+    unclear: The principle speaks of reports. Applying it to data access is our reading.
+
+  - id: B239-22
+    where: {paragraph: 29}
+    quote: This validation should be independent and review the bank’s compliance with the Principles in this document.
+    rule: Someone who did not build the pipeline or its checks validates them.
+    fields: [all published fields]
+    check: person
+    today: {state: not yet, detail: "The spike's code, checks and tests were written together by a model, and no independent person has validated them."}
+    unclear: Which function does independent validation?
+
+not_drafted:
+  - {paragraphs: [22, 23, 24], why: "Trade-offs, materiality and forward-looking reporting: policy choices to settle before a rule can be written."}
+  - {paragraphs: [26, 28, 31], why: "Board and senior management oversight: no data rule."}
+  - {paragraphs: [32], why: "Business continuity planning: belongs to operational resilience."}
+  - {paragraphs: [35, 51, 52], why: "Introductions that restate the principles."}
+  - {paragraphs: [38, 39], why: "Balance of manual and automated steps and process documentation: partly covered by B239-07; documentation duty still to draft."}
+  - {paragraphs: [45, 47, 48, 49], why: "Speed in stress and ad hoc requests: need the bank's reporting requirements."}
+  - {paragraphs: [54, 55], why: "Approximations and senior management's precision requirements: need those requirements."}
+  - {paragraphs: [57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 68, 69, 70, 71, 72, 73], why: "Content, clarity, frequency and distribution of risk reports: the prototype produces no reports."}

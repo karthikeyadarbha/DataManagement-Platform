@@ -30,8 +30,7 @@ def connect(**overrides):
     return psycopg.connect(row_factory=dict_row, **settings)
 
 
-# Mappings of source columns and flows between systems are listed elsewhere or
-# not yet part of the assistant.
+# Mappings of source columns and flows between systems have their own queries.
 ITEMS_QUERY = ("SELECT id, statement, approved, state, open_question, owner FROM items"
                " WHERE id NOT LIKE 'mapping:%' AND id NOT LIKE 'flow:%'")
 
@@ -63,6 +62,12 @@ SCAN_QUERY = """
 """
 
 
+FLOWS_QUERY = """
+    SELECT id, state, flow, approved_flow FROM items
+    WHERE id LIKE 'flow:%' ORDER BY id
+"""
+
+
 def load():
     """{term id: row}, or None if the portal cannot be read."""
     return _rows(QUERY)
@@ -76,6 +81,11 @@ def load_items():
 def load_checks():
     """{rule id: the last result of its check}, or None."""
     return _rows(CHECKS_QUERY)
+
+
+def load_flows():
+    """{item id: row} for the flows between systems, or None."""
+    return _rows(FLOWS_QUERY)
 
 
 def load_sources():

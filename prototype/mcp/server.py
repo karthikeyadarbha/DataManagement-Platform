@@ -18,7 +18,8 @@ HOSTS = [f"mcp:{PORT}", f"127.0.0.1:{PORT}", f"localhost:{PORT}"]
 INSTRUCTIONS = (
     "Governance information about the bank's Customer data product: glossary"
     " terms, data fields, business concepts, open questions, and policy,"
-    " standards, procedures, regulatory, legal and risk documents. Every item has a"
+    " standards, procedures, regulatory, legal and risk documents, and the data"
+    " lineage between systems. Every item has a"
     " status; always tell the user the status, in the tool's words. Answer only"
     " from tool results. If a tool finds nothing, say the governance records do"
     " not have it, and add nothing from your own knowledge."
@@ -91,6 +92,17 @@ def build(governance, log_path, documents):
                       governance.get_element_sources(element))
 
     @server.tool()
+    def get_lineage(about: str = "") -> dict[str, Any]:
+        """Show data lineage: where data comes from and where it goes between
+        systems, and whether each flow is approved. Use for 'what feeds X',
+        'where does X come from', 'where does column Y go' or 'which systems
+        send data to Z'.
+        about: a published field such as 'client_360.exposure_total', a business
+        term such as 'Exposure', a system such as 'Lending' or 'Client 360', a
+        source column, or empty for all flows."""
+        return logged("get_lineage", {"about": about}, governance.get_lineage(about))
+
+    @server.tool()
     def what_is_affected(term: str) -> dict[str, Any]:
         """List the fields, quality rules, terms and concepts to check if the
         definition of a business term changes.
@@ -123,7 +135,8 @@ def build(governance, log_path, documents):
 def main():
     governance = Governance(portal_status.load, items=portal_status.load_items,
                             checks=portal_status.load_checks,
-                            sources=portal_status.load_sources)
+                            sources=portal_status.load_sources,
+                            flows=portal_status.load_flows)
     documents = DocumentSearch(
         FolderLibrary(os.environ.get("DOCUMENTS_DIR", "/app/sharepoint")),
         ollama_embedder(os.environ.get("OLLAMA_URL", "http://host.docker.internal:11434"),

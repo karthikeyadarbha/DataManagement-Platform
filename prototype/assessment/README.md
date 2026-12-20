@@ -1,6 +1,6 @@
 # Source assessment
 
-What each source system holds and where its data goes, so the data node can be designed on evidence. Brief: [briefs/ASSESS-01-source-assessment.md](briefs/ASSESS-01-source-assessment.md). Steps 1 to 5 are built: the source register and scan, reviewed mappings to the critical data elements, the gap report, declared lineage, and owner approval of each flow.
+What each source system holds and where its data goes, so the data node can be designed on evidence. Brief: [briefs/ASSESS-01-source-assessment.md](briefs/ASSESS-01-source-assessment.md). Steps 1 to 6 are built: the source register and scan, reviewed mappings to the critical data elements, the gap report, declared lineage, owner approval of each flow, and lineage in the assistant.
 
 **Trial only.** The four sources are the spike's synthetic files, standing in for four systems. Never point this at a real system or extract.
 
@@ -46,7 +46,7 @@ The flows are the `feeds` list in [sources.yaml](sources.yaml). Each names two s
 - **Every flow is `declared`:** someone says so. The register refuses `observed` or `confirmed`, because nothing can show either yet.
 - The four trial flows are what the spike's loader does, and a test fails if the two drift apart. That test is for the made-up trial only.
 - A copied column mapped to a different element from the term on its field is marked **Check**.
-- The assistant cannot answer lineage questions yet.
+- The assistant answers from the same view, for example "What feeds Exposure?", with each flow's approval.
 
 ### Get a flow approved
 

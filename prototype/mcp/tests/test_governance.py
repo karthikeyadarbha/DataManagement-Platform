@@ -9,11 +9,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from mcp import Client
 
+import governance as governance_module
+import lineage
 import model_test
 import portal_status
 import server
 from library import DocumentSearch, FolderLibrary
-from governance import CHECKED, NO_PORTAL, PROPOSED, Governance, waiting
+from governance import (CHECKED, FLOW_STATUS, NO_PORTAL, PROPOSED, Governance,
+                        waiting)
 
 DATA = Governance(lambda: None).data
 
@@ -62,13 +65,25 @@ def source_rows(approved=None, element="CDE-004"):
               "state": "approved" if approved else "drafted"}], SCAN)
 
 
-def governed(rows, items=None, checks=None, sources=None):
+def flow_rows(state="drafted", approved=False, **changes):
+    """The lending flow as sent to the portal, in the state given."""
+    systems, feeds, _ = lineage.read(governance_module.REGISTER, governance_module.CONTRACT)
+    draft = next(d for d in lineage.drafts(systems, feeds)
+                 if d["id"] == "flow:lending.client360")
+    found = draft["flow"]
+    return {draft["id"]: {
+        "id": draft["id"], "state": state, "flow": {**found, **changes},
+        "approved_flow": found if approved else None}}
+
+
+def governed(rows, items=None, checks=None, sources=None, flows=None):
     items = item_rows() if items is None else items
     checks = ({"B239-05": check_row("pass"), "B239-12": check_row("fail")}
               if checks is None else checks)
     sources = source_rows() if sources is None else sources
+    flows = flow_rows() if flows is None else flows
     return Governance(lambda: rows, DATA, lambda: items, lambda: checks,
-                      lambda: sources)
+                      lambda: sources, lambda: flows)
 
 
 class StatusTest(unittest.TestCase):
@@ -191,6 +206,53 @@ class ToolTest(unittest.TestCase):
         self.assertFalse(
             Governance(lambda: None, DATA).get_element_sources("")["found"])
 
+    def lineage_of(self, about, **options):
+        return governed(portal_rows(), **options).get_lineage(about)
+
+    def sources_of(self, found, field="client_360.exposure_total"):
+        return next(f for f in found["published_fields"]
+                    if f["field"] == field)["comes_from"]
+
+    def test_lineage_of_a_field_or_term_says_whether_the_flow_is_approved(self):
+        for about in ("client_360.exposure_total", "exposure_total", "Exposure"):
+            found = self.lineage_of(about)
+            source = self.sources_of(found)[0]
+            self.assertEqual((source["system"], source["column"]),
+                             ("Lending system", "exposure_amount"), about)
+            self.assertEqual(source["status"], FLOW_STATUS["drafted"])
+        self.assertIn("client_360.personal_exposure_total",
+                      found["other_fields_with_this_word"])
+        for state, approved, status in (
+                ("submitted", False, FLOW_STATUS["submitted"]),
+                ("approved", True, FLOW_STATUS["approved"])):
+            found = self.lineage_of("Exposure", flows=flow_rows(state, approved))
+            self.assertEqual(self.sources_of(found)[0]["status"], status)
+        found = self.lineage_of("Exposure", flows=flow_rows("rejected"))
+        self.assertEqual(self.sources_of(found), "no feed is declared")
+        self.assertEqual(self.lineage_of("lending", flows=flow_rows("rejected"))
+                         ["flows"][0]["status"], FLOW_STATUS["rejected"])
+
+    def test_lineage_shows_the_approved_flow_while_a_change_waits(self):
+        found = self.lineage_of("lending", flows=flow_rows(
+            "drafted", approved=True, frequency="hourly"))["flows"][0]
+        self.assertEqual(found["how"], "spike load, on demand")
+        self.assertIn("not approved", found["change"])
+
+    def test_lineage_by_system_column_and_in_full(self):
+        for about in ("Lending", "lending system"):
+            flows = self.lineage_of(about)["flows"]
+            self.assertEqual([f["from"] for f in flows], ["Lending system"])
+        self.assertEqual(len(self.lineage_of("Client 360")["flows"]), 4)
+        for about in ("lending.exposure_amount", "lending.column.exposure_amount",
+                      "lending exposure_amount column"):
+            moved = self.lineage_of(about)["source_column_goes_to"]
+            self.assertEqual(moved[0]["into"], "client_360.exposure_total", about)
+        summary = self.lineage_of("")
+        self.assertEqual(len(summary["flows"]), 4)
+        self.assertEqual(summary["published_fields_with_no_feed"]["match_decision"], 12)
+        self.assertFalse(self.lineage_of("shoe size")["found"])
+        self.assertFalse(Governance(lambda: None, DATA).get_lineage("")["found"])
+
     def test_check_results_say_whether_they_count(self):
         results = governed(
             portal_rows(), checks={"B239-05": check_row("pass", counts=True),
@@ -253,6 +315,7 @@ class ServerTest(unittest.IsolatedAsyncioTestCase):
                 ("get_quality_rules", {"about": "B239-05"}),
                 ("get_check_results", {"about": ""}),
                 ("get_element_sources", {"element": "Tax ID"}),
+                ("get_lineage", {"about": "client_360.exposure_total"}),
                 ("what_is_affected", {"term": "Exposure"}),
                 ("list_open_questions", {}),
                 ("search_documents", {"query": "exposure review"}),
@@ -284,6 +347,10 @@ class PortalAccessTest(unittest.TestCase):
     def test_reads_review_status(self):
         self.assertEqual(set(portal_status.load_items()),
                          set(Governance(lambda: None).items))
+
+    def test_reads_flows(self):
+        flows = portal_status.load_flows()
+        self.assertTrue(all(i.startswith("flow:") for i in flows))
 
     def test_reads_check_results(self):
         self.assertIsNotNone(portal_status.load_checks())

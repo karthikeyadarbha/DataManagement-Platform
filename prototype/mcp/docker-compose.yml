@@ -20,6 +20,7 @@ services:
       - ../ontology:/app/ontology:ro
       - ../rules:/app/rules:ro
       - ../sharepoint:/app/sharepoint:ro
+      - ../assessment:/app/assessment:ro
       - ./logs:/logs
       - ./index:/index
 
@@ -83,7 +84,7 @@ services:
         [{"type": "mcp", "url": "http://mcp:8765/mcp", "path": "",
           "auth_type": "none", "key": "", "config": {"enable": true},
           "info": {"id": "governance", "name": "Governance",
-                   "description": "Glossary, fields, concepts, open questions and documents"}}]
+                   "description": "Glossary, fields, concepts, lineage, open questions and documents"}}]
       DEFAULT_MODELS: llama3.1:8b
       DEFAULT_MODEL_METADATA: >-
         {"toolIds": ["server:mcp:governance"],

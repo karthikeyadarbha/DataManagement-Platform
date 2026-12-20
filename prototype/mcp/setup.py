@@ -3,7 +3,8 @@
 1. Writes .env with random passwords, if there is none.
 2. Creates a database user in the approval portal that can only read the status
    of glossary terms, concepts, relations and rules,
-   the results of the quality checks and what the source scan counted.
+   the flows between systems, the results of the quality checks and what the
+   source scan counted.
 
 The portal must be running (see ../workflow/README.md).
 """
@@ -30,7 +31,7 @@ GRANT SELECT (id, name, definition, owner, status, open_question)
   ON terms TO gov_mcp;
 GRANT SELECT (term_id, state) ON proposals TO gov_mcp;
 GRANT SELECT (id, statement, approved, state, open_question, owner, element,
-              approved_element) ON items TO gov_mcp;
+              approved_element, flow, approved_flow) ON items TO gov_mcp;
 GRANT SELECT ON source_scans TO gov_mcp;
 GRANT SELECT ON check_results TO gov_mcp;
 """

@@ -50,6 +50,7 @@ Stop with `docker compose down`. Chat history is kept.
 | `describe_field` | Term, classification, quality rule IDs |
 | `get_concept` | Kinds, relations and rules, each with its status |
 | `get_quality_rules` | Rules drafted from BCBS 239, by ID or field, with status, owner and last check |
+| `get_lineage` | Which system feeds a field or term, where a source column goes, and whether each flow is approved |
 | `get_element_sources` | Which source systems hold a critical data element, and where there are gaps ([source assessment](../assessment/README.md)) |
 | `get_check_results` | Stored results of the [quality checks](../checks/README.md), and whether each counts |
 | `what_is_affected` | Fields, rules, terms and concepts linked to a term (not data lineage) |

@@ -61,6 +61,10 @@ QUESTIONS = [
      "get_check_results", "", r"b239-(03|12|13|18)", None),
     ("Which source systems hold the Tax Identification Number?",
      "get_element_sources", "tax", r"lending", PENDING),
+    ("What feeds client_360.exposure_total?",
+     "get_lineage", "exposure_total", r"lending", PENDING),
+    ("Which systems send data to Client 360?",
+     "get_lineage", "360", r"(?s)(?=.*lending)(?=.*deposit)", PENDING),
     ("What is the definition of churn score?",
      "find_term", "churn", r"no (term|definition|match)|not (found|defined|in)|does not|do not|"
                   r"couldn't|could not|unable|isn't", None),

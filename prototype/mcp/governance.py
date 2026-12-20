@@ -7,6 +7,7 @@ approved, and only in the wording that was approved.
 """
 
 import difflib
+import re
 import sys
 from pathlib import Path
 
@@ -16,8 +17,11 @@ sys.path.insert(0, str(HERE.parent / "model"))
 
 import build_ontology as ontology
 import gap_report
+import lineage
 import review_items
 
+REGISTER = HERE.parent / "assessment" / "sources.yaml"
+CONTRACT = HERE.parent / "contract" / "customer.odcs.yaml"
 PROPOSED = "proposed (not approved by any owner)"
 NO_PORTAL = "unknown (the approval portal cannot be reached)"
 NOTE = "Repeat each item's status, in these words, in your answer."
@@ -31,19 +35,32 @@ def waiting(number):
     return f"not approved: waiting on open question {number}"
 
 
+# Said of the flow itself: a field's business term is approved separately.
+FLOW_STATUS = {
+    "not sent": "flow not approved: declared in the source register only",
+    "drafted": "flow not approved: no steward has checked it",
+    "submitted": "flow not approved: checked by a steward, waiting for the sending"
+                 " system's owner",
+    "approved": "flow approved by the sending system's owner, not confirmed from"
+                " the data",
+    "rejected": "flow rejected (not approved)",
+}
+
+
 def normal(text):
     return " ".join(str(text).lower().replace("-", " ").replace("_", " ").split())
 
 
 class Governance:
     def __init__(self, portal, data=None, items=lambda: None, checks=lambda: None,
-                 sources=lambda: None):
+                 sources=lambda: None, flows=lambda: None):
         """portal() returns {term id: row} and items() {item id: row} for the
         concepts, relations and rules; None if the portal cannot be reached."""
         self.portal = portal
         self.item_rows = items
         self.check_rows = checks
         self.source_rows = sources
+        self.flow_rows = flows
         self.data = data or ontology.load_inputs()
         errors = ontology.input_errors(self.data)
         if errors:
@@ -459,6 +476,107 @@ class Governance:
             } for e in matches[:5]],
             "progress": progress,
         }
+
+    # --- lineage --------------------------------------------------------
+
+    def _lineage(self, flows, sources, rows):
+        """The same view as the portal's Lineage page."""
+        mappings, scan = sources
+        terms = [
+            {**term, **{k: rows[i][k] for k in ("name", "definition", "owner", "status")}}
+            if i in rows else term for i, term in self.terms.items()]
+        return lineage.build(
+            *lineage.read(REGISTER, CONTRACT), scan,
+            {(m["source_id"], m["column"]): m for m in mappings}, terms,
+            list(flows.values()))
+
+    def get_lineage(self, about=""):
+        """Where data comes from and goes, with each flow's approval."""
+        flows, sources, rows = self.flow_rows(), self.source_rows(), self.portal()
+        if flows is None or sources is None or rows is None:
+            return {"found": False, "message": f"Lineage is {NO_PORTAL}."}
+        view = self._lineage(flows, sources, rows)
+        note = ("A flow and a business term are approved separately, by different"
+                " people. Never give one as the reason for the other. No flow has"
+                " been confirmed from the data. " + NOTE)
+
+        def used(line):
+            return line["use"] + (f": {line['rule']}" if line.get("rule") else "")
+
+        def field(entry):
+            return {
+                "field": entry["field"],
+                "business_term": [
+                    {"name": t["name"], "term_status": self._term_status(t["id"], rows)}
+                    for t in entry["terms"]],
+                "comes_from": [
+                    {"system": s["system"], "column": s["column"], "used": used(s),
+                     "status": FLOW_STATUS[s["state"]]}
+                    for s in entry["sources"]] or "no feed is declared",
+            }
+
+        def flow(found):
+            result = {"from": found["from_name"], "to": found["to_name"],
+                      "how": f"{found['how']}, {found['frequency']}",
+                      "status": FLOW_STATUS[found["state"]]}
+            if found["pending"]:
+                result["change"] = "A change is waiting and is not approved."
+            return result
+
+        # a model may write "lending.column.exposure_amount"
+        wanted = normal(re.sub(r"(?i)\b(column|field)\b", " ", str(about)))
+        wanted = re.sub(r"[ .]*\.[ .]*", ".", wanted)
+        if wanted in ("", "all"):
+            unfed = {}
+            for entry in view["fields"]:
+                if not entry["sources"]:
+                    unfed[entry["table"]] = unfed.get(entry["table"], 0) + 1
+            return {"found": True, "note": note,
+                    "flows": [flow(f) for f in view["flows"]],
+                    "published_fields_with_no_feed": unfed}
+
+        def names(system_id, name):
+            # "lending", "Lending system" and "Lending" all mean the same system
+            return {normal(system_id), normal(name), normal(name).rsplit(" ", 1)[0]}
+
+        in_terms = {f for i, t in self.terms.items()
+                    if wanted in (normal(i), normal(t["name"]),
+                                  normal((rows.get(i) or t)["name"]))
+                    for f in t.get("fields", [])}
+        fields = [e for e in view["fields"]
+                  if e["field"] in in_terms
+                  or wanted in (normal(e["field"]), normal(e["field"].split(".")[1]))]
+        goes_to = [
+            {"system": f["from_name"], "column": c["column"], "into": c["into"],
+             "used": used(c), "status": FLOW_STATUS[f["state"]]}
+            for f in view["flows"] for c in f["columns"]
+            if wanted in (normal(c["column"]), normal(f"{f['from']}.{c['column']}"),
+                          normal(f"{f['from']} {c['column']}"))]
+        of_system = [
+            {**flow(f), "carries": [f"{c['column']} into {c['into']} ({used(c)})"
+                                    for c in f["columns"]]}
+            for f in view["flows"]
+            if not fields and (wanted in names(f["from"], f["from_name"])
+                               or wanted in names(f["to"], f["to_name"]))]
+        others = [e for e in view["fields"]
+                  if e not in fields and wanted in normal(e["field"].split(".")[1])]
+        if not (fields or goes_to or of_system):
+            fields, others = others, []
+        if not (fields or goes_to or of_system):
+            return self._not_found(
+                "field, term, system or column", about,
+                difflib.get_close_matches(
+                    str(about), [e["field"] for e in view["fields"]], n=5, cutoff=0.4))
+        result = {"found": True, "note": note}
+        if fields:
+            result["published_fields"] = [field(e) for e in fields[:8]]
+        if goes_to:
+            result["source_column_goes_to"] = goes_to
+        if of_system:
+            result["flows"] = of_system
+        if others:
+            result["other_fields_with_this_word"] = [e["field"] for e in others]
+        return result
 
     def list_open_questions(self):
         rows = self.portal()

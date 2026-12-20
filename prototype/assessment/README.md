@@ -1,6 +1,6 @@
 # Source assessment
 
-What each source system holds, so the data node can be designed on evidence. Brief: [briefs/ASSESS-01-source-assessment.md](briefs/ASSESS-01-source-assessment.md). Steps 1 to 3 are built: the source register and scan, reviewed mappings to the critical data elements, and the gap report.
+What each source system holds and where its data goes, so the data node can be designed on evidence. Brief: [briefs/ASSESS-01-source-assessment.md](briefs/ASSESS-01-source-assessment.md). Steps 1 to 4 are built: the source register and scan, reviewed mappings to the critical data elements, the gap report, and declared lineage.
 
 **Trial only.** The four sources are the spike's synthetic files, standing in for four systems. Never point this at a real system or extract.
 
@@ -36,6 +36,17 @@ A model drafts which of the 25 elements in the division register each column hol
 - An element with no approved source says how many columns are still unreviewed. It says "no source" only when every column of every system has been reviewed.
 - Where several systems hold an element, the report does not say which is the source of record.
 - Some elements are assigned or worked out, not held by a source, so "no source" is not always a gap.
+
+## Lineage
+
+**Lineage** in the portal shows which system feeds which, column by column, what each published field is made from, and the glossary term, definition and owner role on that field. It also lists published fields with no feed, and source columns that feed nothing.
+
+The flows are the `feeds` list in [sources.yaml](sources.yaml). Each names two systems, how and how often, on what basis, and its columns: `into` is a field of the published contract, `use` is `copied`, `matched` or `calculated`. The page reads the file each time it loads, so an edit shows without a rescan.
+
+- **Every flow is `declared`:** someone says so. The portal refuses `observed` or `confirmed`, because nothing can show either yet.
+- The four trial flows are what the spike's loader does, and a test fails if the two drift apart. That test is for the made-up trial only.
+- A copied column mapped to a different element from the term on its field is marked **Check**.
+- The register holds no approval of a flow, and the assistant cannot answer lineage questions yet.
 
 ## The register
 

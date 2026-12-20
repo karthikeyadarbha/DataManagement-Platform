@@ -464,6 +464,14 @@ class PortalTest(unittest.TestCase):
                 with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                     conn.execute(statement)
 
+    def test_lineage_shows_declared_flows_with_business_terms(self):
+        self.assertEqual(self.app.test_client().get("/lineage").status_code, 302)
+        page = self.sign_in("viewer").get("/lineage").get_data(as_text=True)
+        for text in ("Lending system", "Client 360 product", "exposure_amount",
+                     "Corporate Legal Name", "declared", "No feed declared"):
+            self.assertIn(text, page)
+        self.assertIn("Nothing has been scanned", page)
+
     MAP = "mapping:lending.tax_id"
 
     def draft_mapping(self, element="CDE-003", **options):

@@ -29,8 +29,12 @@ def create_app(connect=store.connect):
     contract_path = Path(os.environ.get(
         "CONTRACT_PATH", HERE.parent / "contract" / "customer.odcs.yaml"))
 
+    register_path = Path(os.environ.get(
+        "REGISTER_PATH", HERE.parent / "assessment" / "sources.yaml"))
+
     sys.path.append(str(model_dir))  # the gap report is shared with the assistant
     import gap_report
+    import lineage
 
     def db():
         if "db" not in g:
@@ -293,6 +297,15 @@ def create_app(connect=store.connect):
     def sources():
         return render_template("sources.html", sources=store.latest_scan(db()),
                                mappings=store.mappings(db()))
+
+    @app.get("/lineage")
+    @signed_in
+    def show_lineage():
+        scan = store.latest_scan(db())
+        return render_template(
+            "lineage.html", scanned=bool(scan), lineage=lineage.build(
+                *lineage.read(register_path, contract_path), scan,
+                store.mappings(db()), store.terms(db())))
 
     @app.get("/gaps")
     @signed_in

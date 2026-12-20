@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Lineage{% endblock %}
+{% block body %}
+<h1>Lineage</h1>
+<p>Which system feeds which, and what each published field is made from, with its business term. <b>Flows are declared by hand in the source register: none has been observed or confirmed.</b></p>
+
+<h2>Flows between systems</h2>
+<table>
+  <tr><th>From</th><th>To</th><th>How</th><th>Evidence</th></tr>
+  {% for f in lineage.flows %}
+  <tr><td>{{ f.from_name }}</td><td>{{ f.to_name }}</td><td>{{ f.how }}, {{ f.frequency }}</td>
+      <td><b>{{ f.evidence }}</b><br><small>{{ f.basis }}</small></td></tr>
+  {% else %}<tr><td colspan="4">No flow is declared.</td></tr>{% endfor %}
+</table>
+
+{% for table, rows in lineage.fields | groupby('table') %}
+<h2>{{ table }}</h2>
+<table>
+  <tr><th>Published field</th><th>Business term</th><th>Comes from</th></tr>
+  {% for f in rows %}
+  <tr>
+    <td><code>{{ f.field.split('.')[1] }}</code></td>
+    <td>{% for t in f.terms %}<a href="{{ url_for('show_term', term_id=t.id) }}">{{ t.name }}</a> <span class="status {{ t.status }}">{{ t.status }}</span><br><small>{{ t.definition }} Owner: {{ t.owner }}.</small><br>{% else %}No glossary term{% endfor %}</td>
+    <td>{% for s in f.sources %}{{ s.system }}: <code>{{ s.column }}</code> <small>{{ s.use }}{% if s.rule %}: {{ s.rule }}{% endif %}{% if s.mapping %}; column holds {{ s.mapping.element }} ({{ s.mapping.state }}){% endif %}</small>
+      {% if s.in_scan == false %}<br><small class="bad">Not found in the last scan.</small>{% endif %}{% if s.conflict %}<br><small class="bad">Check: {{ s.conflict }}.</small>{% endif %}<br>{% else %}No feed declared{% endfor %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endfor %}
+
+<h2>Source columns that feed nothing</h2>
+<p>Scanned columns that no declared flow carries.</p>
+<table>
+  <tr><th>System</th><th>Column</th><th>Holds</th></tr>
+  {% for c in lineage.not_carried %}
+  <tr><td>{{ c.system }}</td><td><code>{{ c.column }}</code></td>
+      <td>{% if c.mapping %}{{ c.mapping.element }} ({{ c.mapping.state }}){% else %}not drafted{% endif %}</td></tr>
+  {% else %}<tr><td colspan="3">{% if scanned %}None.{% else %}Nothing has been scanned.{% endif %}</td></tr>{% endfor %}
+</table>
+{% endblock %}

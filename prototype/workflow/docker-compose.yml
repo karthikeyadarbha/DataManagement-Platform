@@ -51,11 +51,13 @@ services:
       SECRET_KEY: ${SECRET_KEY:?set it in .env}
       MODEL_DIR: /data/model
       CONTRACT_PATH: /data/contract/customer.odcs.yaml
+      REGISTER_PATH: /data/assessment/sources.yaml
     ports:
       - "127.0.0.1:8080:8000"
     volumes:
       - ../model:/data/model:ro
       - ../contract:/data/contract:ro
+      - ../assessment:/data/assessment:ro
     depends_on:
       init:
         condition: service_completed_successfully

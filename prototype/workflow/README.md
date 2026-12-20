@@ -137,7 +137,7 @@ Proposed owner roles are in [../model/customer.owners.yaml](../model/customer.ow
 
 ## Sources
 
-**Sources** shows the source register, what the last scan of each system found, and which critical data element each column is drafted or approved to hold. Run the scan and the drafting from [../assessment/](../assessment/README.md). Mappings are reviewed under **Review**, like concepts and rules. **Gap report** lists which systems hold each critical data element, from approved mappings only.
+**Sources** shows the source register, what the last scan of each system found, and which critical data element each column is drafted or approved to hold. Run the scan and the drafting from [../assessment/](../assessment/README.md). Mappings are reviewed under **Review**, like concepts and rules. **Gap report** lists which systems hold each critical data element, from approved mappings only. **Lineage** shows which system feeds which, as declared in the register, with the business term on each published field.
 
 ## Backups
 

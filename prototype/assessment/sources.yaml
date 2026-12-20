@@ -36,3 +36,67 @@ sources:
     leaves_by: CSV file
     frequency: on demand
     file: trade.csv
+
+# Systems that receive data but are not scanned.
+other_systems:
+  - id: client360
+    name: Client 360 product
+    type: data asset
+    owner: Head of commercial client data
+
+# Which system feeds which, column by column. Entered by hand.
+# into: a field of the published contract (../contract/customer.odcs.yaml).
+# use:  copied, matched (only used to find the client) or calculated.
+# evidence: only "declared" for now, meaning someone says so. Showing that a flow
+#   is observed or confirmed needs a program, which is not built.
+# These flows are what the spike's loader (../spike/load_exact.py) does; the
+# spike calls local_client_id "record_id".
+feeds:
+  - from: reference
+    to: client360
+    how: spike load
+    frequency: on demand
+    evidence: declared
+    basis: Read from the spike loader. No system owner has confirmed it.
+    columns:
+      - {column: reference_id, into: client_crosswalk.local_client_id, use: copied}
+      - {column: tax_id, into: golden_client.tax_id, use: copied}
+      - {column: tax_id, into: golden_client.golden_id, use: calculated, rule: one ID for each different Tax ID}
+      - {column: legal_name, into: golden_client.legal_name, use: copied}
+      - {column: country, into: golden_client.country, use: copied}
+
+  - from: lending
+    to: client360
+    how: spike load
+    frequency: on demand
+    evidence: declared
+    basis: Read from the spike loader. No system owner has confirmed it.
+    columns:
+      - {column: lending_id, into: client_crosswalk.local_client_id, use: copied}
+      - {column: tax_id, into: client_crosswalk.golden_id, use: matched}
+      - {column: tax_id, into: client_360.golden_id, use: matched}
+      - {column: exposure_amount, into: client_360.exposure_total, use: calculated, rule: summed for each client and currency}
+      - {column: currency, into: client_360.currency, use: copied}
+      - {column: product_type, into: client_360.personal_loan_count, use: calculated, rule: rows marked personal are counted}
+
+  - from: deposits
+    to: client360
+    how: spike load
+    frequency: on demand
+    evidence: declared
+    basis: Read from the spike loader. No system owner has confirmed it.
+    columns:
+      - {column: account_id, into: client_crosswalk.local_client_id, use: copied}
+      - {column: tax_id, into: client_crosswalk.golden_id, use: matched}
+      - {column: tax_id, into: client_360.golden_id, use: matched}
+      - {column: balance_amount, into: client_360.deposit_total, use: calculated, rule: summed for each client and currency}
+      - {column: currency, into: client_360.currency, use: copied}
+
+  - from: trade
+    to: client360
+    how: spike load
+    frequency: on demand
+    evidence: declared
+    basis: Read from the spike loader. No system owner has confirmed it.
+    columns:
+      - {column: trade_id, into: client_crosswalk.local_client_id, use: copied}

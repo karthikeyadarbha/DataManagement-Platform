@@ -1,6 +1,6 @@
 # Source assessment
 
-What each source system holds and where its data goes, so the data node can be designed on evidence. Brief: [briefs/ASSESS-01-source-assessment.md](briefs/ASSESS-01-source-assessment.md). Steps 1 to 4 are built: the source register and scan, reviewed mappings to the critical data elements, the gap report, and declared lineage.
+What each source system holds and where its data goes, so the data node can be designed on evidence. Brief: [briefs/ASSESS-01-source-assessment.md](briefs/ASSESS-01-source-assessment.md). Steps 1 to 5 are built: the source register and scan, reviewed mappings to the critical data elements, the gap report, declared lineage, and owner approval of each flow.
 
 **Trial only.** The four sources are the spike's synthetic files, standing in for four systems. Never point this at a real system or extract.
 
@@ -43,10 +43,26 @@ A model drafts which of the 25 elements in the division register each column hol
 
 The flows are the `feeds` list in [sources.yaml](sources.yaml). Each names two systems, how and how often, on what basis, and its columns: `into` is a field of the published contract, `use` is `copied`, `matched` or `calculated`. The page reads the file each time it loads, so an edit shows without a rescan.
 
-- **Every flow is `declared`:** someone says so. The portal refuses `observed` or `confirmed`, because nothing can show either yet.
+- **Every flow is `declared`:** someone says so. The register refuses `observed` or `confirmed`, because nothing can show either yet.
 - The four trial flows are what the spike's loader does, and a test fails if the two drift apart. That test is for the made-up trial only.
 - A copied column mapped to a different element from the term on its field is marked **Check**.
-- The register holds no approval of a flow, and the assistant cannot answer lineage questions yet.
+- The assistant cannot answer lineage questions yet.
+
+### Get a flow approved
+
+Send the register's flows to the portal, in the same shell as the scan:
+
+```sh
+prototype/workflow/.venv/bin/python prototype/assessment/send_flows.py
+```
+
+1. Sign in as `steward` and open a flow from **Review** (kind `flow`). Correct the columns, how it is sent or how often, then **Send to owner**, or reject the draft.
+2. Sign in as the approver for the **sending** system's owner role, for example `approver-lending`, and approve, return or reject it.
+
+- Lineage then shows that flow as **owner approved**. It is still not confirmed from the data.
+- After a steward's correction, the portal holds the record and the register is only the first draft. Sending again does not undo the correction. A later change to that feed in the register arrives as a new draft, and the approved version stays until the change is approved.
+- A rejected flow stays listed and feeds nothing.
+- A feed removed from the register disappears, unless it was approved.
 
 ## The register
 

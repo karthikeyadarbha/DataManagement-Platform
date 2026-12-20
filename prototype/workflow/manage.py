@@ -174,8 +174,9 @@ def review_drafts():
                              RULES_DIR / "bcbs239.rules.yaml", MODEL_DIR)
 
 
-def sync_items(conn, drafts=None, model_dir=MODEL_DIR, keep_submitted=False):
-    """Send the model's drafts to the portal, under the model's own account.
+def sync_items(conn, drafts=None, model_dir=MODEL_DIR, keep_submitted=False,
+               by="model-drafter"):
+    """Send drafts to the portal, logged under whatever drafted them.
 
     A new or reworded item arrives as a draft. Whatever was approved stays in
     force until the new wording is approved. A rejected wording is not sent again.
@@ -191,7 +192,7 @@ def sync_items(conn, drafts=None, model_dir=MODEL_DIR, keep_submitted=False):
     def log(action, item_id):
         conn.execute(
             "INSERT INTO log (username, action, item_id)"
-            " VALUES ('model-drafter', %s, %s)", (action, item_id))
+            " VALUES (%s, %s, %s)", (by, action, item_id))
 
     with conn.transaction():
         for question in model["open_questions"]:
@@ -204,17 +205,18 @@ def sync_items(conn, drafts=None, model_dir=MODEL_DIR, keep_submitted=False):
         for position, draft in enumerate(drafts):
             row = current.get(draft["id"])
             evidence = Jsonb([list(pair) for pair in draft["evidence"]])
+            flow = Jsonb(draft["flow"]) if draft.get("flow") else None
             if row is None:
                 conn.execute(
                     "INSERT INTO items (id, position, kind, title, statement,"
                     " drafted, evidence, owner, drafted_owner, owner_basis,"
-                    " first_batch, state, open_question, element) VALUES (%s, %s,"
-                    " %s, %s, %s, %s, %s, %s, %s, %s, %s, 'drafted', %s, %s)",
+                    " first_batch, state, open_question, element, flow) VALUES (%s,"
+                    " %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'drafted', %s, %s, %s)",
                     (draft["id"], position, draft["kind"], draft["title"],
                      draft["statement"], draft["statement"], evidence,
                      draft["owner"], draft["owner"], draft["owner_basis"],
                      draft["first_batch"], draft["open_question"],
-                     draft.get("element")))
+                     draft.get("element"), flow))
                 added.append(draft["id"])
                 log("drafted", draft["id"])
                 continue
@@ -227,11 +229,12 @@ def sync_items(conn, drafts=None, model_dir=MODEL_DIR, keep_submitted=False):
                 conn.execute(
                     "UPDATE items SET title = %s, statement = %s, drafted = %s,"
                     " evidence = %s, state = %s, checked_by = NULL,"
-                    " open_question = %s, element = %s, version = version + 1"
-                    " WHERE id = %s",
+                    " open_question = %s, element = %s, flow = %s,"
+                    " version = version + 1 WHERE id = %s",
                     (draft["title"], wording, wording, evidence,
                      "approved" if wording == row["approved"] else "drafted",
-                     draft["open_question"], draft.get("element"), draft["id"]))
+                     draft["open_question"], draft.get("element"), flow,
+                     draft["id"]))
                 redrafted.append(draft["id"])
                 log("redrafted", draft["id"])
             elif row["state"] == "drafted":

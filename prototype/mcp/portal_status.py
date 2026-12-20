@@ -30,9 +30,10 @@ def connect(**overrides):
     return psycopg.connect(row_factory=dict_row, **settings)
 
 
-# Mappings of source columns are not part of the assistant yet.
+# Mappings of source columns and flows between systems are listed elsewhere or
+# not yet part of the assistant.
 ITEMS_QUERY = ("SELECT id, statement, approved, state, open_question, owner FROM items"
-               " WHERE id NOT LIKE 'mapping:%'")
+               " WHERE id NOT LIKE 'mapping:%' AND id NOT LIKE 'flow:%'")
 
 
 def _rows(query):

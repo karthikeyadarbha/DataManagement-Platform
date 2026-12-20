@@ -472,6 +472,115 @@ class PortalTest(unittest.TestCase):
             self.assertIn(text, page)
         self.assertIn("Nothing has been scanned", page)
 
+    FLOW = "flow:lending.client360"
+    SENDER = "approver-lending"  # owns the Lending system
+
+    def send_flows(self, change=None):
+        import lineage  # on the path once the portal app exists
+        root = Path(__file__).resolve().parents[2]
+        systems, feeds, _ = lineage.read(
+            root / "assessment" / "sources.yaml",
+            root / "contract" / "customer.odcs.yaml")
+        if change:
+            change(next(f for f in feeds if f["from"] == "lending"))
+        with manage.owner_connection() as conn:
+            return manage.sync_items(conn, lineage.drafts(systems, feeds),
+                                     keep_submitted=True, by="source-register")
+
+    def check_flow(self, lines=None, name="steward", **data):
+        lines = self.item(self.FLOW)["flow"]["columns"] if lines is None else lines
+        for field in ("column", "into", "use", "rule"):
+            data[field] = [line.get(field, "") for line in lines]
+        data.setdefault("how", "spike load")
+        data.setdefault("frequency", "on demand")
+        return self.act_on(name, "flow", self.FLOW, **data)
+
+    def lineage_page(self):
+        return self.sign_in("viewer").get("/lineage").get_data(as_text=True)
+
+    def test_a_flow_needs_a_steward_then_the_sending_systems_owner(self):
+        added, _ = self.send_flows()
+        self.assertEqual(len(added), 4)
+        self.assertIn("declared, not checked", self.lineage_page())
+        page = self.approve_item(self.FLOW, self.SENDER)
+        self.assertIn("A steward has to check", page.get_data(as_text=True))
+        self.assertEqual(self.check_flow(name="viewer").status_code, 403)
+        self.check_flow()
+        self.assertIn("waiting for the owner", self.lineage_page())
+        self.assertEqual(
+            self.approve_item(self.FLOW, "approver-deposits").status_code, 403)
+        self.approve_item(self.FLOW, self.SENDER)
+        item = self.item(self.FLOW)
+        self.assertEqual(item["state"], "approved")
+        self.assertEqual(item["approved_flow"], item["flow"])
+        self.assertIn("owner approved", self.lineage_page())
+
+    def test_a_stewards_correction_is_what_lineage_shows(self):
+        self.send_flows()
+        lines = self.item(self.FLOW)["flow"]["columns"]
+        lines = [l for l in lines if l["column"] != "exposure_amount"]
+        lines.append({"column": "borrower_name", "use": "copied",
+                      "into": "golden_client.legal_name"})
+        self.check_flow(lines, frequency="nightly")
+        self.approve_item(self.FLOW, self.SENDER)
+        approved = self.item(self.FLOW)["approved_flow"]
+        self.assertEqual(approved["frequency"], "nightly")
+        self.assertIn("borrower_name", [c["column"] for c in approved["columns"]])
+        # sending the unchanged register again does not undo the correction
+        self.assertEqual(self.send_flows(), ([], []))
+        page = self.lineage_page()
+        self.assertIn("nightly", page)
+        self.assertNotIn("<code>exposure_amount</code> <small>calculated", page)
+
+    def test_a_line_that_does_not_add_up_is_not_sent(self):
+        self.send_flows()
+        with store.connect() as conn:
+            conn.execute(
+                "INSERT INTO source_scans (source_id, name, type, owner, leaves_by,"
+                " frequency, row_count, columns) VALUES ('lending', 'Lending system',"
+                " 'application', 'Head of Commercial Lending', 'CSV file', 'daily', 4,"
+                " '[{\"name\": \"tax_id\", \"blank\": 0}]')")
+        good = {"column": "tax_id", "use": "matched",
+                "into": "client_360.golden_id"}
+        for bad, message in (
+                ({**good, "column": "no_such"}, "not found in the last scan"),
+                ({**good, "into": "client_360.nothing"}, "not in the contract"),
+                ({**good, "use": "guessed"}, "use is one of")):
+            page = self.check_flow([bad]).get_data(as_text=True)
+            self.assertIn(message, page)
+        page = self.check_flow([]).get_data(as_text=True)
+        self.assertIn("at least one column", page)
+        self.assertEqual(self.item(self.FLOW)["state"], "drafted")
+        page = self.submit(self.FLOW).get_data(as_text=True)
+        self.assertIn("Change the columns of a flow", page)
+
+    def test_a_rejected_flow_feeds_nothing(self):
+        self.send_flows()
+        self.check_flow()
+        self.act_on(self.SENDER, "decide", self.FLOW, decision="reject",
+                    reason="We send nothing.")
+        page = self.lineage_page()
+        self.assertIn("rejected", page)
+        self.assertNotIn("<code>exposure_amount</code> <small>calculated", page)
+        self.assertEqual(self.send_flows(), ([], []))
+
+    def test_a_change_to_an_approved_flow_waits_and_can_be_refused(self):
+        self.send_flows()
+        self.check_flow()
+        self.approve_item(self.FLOW, self.SENDER)
+        approved = self.item(self.FLOW)["approved_flow"]
+        _, redrafted = self.send_flows(lambda f: f.update(frequency="hourly"))
+        self.assertEqual(redrafted, [self.FLOW])
+        page = self.lineage_page()
+        self.assertIn("A change is waiting for review", page)
+        self.assertNotIn("hourly", page)
+        self.check_flow(frequency="hourly")
+        self.assertEqual(self.item(self.FLOW)["state"], "submitted")
+        self.act_on(self.SENDER, "decide", self.FLOW, decision="reject",
+                    reason="Still on demand.")
+        item = self.item(self.FLOW)
+        self.assertEqual((item["state"], item["flow"]), ("approved", approved))
+
     MAP = "mapping:lending.tax_id"
 
     def draft_mapping(self, element="CDE-003", **options):

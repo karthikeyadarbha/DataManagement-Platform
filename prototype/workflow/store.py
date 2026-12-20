@@ -337,8 +337,9 @@ def _save_item(conn, user, current, action, reason, **changes):
         "date": date.today().isoformat(), "by": user["username"],
         "decision": action, "reason": reason,
     }])
-    if "rejected" in changes:
-        changes["rejected"] = Jsonb(changes["rejected"])
+    for name in ("rejected", "flow", "approved_flow"):
+        if changes.get(name) is not None:
+            changes[name] = Jsonb(changes[name])
     columns = ", ".join(f"{name} = %s" for name in changes)
     conn.execute(
         f"UPDATE items SET {columns}, version = version + 1 WHERE id = %s",
@@ -353,6 +354,8 @@ def submit_item(conn, user, item_id, statement, owner, note, seen_version):
     statement = _text((statement or "").replace("\r\n", "\n"), "the wording")
     if item_id.startswith(MAPPING):
         raise Refused("Choose the element for a mapping.")
+    if item_id.startswith(FLOW):
+        raise Refused("Change the columns of a flow, not its wording.")
     note = (note or "").strip()
     with conn.transaction():
         current = _locked_item(conn, item_id, seen_version)
@@ -379,7 +382,8 @@ def _refuse_wording(conn, user, current, reason):
     changes = {"rejected": current["rejected"] + refused, "state": "rejected"}
     if current["approved"] is not None:
         changes.update(state="approved", statement=current["approved"],
-                       element=current["approved_element"])
+                       element=current["approved_element"],
+                       flow=current["approved_flow"])
     _save_item(conn, user, current, "rejected", reason, **changes)
 
 
@@ -413,12 +417,52 @@ def decide_item(conn, user, item_id, decision, reason, seen_version):
                     " Record the answer first.")
             _save_item(conn, user, current, "approved", reason,
                        state="approved", approved=current["statement"],
-                       approved_element=current["element"])
+                       approved_element=current["element"],
+                       approved_flow=current["flow"])
         elif decision == "return":
             _save_item(conn, user, current, "returned",
                        _text(reason, "a reason"), state="drafted")
         else:
             _refuse_wording(conn, user, current, _text(reason, "a reason"))
+
+
+# --- flows between systems ---------------------------------------------------
+
+FLOW = "flow:"
+
+
+def flows(conn):
+    return conn.execute(
+        "SELECT * FROM items WHERE kind = 'flow' ORDER BY position, id").fetchall()
+
+
+def submit_flow(conn, user, item_id, found, statement, note, seen_version):
+    """A steward has checked a flow, and may have changed its lines.
+
+    The caller has checked `found` against the contract and the scan, and
+    worded it.
+    """
+    _require_role(user, "steward")
+    note = (note or "").strip()
+    statement = _text(statement, "the flow")
+    with conn.transaction():
+        current = _locked_item(conn, item_id, seen_version)
+        if current["kind"] != "flow":
+            raise Refused("This item is not a flow.")
+        if current["state"] == "submitted":
+            raise Refused("This item is already waiting for its owner.")
+        if statement == current["approved"]:
+            raise Refused("This flow is already approved.")
+        if current["state"] != "drafted" and statement == current["statement"]:
+            raise Refused("The flow has not changed.")
+        if current["owner"] not in owner_roles(conn):
+            raise Refused("The system's owner role has no approver.")
+        corrected = statement != current["statement"]
+        _save_item(
+            conn, user, current,
+            "corrected and submitted" if corrected else "checked and submitted",
+            note, statement=statement, flow=found, state="submitted",
+            checked_by=user["username"])
 
 
 # --- mappings of source columns to critical data elements --------------------

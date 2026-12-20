@@ -105,6 +105,15 @@ class RegisterTest(unittest.TestCase):
         never = self.field(self.view(scan=[]), "client_360.exposure_total")["sources"][0]
         self.assertIsNone(never["in_scan"])
 
+    def test_each_flow_is_owned_by_the_sending_system(self):
+        drafts = {d["id"]: d for d in lineage.drafts(self.systems, self.feeds)}
+        lending = drafts["flow:lending.client360"]
+        self.assertEqual(lending["owner"], "Head of Commercial Lending")
+        # approval covers every line, so every line is in the wording
+        for line in lending["flow"]["columns"]:
+            self.assertIn(f"{line['column']} into {line['into']}: {line['use']}",
+                          lending["statement"])
+
     def test_refuses_a_register_that_claims_too_much(self):
         register = yaml.safe_load(REGISTER.read_text(encoding="utf-8"))
         for change in ({"evidence": "confirmed"}, {"from": "nowhere"}, {"basis": ""},

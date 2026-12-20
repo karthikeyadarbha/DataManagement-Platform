@@ -130,6 +130,11 @@ CREATE TABLE IF NOT EXISTS source_scans (
 -- Mappings of source columns to critical data elements are reviewed as items.
 ALTER TABLE items DROP CONSTRAINT IF EXISTS items_kind_check;
 ALTER TABLE items ADD CONSTRAINT items_kind_check
-  CHECK (kind IN ('concept', 'relation', 'model rule', 'quality rule', 'mapping'));
+  CHECK (kind IN ('concept', 'relation', 'model rule', 'quality rule', 'mapping',
+                  'flow'));
 ALTER TABLE items ADD COLUMN IF NOT EXISTS element TEXT;           -- CDE ID or 'none'
 ALTER TABLE items ADD COLUMN IF NOT EXISTS approved_element TEXT;
+
+-- Flows between systems are reviewed as items too. The columns they carry:
+ALTER TABLE items ADD COLUMN IF NOT EXISTS flow JSONB;
+ALTER TABLE items ADD COLUMN IF NOT EXISTS approved_flow JSONB;

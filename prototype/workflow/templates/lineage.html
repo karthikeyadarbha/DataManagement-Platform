@@ -2,15 +2,18 @@
 {% block title %}Lineage{% endblock %}
 {% block body %}
 <h1>Lineage</h1>
-<p>Which system feeds which, and what each published field is made from, with its business term. <b>Flows are declared by hand in the source register: none has been observed or confirmed.</b></p>
+<p>Which system feeds which, and what each published field is made from, with its business term. A flow is <b>owner approved</b> only when the sending system's owner approved these lines in <a href="{{ url_for('review', kind='flow') }}">Review</a>. No flow has been observed or confirmed from the data.</p>
 
 <h2>Flows between systems</h2>
 <table>
-  <tr><th>From</th><th>To</th><th>How</th><th>Evidence</th></tr>
+  <tr><th>From</th><th>To</th><th>How</th><th>Review</th><th>Basis</th></tr>
   {% for f in lineage.flows %}
   <tr><td>{{ f.from_name }}</td><td>{{ f.to_name }}</td><td>{{ f.how }}, {{ f.frequency }}</td>
-      <td><b>{{ f.evidence }}</b><br><small>{{ f.basis }}</small></td></tr>
-  {% else %}<tr><td colspan="4">No flow is declared.</td></tr>{% endfor %}
+      <td><span class="status {{ f.state | replace(' ', '-') }}">{{ f.review }}</span>
+        {% if f.pending %}<br><small class="bad">A change is waiting for review.</small>{% endif %}
+        {% if f.item %}<br><small><a href="{{ url_for('show_item', item_id=f.item) }}">Open</a></small>{% endif %}</td>
+      <td><small>{{ f.basis }}</small></td></tr>
+  {% else %}<tr><td colspan="5">No flow is declared.</td></tr>{% endfor %}
 </table>
 
 {% for table, rows in lineage.fields | groupby('table') %}
@@ -21,7 +24,7 @@
   <tr>
     <td><code>{{ f.field.split('.')[1] }}</code></td>
     <td>{% for t in f.terms %}<a href="{{ url_for('show_term', term_id=t.id) }}">{{ t.name }}</a> <span class="status {{ t.status }}">{{ t.status }}</span><br><small>{{ t.definition }} Owner: {{ t.owner }}.</small><br>{% else %}No glossary term{% endfor %}</td>
-    <td>{% for s in f.sources %}{{ s.system }}: <code>{{ s.column }}</code> <small>{{ s.use }}{% if s.rule %}: {{ s.rule }}{% endif %}{% if s.mapping %}; column holds {{ s.mapping.element }} ({{ s.mapping.state }}){% endif %}</small>
+    <td>{% for s in f.sources %}{{ s.system }}: <code>{{ s.column }}</code> <small>{{ s.use }}{% if s.rule %}: {{ s.rule }}{% endif %}{% if s.mapping %}; column holds {{ s.mapping.element }} ({{ s.mapping.state }}){% endif %}; flow {{ s.review }}</small>
       {% if s.in_scan == false %}<br><small class="bad">Not found in the last scan.</small>{% endif %}{% if s.conflict %}<br><small class="bad">Check: {{ s.conflict }}.</small>{% endif %}<br>{% else %}No feed declared{% endfor %}</td>
   </tr>
   {% endfor %}

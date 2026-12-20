@@ -242,9 +242,13 @@ def create_app(connect=store.connect):
                  if item["kind"] == "quality rule" else None)
         elements = (store.elements(db()).values()
                     if item["kind"] == "mapping" else [])
+        fields, scanned = [], None
+        if item["kind"] == "flow":
+            fields = lineage.read(register_path, contract_path)[2]
+            scanned = scanned_columns(item["flow"]["from"])
         return render_template(
             "item.html", item=item, question=question, outside=outside,
-            elements=elements,
+            elements=elements, fields=fields, scanned=scanned, uses=lineage.USES,
             check=check,
             owners=store.owner_roles(db()),
             can_decide=(g.user["role"] == "approver"
@@ -262,6 +266,42 @@ def create_app(connect=store.connect):
     def map_item(item_id):
         return act_on_item(item_id, "Sent to the owner.", store.submit_mapping,
                            request.form.get("element"), request.form.get("note"))
+
+    def scanned_columns(source_id):
+        """The source's column names in the last scan, or None if not scanned."""
+        return next(([c["name"] for c in s["columns"]]
+                     for s in store.latest_scan(db())
+                     if s["source_id"] == source_id and not s["problem"]), None)
+
+    @app.post("/review/<item_id>/flow")
+    @signed_in
+    def check_flow(item_id):
+        item = find_item(item_id)
+        if item["kind"] != "flow":
+            abort(404)
+        current = item["flow"]
+        fields = lineage.read(register_path, contract_path)[2]
+        lines = [
+            {"column": column.strip(), "into": into, "use": use,
+             "rule": " ".join(rule.split())}
+            for column, into, use, rule in zip(
+                *(request.form.getlist(n) for n in ("column", "into", "use", "rule")))
+            if column.strip()]  # a line with no column is left out
+        try:
+            lineage.check_columns(lines, fields, scanned_columns(current["from"]))
+            how = " ".join(request.form.get("how", "").split())
+            frequency = " ".join(request.form.get("frequency", "").split())
+            if not how or not frequency:
+                raise ValueError("say how the data is sent and how often")
+        except ValueError as problem:
+            flash(f"Not sent: {problem}.", "bad")
+            return redirect(url_for("show_item", item_id=item_id))
+        found = lineage.flow(
+            current["from"], current["to"],
+            {current["from"]: current["from_name"], current["to"]: current["to_name"]},
+            how, frequency, lines)
+        return act_on_item(item_id, "Sent to the owner.", store.submit_flow,
+                           found, lineage.wording(found), request.form.get("note"))
 
     @app.post("/review/<item_id>/reject")
     @signed_in
@@ -305,7 +345,7 @@ def create_app(connect=store.connect):
         return render_template(
             "lineage.html", scanned=bool(scan), lineage=lineage.build(
                 *lineage.read(register_path, contract_path), scan,
-                store.mappings(db()), store.terms(db())))
+                store.mappings(db()), store.terms(db()), store.flows(db())))
 
     @app.get("/gaps")
     @signed_in

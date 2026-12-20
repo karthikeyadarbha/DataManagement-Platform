@@ -2,7 +2,7 @@
 {% block title %}{{ item.title }}{% endblock %}
 {% block body %}
 <h1>{{ item.title }} <span class="status {{ item.state }}">{{ item.state }}</span></h1>
-<p>{{ item.kind | capitalize }}, drafted by a model.</p>
+<p>{{ item.kind | capitalize }}, {{ 'entered in the source register' if item.kind == 'flow' else 'drafted by a model' }}.</p>
 <p class="definition wording">{{ item.statement }}</p>
 {% if item.approved and item.approved != item.statement %}
 <p><b>Approved wording, still in force:</b></p><p class="wording">{{ item.approved }}</p>
@@ -56,6 +56,38 @@
         {% for e in elements %}<option value="{{ e.cde }}" {{ 'selected' if e.cde == item.element }}>{{ e.cde }} {{ e.name }}</option>{% endfor %}
       </select>
     </label>
+    <label>Note for the owner (optional) <input name="note"></label>
+    <button>Send to owner</button>
+  </form>
+  {% if item.state == 'drafted' %}
+  <form method="post" action="{{ url_for('reject_item', item_id=item.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="version" value="{{ item.version }}">
+    <label>Reason for rejecting <input name="reason" required></label>
+    <button>Reject draft</button>
+  </form>
+  {% endif %}
+</section>
+{% elif g.user.role == 'steward' and item.state != 'submitted' and item.kind == 'flow' %}
+<section>
+  <h2>{{ 'Check this flow' if item.state == 'drafted' else 'Propose a change' }}</h2>
+  <p>Correct any line. Clear a column name to remove its line; use an empty line to add one.</p>
+  <form method="post" action="{{ url_for('check_flow', item_id=item.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="version" value="{{ item.version }}">
+    <label>How it is sent <input name="how" value="{{ item.flow.how }}" required></label>
+    <label>How often <input name="frequency" value="{{ item.flow.frequency }}" required></label>
+    <table>
+      <tr><th>Source column</th><th>Published field</th><th>Use</th><th>Rule, if any</th></tr>
+      {% for line in item.flow.columns + [{}, {}] %}
+      <tr>
+        <td>{% if scanned %}<select name="column" aria-label="Source column"><option value="">(none)</option>{% if line.column and line.column not in scanned %}<option selected>{{ line.column }}</option>{% endif %}{% for c in scanned %}<option {{ 'selected' if c == line.column }}>{{ c }}</option>{% endfor %}</select>{% else %}<input name="column" aria-label="Source column" value="{{ line.column or '' }}">{% endif %}</td>
+        <td><select name="into" aria-label="Published field">{% for f in fields %}<option {{ 'selected' if f == line.into }}>{{ f }}</option>{% endfor %}</select></td>
+        <td><select name="use" aria-label="Use">{% for u in uses %}<option {{ 'selected' if u == line.use }}>{{ u }}</option>{% endfor %}</select></td>
+        <td><input name="rule" aria-label="Rule" value="{{ line.rule or '' }}"></td>
+      </tr>
+      {% endfor %}
+    </table>
     <label>Note for the owner (optional) <input name="note"></label>
     <button>Send to owner</button>
   </form>

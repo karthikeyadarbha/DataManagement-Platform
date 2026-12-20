@@ -1,6 +1,6 @@
 # ASSESS-01: Source assessment for the data node
 
-Status: steps 1 to 4 built for local use, 19 December 2026.
+Status: steps 1 to 5 built for local use, 20 December 2026.
 
 ## Goal
 
@@ -44,6 +44,7 @@ This also answers open question 1, "Which identifiers does each source hold?", f
 | 2 | Mapping drafts, with review in the portal |
 | 3 | Gap report in the portal and the assistant |
 | 4 | Declared lineage: feeds in the register, shown in the portal with business terms |
+| 5 | A steward checks each flow and the sending system's owner approves it, in the portal |
 
 Auto Ontology follows: it could draft concepts and mappings from the scan, if it can run on a local model.
 

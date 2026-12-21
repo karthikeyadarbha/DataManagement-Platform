@@ -43,6 +43,7 @@ other_systems:
     name: Client 360 product
     type: data asset
     owner: Head of commercial client data
+    publishes: contract   # its fields are the ones in the published contract
 
 # Which system feeds which, column by column. Entered by hand.
 # into: a field of the published contract (../contract/customer.odcs.yaml).

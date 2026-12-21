@@ -2,7 +2,7 @@
 {% block title %}{{ item.title }}{% endblock %}
 {% block body %}
 <h1>{{ item.title }} <span class="status {{ item.state }}">{{ item.state }}</span></h1>
-<p>{{ item.kind | capitalize }}, {{ 'entered in the source register' if item.kind == 'flow' else 'drafted by a model' }}.</p>
+<p>{{ item.kind | capitalize }}, {{ ('added in the portal' if 'basis' in item.flow else 'entered in the source register') if item.kind == 'flow' else 'drafted by a model' }}.</p>
 <p class="definition wording">{{ item.statement }}</p>
 {% if item.approved and item.approved != item.statement %}
 <p><b>Approved wording, still in force:</b></p><p class="wording">{{ item.approved }}</p>
@@ -78,11 +78,11 @@
     <label>How it is sent <input name="how" value="{{ item.flow.how }}" required></label>
     <label>How often <input name="frequency" value="{{ item.flow.frequency }}" required></label>
     <table>
-      <tr><th>Source column</th><th>Published field</th><th>Use</th><th>Rule, if any</th></tr>
+      <tr><th>Source column</th><th>{{ 'Published field' if fields else 'Field it goes into' }}</th><th>Use</th><th>Rule, if any</th></tr>
       {% for line in item.flow.columns + [{}, {}] %}
       <tr>
         <td>{% if scanned %}<select name="column" aria-label="Source column"><option value="">(none)</option>{% if line.column and line.column not in scanned %}<option selected>{{ line.column }}</option>{% endif %}{% for c in scanned %}<option {{ 'selected' if c == line.column }}>{{ c }}</option>{% endfor %}</select>{% else %}<input name="column" aria-label="Source column" value="{{ line.column or '' }}">{% endif %}</td>
-        <td><select name="into" aria-label="Published field">{% for f in fields %}<option {{ 'selected' if f == line.into }}>{{ f }}</option>{% endfor %}</select></td>
+        <td>{% if fields %}<select name="into" aria-label="Published field">{% for f in fields %}<option {{ 'selected' if f == line.into }}>{{ f }}</option>{% endfor %}</select>{% else %}<input name="into" aria-label="Field it goes into" value="{{ line.into or '' }}">{% endif %}</td>
         <td><select name="use" aria-label="Use">{% for u in uses %}<option {{ 'selected' if u == line.use }}>{{ u }}</option>{% endfor %}</select></td>
         <td><input name="rule" aria-label="Rule" value="{{ line.rule or '' }}"></td>
       </tr>

@@ -105,6 +105,24 @@ class RegisterTest(unittest.TestCase):
         never = self.field(self.view(scan=[]), "client_360.exposure_total")["sources"][0]
         self.assertIsNone(never["in_scan"])
 
+    def test_only_the_contracts_system_feeds_a_published_field(self):
+        found = lineage.flow(
+            "lending", "trade", {"lending": "Lending system", "trade": "Trade system"},
+            "file", "daily", [{"column": "exposure_amount", "use": "copied",
+                               "into": "client_360.exposure_total"}])
+        item = {"id": "flow:lending.trade", "state": "submitted", "approved_flow": None,
+                "flow": {**found, "basis": "Added in the portal."}}
+        view = lineage.build(self.systems, self.feeds, self.fields, [], {}, [], [item])
+        self.assertIn("lending", [f["from"] for f in view["flows"]
+                                  if f["to"] == "trade"])
+        sources = self.field(view, "client_360.exposure_total")["sources"]
+        self.assertEqual(len(sources), 1)  # the register's flow into Client 360 only
+        lineage.check_columns(
+            [{"column": "a", "use": "copied", "into": "positions.amount"}], None)
+        with self.assertRaises(ValueError):
+            lineage.check_columns(
+                [{"column": "a", "use": "copied", "into": "two words"}], None)
+
     def test_each_flow_is_owned_by_the_sending_system(self):
         drafts = {d["id"]: d for d in lineage.drafts(self.systems, self.feeds)}
         lending = drafts["flow:lending.client360"]

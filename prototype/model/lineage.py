@@ -1,8 +1,8 @@
 """Which system feeds which, joined to the business terms.
 
-The flows are declared by hand in the source register, then reviewed in the
-portal: a steward checks each one and the sending system's owner approves it.
-This adds what the platform already knows: the glossary term on each published
+The flows are declared by hand, in the source register or by a steward in the
+portal, then reviewed there: a steward checks each one and the sending system's
+owner approves it. This adds what the platform already knows: the glossary term on each published
 field, the mapping of each source column, and whether the last scan saw it.
 """
 
@@ -14,6 +14,8 @@ import yaml
 USES = ("copied", "matched", "calculated")
 FEED_KEYS = ("from", "to", "how", "frequency", "evidence", "basis", "columns")
 COLUMN_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,62}")
+# A field in a system that the contract does not describe: name or table.name.
+FIELD_NAME = re.compile(rf"{COLUMN_NAME.pattern}(\.{COLUMN_NAME.pattern})?")
 PREFIX = "flow:"
 # How far a flow has got. "Confirmed" is left for evidence from the data.
 REVIEW = {"not sent": "declared, not sent for review",
@@ -47,14 +49,24 @@ def read(register_path, contract_path):
         if feed["evidence"] != "declared":
             raise ValueError(f"{name}: only 'declared' can be recorded by hand")
         try:
-            check_columns(feed["columns"], fields)
+            check_columns(feed["columns"],
+                          fields if feed["to"] in holders(systems) else None)
         except ValueError as problem:
             raise ValueError(f"{name}: {problem}") from None
     return systems, feeds, fields
 
 
+def holders(systems):
+    """The systems whose fields the published contract lists."""
+    return {s["id"] for s in systems if s.get("publishes") == "contract"}
+
+
 def check_columns(columns, fields, scanned=None):
-    """Refuse a line that does not add up. scanned: the source's column names."""
+    """Refuse a line that does not add up.
+
+    fields: the contract's fields, or None if the receiving system is not the one
+    the contract describes. scanned: the source's column names.
+    """
     if not columns:
         raise ValueError("a flow carries at least one column")
     seen = set()
@@ -64,7 +76,11 @@ def check_columns(columns, fields, scanned=None):
             raise ValueError("each line needs a column name")
         if line.get("use") not in USES:
             raise ValueError(f"{column}: use is one of {', '.join(USES)}")
-        if into not in fields:
+        if fields is None:
+            if not into or not FIELD_NAME.fullmatch(into):
+                raise ValueError(f"{column}: say which field it goes into,"
+                                 " as name or table.name")
+        elif into not in fields:
             raise ValueError(f"{into} is not in the contract")
         if scanned is not None and column not in scanned:
             raise ValueError(f"{column} was not found in the last scan")
@@ -86,6 +102,29 @@ def flow(from_id, to_id, names, how, frequency, columns):
         "columns": [{k: c[k] for k in ("column", "into", "use", "rule") if c.get(k)}
                     for c in columns],
     }
+
+
+def system_id(name):
+    """The ID of a system a steward named. No dots: flow IDs join two with one."""
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def known_systems(systems, items=()):
+    """{ID: name and owner role}: the register's, and any a steward has added.
+
+    A system added in the portal has an owner role only once it has sent data.
+    """
+    known = {s["id"]: {"name": s["name"], "owner": s["owner"]} for s in systems}
+    for item in items:
+        if item["state"] == "rejected":
+            continue
+        found = item["flow"]
+        for end in ("from", "to"):
+            entry = known.setdefault(
+                found[end], {"name": found[f"{end}_name"], "owner": None})
+            if end == "from" and entry["owner"] is None:
+                entry["owner"] = item["owner"]
+    return known
 
 
 def wording(found):
@@ -136,9 +175,12 @@ def _reviewed(systems, feeds, items):
         if item is not None:
             _apply(shown, item)
         flows.append(shown)
-    # an approval stands even after its line has left the register
     for item in by_pair.values():
-        if item["approved_flow"] is None:
+        # A flow added in the portal carries its own basis and is shown whatever
+        # its state. One that has left the register is shown only if approved:
+        # an approval stands even after its line has gone.
+        added = "basis" in (item["approved_flow"] or item["flow"])
+        if not added and item["approved_flow"] is None:
             continue
         shown = {"basis": "No longer in the source register.",
                  "evidence": "declared", "pending": False, "in_register": False}
@@ -169,8 +211,10 @@ def build(systems, feeds, fields, scan, mappings, terms, items=()):
     sources = {f: [] for f in fields}
     carried = set()
     flows = _reviewed(systems, feeds, items)
+    publishers = holders(systems)
     for shown in flows:
         shown["review"] = REVIEW[shown["state"]]
+        shown["to_contract"] = shown["to"] in publishers
         if shown["state"] == "rejected":
             continue  # listed as a flow, but it feeds nothing
         for column in shown["columns"]:
@@ -186,8 +230,9 @@ def build(systems, feeds, fields, scan, mappings, terms, items=()):
                 "in_scan": (column["column"] in scanned[shown["from"]]
                             if shown["from"] in scanned else None),
             }
-            if column["into"] not in sources:
-                continue  # the field has left the contract since it was approved
+            # another system's field, or one that has since left the contract
+            if not shown["to_contract"] or column["into"] not in sources:
+                continue
             entry["conflict"] = _conflict(entry, on_field[column["into"]])
             sources[column["into"]].append(entry)
     return {

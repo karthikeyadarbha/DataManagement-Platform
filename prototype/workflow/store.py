@@ -465,6 +465,49 @@ def submit_flow(conn, user, item_id, found, statement, note, seen_version):
             checked_by=user["username"])
 
 
+def add_flow(conn, user, found, statement, owner, owner_basis, basis, note):
+    """A steward records a flow that is not in the register. It goes to its owner.
+
+    The caller has checked `found` against the contract and the scan, and
+    worded it. Returns the new item's ID.
+    """
+    _require_role(user, "steward")
+    note = (note or "").strip()
+    basis = _text(basis, "how you know")
+    statement = _text(statement, "the flow")
+    item_id = f"{FLOW}{found['from']}.{found['to']}"
+    with conn.transaction():
+        if owner not in owner_roles(conn):
+            raise Refused("Choose an owner role that has an approver.")
+        evidence = [
+            ["Source", f"Added in the portal by {user['username']}"],
+            ["Basis", basis],
+            ["Evidence", "Declared: someone says so. Nothing has been observed"
+                         " in the data."]]
+        history = [{"date": date.today().isoformat(), "by": user["username"],
+                    "decision": "added and submitted", "reason": note}]
+        stored = {**found, "basis": f"Added in the portal. {basis}"}
+        try:
+            with conn.transaction():
+                conn.execute(
+                    "INSERT INTO items (id, position, kind, title, statement,"
+                    " drafted, evidence, owner, drafted_owner, owner_basis,"
+                    " first_batch, state, checked_by, flow, history)"
+                    " SELECT %s, coalesce(max(position), 0) + 1, 'flow', %s, %s,"
+                    " %s, %s, %s, %s, %s, false, 'submitted', %s, %s, %s"
+                    " FROM items",
+                    (item_id,
+                     f"Flow: {found['from_name']} to {found['to_name']}",
+                     statement, statement, Jsonb(evidence), owner, owner,
+                     owner_basis, user["username"], Jsonb(stored),
+                     Jsonb(history)))
+        except psycopg.errors.UniqueViolation:
+            raise Refused("A flow between these two systems already exists."
+                          " Open it from Review.")
+        _log(conn, user, "added a flow", detail=note, item_id=item_id)
+    return item_id
+
+
 # --- mappings of source columns to critical data elements --------------------
 
 MAPPING = "mapping:"

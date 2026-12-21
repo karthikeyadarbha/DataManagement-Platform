@@ -244,7 +244,7 @@ def create_app(connect=store.connect):
                     if item["kind"] == "mapping" else [])
         fields, scanned = [], None
         if item["kind"] == "flow":
-            fields = lineage.read(register_path, contract_path)[2]
+            fields = fields_of(item["flow"]["to"])
             scanned = scanned_columns(item["flow"]["from"])
         return render_template(
             "item.html", item=item, question=question, outside=outside,
@@ -273,6 +273,93 @@ def create_app(connect=store.connect):
                      for s in store.latest_scan(db())
                      if s["source_id"] == source_id and not s["problem"]), None)
 
+    def one_line(name):
+        return " ".join(request.form.get(name, "").split())
+
+    def fields_of(target):
+        """The fields a flow into this system may name; None if any name."""
+        systems, _, fields = lineage.read(register_path, contract_path)
+        return fields if target in lineage.holders(systems) else None
+
+    def flow_lines():
+        return [
+            {"column": column.strip(), "into": into.strip(), "use": use,
+             "rule": " ".join(rule.split())}
+            for column, into, use, rule in zip(
+                *(request.form.getlist(n) for n in ("column", "into", "use", "rule")))]
+
+    def read_flow(source, target, names):
+        """The flow on the form, or ValueError if it does not add up."""
+        lines = [l for l in flow_lines() if l["column"]]  # others are left out
+        lineage.check_columns(lines, fields_of(target), scanned_columns(source))
+        how, frequency = one_line("how"), one_line("frequency")
+        if not how or not frequency:
+            raise ValueError("say how the data is sent and how often")
+        return lineage.flow(source, target, names, how, frequency, lines)
+
+    def systems_and_flows():
+        systems = lineage.read(register_path, contract_path)[0]
+        return lineage.known_systems(systems, store.flows(db()))
+
+    def chosen_system(end, known):
+        """(ID, name) of the system picked from the list or named on the form."""
+        picked, named = one_line(end), one_line(f"new_{end}")
+        side = "sends" if end == "source" else "receives"
+        if picked and named:
+            raise ValueError(f"for the system that {side}, pick one or name one,"
+                             " not both")
+        if picked:
+            if picked not in known:
+                raise ValueError(f"{picked} is not a known system")
+            return picked, known[picked]["name"]
+        if not named:
+            raise ValueError(f"say which system {side}")
+        new_id = lineage.system_id(named)
+        if not new_id or len(named) > 80:
+            raise ValueError("give the system a name of up to 80 characters")
+        for system, entry in known.items():
+            if new_id in (system, lineage.system_id(entry["name"])):
+                raise ValueError(f"{entry['name']} is already in the list")
+        return new_id, named
+
+    @app.route("/flows/new", methods=["GET", "POST"])
+    @signed_in
+    def new_flow():
+        if g.user["role"] != "steward":
+            abort(403, "Only a steward can add a flow.")
+        known = systems_and_flows()
+        if request.method == "POST":
+            try:
+                source, source_name = chosen_system("source", known)
+                target, target_name = chosen_system("target", known)
+                if source == target:
+                    raise ValueError("a flow joins two different systems")
+                found = read_flow(source, target,
+                                  {source: source_name, target: target_name})
+                owner = known.get(source, {}).get("owner")
+                basis_of_owner = "Owns the sending system."
+                if owner is None:
+                    owner = request.form.get("owner", "")
+                    basis_of_owner = ("Chosen by the steward for a system not in"
+                                      " the source register.")
+                item_id = store.add_flow(
+                    db(), g.user, found, lineage.wording(found), owner,
+                    basis_of_owner, one_line("basis"), request.form.get("note"))
+            except (ValueError, store.Refused) as problem:
+                message = str(problem).rstrip(".")
+                flash(f"Not added: {message}.", "bad")
+            else:
+                flash("Added and sent to the owner.", "ok")
+                return redirect(url_for("show_item", item_id=item_id))
+        lines = flow_lines()
+        return render_template(
+            "flow_new.html", known=known, form=request.form,
+            owners=store.owner_roles(db()), uses=lineage.USES,
+            lines=lines + [{}] * (10 - len(lines)),
+            published=lineage.read(register_path, contract_path)[2],
+            columns=sorted({c["name"] for s in store.latest_scan(db())
+                            for c in s["columns"]}))
+
     @app.post("/review/<item_id>/flow")
     @signed_in
     def check_flow(item_id):
@@ -280,26 +367,16 @@ def create_app(connect=store.connect):
         if item["kind"] != "flow":
             abort(404)
         current = item["flow"]
-        fields = lineage.read(register_path, contract_path)[2]
-        lines = [
-            {"column": column.strip(), "into": into, "use": use,
-             "rule": " ".join(rule.split())}
-            for column, into, use, rule in zip(
-                *(request.form.getlist(n) for n in ("column", "into", "use", "rule")))
-            if column.strip()]  # a line with no column is left out
         try:
-            lineage.check_columns(lines, fields, scanned_columns(current["from"]))
-            how = " ".join(request.form.get("how", "").split())
-            frequency = " ".join(request.form.get("frequency", "").split())
-            if not how or not frequency:
-                raise ValueError("say how the data is sent and how often")
+            found = read_flow(
+                current["from"], current["to"],
+                {current["from"]: current["from_name"],
+                 current["to"]: current["to_name"]})
         except ValueError as problem:
             flash(f"Not sent: {problem}.", "bad")
             return redirect(url_for("show_item", item_id=item_id))
-        found = lineage.flow(
-            current["from"], current["to"],
-            {current["from"]: current["from_name"], current["to"]: current["to_name"]},
-            how, frequency, lines)
+        if "basis" in current:  # added in the portal
+            found["basis"] = current["basis"]
         return act_on_item(item_id, "Sent to the owner.", store.submit_flow,
                            found, lineage.wording(found), request.form.get("note"))
 

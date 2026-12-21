@@ -2,7 +2,8 @@
 {% block title %}Review{% endblock %}
 {% block body %}
 <h1>Concepts, rules, mappings and flows</h1>
-<p>{{ approved }} of {{ total }} approved. A model drafted them, except the flows, which come from the source register. A steward checks each one, then its owner decides.</p>
+<p>{{ approved }} of {{ total }} approved. A model drafted them, except the flows, which come from the source register or a steward. A steward checks each one, then its owner decides.</p>
+{% if g.user.role == 'steward' %}<p><a href="{{ url_for('new_flow') }}">Add a flow</a></p>{% endif %}
 <form method="get" class="inline">
   <label>Kind
     <select name="kind">

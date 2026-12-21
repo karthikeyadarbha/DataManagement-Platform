@@ -52,7 +52,8 @@ DEMO_USERS = [
 
 GRANTS = """
 GRANT SELECT ON users, questions TO workflow_app;
-GRANT SELECT, UPDATE ON terms, items TO workflow_app;
+GRANT SELECT, UPDATE ON terms TO workflow_app;
+GRANT SELECT, INSERT, UPDATE ON items TO workflow_app;
 GRANT SELECT, INSERT, UPDATE ON proposals TO workflow_app;
 GRANT SELECT, INSERT ON comments, log, check_results, source_scans TO workflow_app;
 GRANT USAGE ON SEQUENCE proposals_id_seq, comments_id_seq, log_id_seq,

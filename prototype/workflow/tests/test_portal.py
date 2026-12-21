@@ -581,6 +581,111 @@ class PortalTest(unittest.TestCase):
         item = self.item(self.FLOW)
         self.assertEqual((item["state"], item["flow"]), ("approved", approved))
 
+    NEW = "flow:general-ledger.client360"
+
+    def add_flow(self, name="steward", lines=None, **data):
+        lines = lines or [{"column": "balance", "use": "calculated",
+                           "into": "client_360.deposit_total", "rule": "summed"}]
+        for field in ("column", "into", "use", "rule"):
+            data[field] = [line.get(field, "") for line in lines]
+        for field, value in {
+                "source": "", "new_source": "General ledger", "target": "client360",
+                "new_target": "", "owner": "Head of deposits", "how": "nightly file",
+                "frequency": "daily", "basis": "The ledger team says so."}.items():
+            data.setdefault(field, value)
+        return self.post(self.sign_in(name), "/flows/new", **data)
+
+    def count_flows(self):
+        with store.connect() as conn:
+            return len(store.flows(conn))
+
+    def test_only_a_steward_adds_a_flow(self):
+        for name in ("viewer", "approver-deposits"):
+            self.assertEqual(self.sign_in(name).get("/flows/new").status_code, 403)
+            self.assertEqual(self.add_flow(name=name).status_code, 403)
+        self.assertEqual(self.count_flows(), 0)
+        page = self.sign_in("steward").get("/flows/new").get_data(as_text=True)
+        self.assertIn("System that sends", page)
+        self.assertIn("client_360.exposure_total", page)
+
+    def test_a_flow_added_in_the_portal_goes_to_its_owner(self):
+        page = self.add_flow().get_data(as_text=True)
+        self.assertIn("Added and sent to the owner", page)
+        self.assertIn("added in the portal", page)
+        item = self.item(self.NEW)
+        self.assertEqual((item["state"], item["owner"], item["checked_by"]),
+                         ("submitted", "Head of deposits", "steward"))
+        view = self.lineage_page()
+        for text in ("General ledger", "waiting for the owner",
+                     "The ledger team says so.", "<code>balance</code>"):
+            self.assertIn(text, view)
+        self.assertEqual(
+            self.approve_item(self.NEW, "approver-lending").status_code, 403)
+        self.approve_item(self.NEW, "approver-deposits")
+        self.assertEqual(self.item(self.NEW)["state"], "approved")
+        self.assertIn("owner approved", self.lineage_page())
+        self.assertIn("added a flow", self.actions())
+        # sending the register leaves it alone
+        self.send_flows()
+        self.assertEqual(self.item(self.NEW)["state"], "approved")
+
+    def test_a_returned_flow_is_corrected_and_keeps_its_basis(self):
+        self.add_flow()
+        self.act_on("approver-deposits", "decide", self.NEW, decision="return",
+                    reason="It is hourly.")
+        lines = self.item(self.NEW)["flow"]["columns"]
+        self.check_new(lines, frequency="hourly")
+        item = self.item(self.NEW)
+        self.assertEqual(item["state"], "submitted")
+        self.assertEqual(item["flow"]["basis"],
+                         "Added in the portal. The ledger team says so.")
+        self.assertIn("hourly", self.lineage_page())
+
+    def check_new(self, lines, **data):
+        for field in ("column", "into", "use", "rule"):
+            data[field] = [line.get(field, "") for line in lines]
+        data.setdefault("how", "nightly file")
+        return self.act_on("steward", "flow", self.NEW, **data)
+
+    def test_a_flow_between_other_systems_feeds_no_published_field(self):
+        self.add_flow(target="", new_target="Credit risk engine",
+                      lines=[{"column": "balance", "use": "copied",
+                              "into": "client_360.deposit_total"}])
+        item_id = "flow:general-ledger.credit-risk-engine"
+        self.assertEqual(self.item(item_id)["state"], "submitted")
+        view = self.lineage_page()
+        self.assertIn("<code>balance</code> into", view)
+        self.assertNotIn("General ledger: <code>balance</code>", view)
+        # both new systems can now be picked from the list
+        page = self.sign_in("steward").get("/flows/new").get_data(as_text=True)
+        self.assertIn('<option value="general-ledger"', page)
+        self.assertIn('<option value="credit-risk-engine"', page)
+
+    def test_a_flow_that_does_not_add_up_is_not_added(self):
+        good = {"column": "tax_id", "use": "matched",
+                "into": "client_360.golden_id"}
+        for changes, message in (
+                ({"new_source": ""}, "say which system sends"),
+                ({"source": "lending"}, "not both"),
+                ({"new_source": "Lending system"}, "already in the list"),
+                ({"new_source": "", "source": "client360"}, "two different systems"),
+                ({"owner": ""}, "owner role that has an approver"),
+                ({"basis": ""}, "how you know"),
+                ({"frequency": ""}, "how often"),
+                ({"lines": [{**good, "into": "client_360.nothing"}]},
+                 "not in the contract"),
+                ({"lines": [{**good, "column": ""}]}, "at least one column"),
+                ({"new_source": "", "source": "lending"}, "already exists")):
+            if "already exists" in message:
+                self.send_flows()
+            page = self.add_flow(**changes).get_data(as_text=True)
+            self.assertIn(message, page)
+        self.assertEqual(self.count_flows(), 4)  # only the register's
+        # what was typed is still on the form
+        page = self.add_flow(frequency="").get_data(as_text=True)
+        self.assertIn('value="General ledger"', page)
+        self.assertIn('value="balance"', page)
+
     MAP = "mapping:lending.tax_id"
 
     def draft_mapping(self, element="CDE-003", **options):

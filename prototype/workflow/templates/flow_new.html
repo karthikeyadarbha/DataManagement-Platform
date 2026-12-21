@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Add a flow{% endblock %}
+{% block body %}
+<h1>Add a flow</h1>
+<p>Record data that one system sends to another. It goes to the sending system's owner to approve. It is recorded as <b>declared</b>: nothing checks it against the systems.</p>
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <h2>Which systems</h2>
+  {% for end, heading in [('source', 'System that sends'), ('target', 'System that receives')] %}
+  <p>
+    <label class="inline">{{ heading }}
+      <select name="{{ end }}">
+        <option value="">(not in this list)</option>
+        {% for id, s in known.items() %}<option value="{{ id }}" {{ 'selected' if form.get(end) == id }}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="inline">or name a new one <input name="new_{{ end }}" value="{{ form.get('new_' + end, '') }}" maxlength="80"></label>
+  </p>
+  {% endfor %}
+  <label class="narrow">Owner role of the sending system, if it is new
+    <select name="owner">
+      <option value="">(choose)</option>
+      {% for o in owners %}<option {{ 'selected' if form.get('owner') == o }}>{{ o }}</option>{% endfor %}
+    </select>
+  </label>
+  <h2>How</h2>
+  <label>How it is sent (for example, nightly file) <input name="how" value="{{ form.get('how', '') }}" required></label>
+  <label>How often <input name="frequency" value="{{ form.get('frequency', '') }}" required></label>
+  <label>How you know (who told you, or which document) <input name="basis" value="{{ form.get('basis', '') }}" required></label>
+  <h2>Columns</h2>
+  <p>One line for each column. A line with no source column is left out. A flow into the Client 360 product must name a published field. For other systems, type the field as name or table.name.</p>
+  <table>
+    <tr><th>Source column</th><th>Field it goes into</th><th>Use</th><th>Rule, if any</th></tr>
+    {% for line in lines %}
+    <tr>
+      <td><input name="column" aria-label="Source column" list="columns" value="{{ line.column or '' }}"></td>
+      <td><input name="into" aria-label="Field it goes into" list="published" value="{{ line.into or '' }}"></td>
+      <td><select name="use" aria-label="Use">{% for u in uses %}<option {{ 'selected' if u == line.use }}>{{ u }}</option>{% endfor %}</select></td>
+      <td><input name="rule" aria-label="Rule" value="{{ line.rule or '' }}"></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <datalist id="columns">{% for c in columns %}<option value="{{ c }}"></option>{% endfor %}</datalist>
+  <datalist id="published">{% for f in published %}<option value="{{ f }}"></option>{% endfor %}</datalist>
+  <label>Note for the owner (optional) <input name="note"></label>
+  <button>Add and send to owner</button>
+</form>
+{% endblock %}

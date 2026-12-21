@@ -48,6 +48,17 @@ The flows are the `feeds` list in [sources.yaml](sources.yaml). Each names two s
 - A copied column mapped to a different element from the term on its field is marked **Check**.
 - The assistant answers from the same view, for example "What feeds Exposure?", with each flow's approval.
 
+### Add a flow in the portal
+
+A steward who knows of a flow that is not in the register opens **Lineage** or **Review** and picks **Add a flow**. They choose the two systems or name new ones, say how and how often the data is sent and how they know, and list the columns. It goes straight to the sending system's owner, so two people are still involved.
+
+- The flow is stored in the portal only. **[sources.yaml](sources.yaml) is not changed**, so the portal is its only record.
+- A system named this way is not scanned, so its column names are not checked. It appears in the list for the next flow, but not on **Sources**.
+- For a new sending system the steward picks the owner role, from the roles that have an approver.
+- Only a flow into the system that `publishes: contract` (Client 360) must name published fields, and only it shows on the field tables. A flow between other systems lists its columns in the flows table.
+- If the same two systems are later added to the register, `send_flows.py` sends the register's version as a change to review. Anything approved stays until then.
+- A wrong flow is turned down by the owner. There is no delete.
+
 ### Get a flow approved
 
 Send the register's flows to the portal, in the same shell as the scan:

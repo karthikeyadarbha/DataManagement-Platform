@@ -336,7 +336,7 @@ class PortalTest(unittest.TestCase):
     def test_every_item_has_an_owner_who_can_sign_in(self):
         with store.connect() as conn:
             items, roles = store.items(conn), store.owner_roles(conn)
-        self.assertEqual(len(items), 46)
+        self.assertEqual(len(items), 82)
         self.assertEqual({i["state"] for i in items}, {"drafted"})
         self.assertEqual([i["id"] for i in items if i["owner"] not in roles], [])
 

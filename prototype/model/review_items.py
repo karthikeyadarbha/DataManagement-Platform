@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 OWNERS = HERE / "customer.owners.yaml"
 CONCEPTS = HERE.parent / "ontology" / "customer.concepts.yaml"
 RULES = HERE.parent / "rules" / "bcbs239.rules.yaml"
+STANDARDS = HERE.parent / "rules" / "standards.rules.yaml"
 EXPOSURE = {
     "yes": "It counts towards client exposure.",
     "no": "It does not count towards client exposure.",
@@ -82,18 +83,24 @@ def _concept_items(concepts, terms):
 
 
 def _rule_items(register):
-    source = register["source"]["title"]
     for rule in register["rules"]:
-        kind, number = next(iter(rule["where"].items()))
         statement = rule["rule"]
         if rule.get("pass"):
             statement += f"\nPasses: {rule['pass']}\nFails: {rule['fail']}"
-        evidence = [("Source", f"{source}, {kind} {number}"),
-                    ("Quote", rule["quote"])]
+        if "sources" in register:  # the standard and the procedure
+            where = rule["where"]
+            source = register["sources"][where["doc"]]["title"]
+            place = f"{source}, section {where['section']}"
+            scope = ("Applies to", rule["applies_to"])
+        else:  # a regulation numbered by paragraph
+            kind, number = next(iter(rule["where"].items()))
+            place = f"{register['source']['title']}, {kind} {number}"
+            scope = ("Fields", ", ".join(rule["fields"]))
+        evidence = [("Source", place), ("Quote", rule["quote"])]
         if "also" in rule:
             evidence.append(("Also", rule["also"]["quote"]))
         evidence += [
-            ("Fields", ", ".join(rule["fields"])),
+            scope,
             ("How it is checked", rule["check"]),
             ("Where we are",
              f"{rule['today']['state']}: {rule['today']['detail']}"),
@@ -106,10 +113,16 @@ def _rule_items(register):
         }
 
 
-def build(concepts, register, owners, glossary):
-    """Every item to review, with its proposed owner role. First batch first."""
+def build(concepts, registers, owners, glossary):
+    """Every item to review, with its proposed owner role. First batch first.
+
+    registers is one rule register or a list of them.
+    """
     terms = {t["id"]: t for t in glossary["terms"]}
-    items = [*_concept_items(concepts, terms), *_rule_items(register)]
+    if isinstance(registers, dict):
+        registers = [registers]
+    items = [*_concept_items(concepts, terms),
+             *(i for register in registers for i in _rule_items(register))]
     proposed = owners["owners"]
     missing = {i["id"] for i in items} ^ set(proposed)
     if missing:
@@ -122,7 +135,8 @@ def build(concepts, register, owners, glossary):
     return sorted(items, key=lambda i: not i["first_batch"])
 
 
-def load(concepts=CONCEPTS, rules=RULES, model_dir=HERE):
+def load(concepts=CONCEPTS, rules=RULES, model_dir=HERE, standards=STANDARDS):
     model_dir = Path(model_dir)
-    return build(read(concepts), read(rules), read(model_dir / OWNERS.name),
+    return build(read(concepts), [read(rules), read(standards)],
+                 read(model_dir / OWNERS.name),
                  read(model_dir / "customer.glossary.yaml"))

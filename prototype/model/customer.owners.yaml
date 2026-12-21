@@ -57,3 +57,43 @@ owners:
   rule:B239-20: {owner: Data Management Lead, basis: Covers every data process.}
   rule:B239-21: {owner: Data Protection Officer (DPO), basis: About who may see personal and private fields., first: true}
   rule:B239-22: {owner: Head of Compliance, basis: Needs a role that did not build the pipeline. The least certain of these.}
+
+  # Rules from the standard (STD-001) and the procedure (SOP-002). Proposed.
+  # The standard names the Data Management Lead as its owner. The procedure names no
+  # owner and lists the Data Management Lead first in its audience.
+  rule:STD-01: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-02: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-03: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-04: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-05: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-06: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-07: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-08: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-09: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-10: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-11: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-12: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-13: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-14: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:SOP-01: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-02: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-03: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-04: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-05: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-06: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-07: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-08: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-09: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-10: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-11: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-12: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-13: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-14: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-15: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:STD-15: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:STD-16: {owner: Data Management Lead, basis: Owner of CPB-DG-STD-001.}
+  rule:SOP-16: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-17: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-18: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-19: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-20: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}

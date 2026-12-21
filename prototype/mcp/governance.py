@@ -71,7 +71,8 @@ class Governance:
         self.register = review_items.read(review_items.RULES)
         self.items = {
             item["id"]: item for item in review_items.build(
-                self.data["concepts"], self.register,
+                self.data["concepts"],
+                [self.register, review_items.read(review_items.STANDARDS)],
                 review_items.read(review_items.OWNERS), self.data["glossary"])
         }
         self.terms = {t["id"]: t for t in self.data["glossary"]["terms"]}

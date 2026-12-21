@@ -172,7 +172,8 @@ def review_drafts():
     sys.path.insert(0, str(MODEL_DIR))
     import review_items
     return review_items.load(ONTOLOGY_DIR / "customer.concepts.yaml",
-                             RULES_DIR / "bcbs239.rules.yaml", MODEL_DIR)
+                             RULES_DIR / "bcbs239.rules.yaml", MODEL_DIR,
+                             RULES_DIR / "standards.rules.yaml")
 
 
 def sync_items(conn, drafts=None, model_dir=MODEL_DIR, keep_submitted=False,

@@ -1,0 +1,163 @@
+# Governance metadata ontology. DRAFT: proposed, not approved.
+# What the platform says about data, not the data itself, in four areas:
+#   ownership   ownership, classification, rules and the clauses they come from
+#   metadata    business metadata (terms, critical data elements, domains, business lines),
+#               technical metadata (tables, field types, the data contract) and operational
+#               metadata (service levels, load runs, approval decisions)
+#   lineage     systems, flows and column mappings between them
+#   quality     quality dimensions, checks, incidents and exceptions
+# build_governance.py turns this file with the contract, glossary, owners file, source
+# register, customer concepts and the two rule registers into OWL and an instance graph.
+#
+# kind: in the metadata area, business, technical or operational metadata.
+# dama: the DAMA-DMBOK knowledge area the concept belongs to. This is the drafter's
+#   reading; no DAMA text is in the repository, and no one has checked it.
+# positions: top-left corner of the box in each area's diagram.
+# from: the draft rules (in ../rules) that say the same thing as the restriction.
+# area: the graphs and diagrams a relation belongs to (default ownership). Each area is
+#   written as its own ontology graph, instance graph and page; shared concepts such as
+#   Field appear in several.
+# label_at: how far along its arrow a relation's label sits (default 0.5).
+
+ontology: governance
+version: 0.2.0
+status: draft
+namespace: "https://example.org/governance#"
+
+areas:
+  - {id: ownership, title: "Ownership, classification and rules"}
+  - {id: metadata, title: "Business, technical and operational metadata"}
+  - {id: lineage, title: Lineage}
+  - {id: quality, title: Data quality}
+
+concepts:
+  - {id: DataProduct, label: Data product, dama: Data Governance, positions: {ownership: [380, 30], metadata: [340, 350], lineage: [720, 30], quality: [720, 350]}, meaning: A published set of tables with one contract.}
+  - {id: Field, label: Published field, dama: Metadata Management, positions: {ownership: [380, 190], metadata: [340, 30], lineage: [720, 350], quality: [380, 190]}, meaning: One column of a data product.}
+  - {id: BusinessTerm, label: Business term, dama: Metadata Management, kind: business, positions: {ownership: [380, 350], metadata: [640, 30]}, meaning: A word the business uses, with one agreed definition.}
+  - {id: ClassificationTag, label: Classification tag, dama: Data Security, positions: {ownership: [720, 190]}, meaning: How sensitive a field is. One of the five tags in the standard.}
+  - {id: OwnerRole, label: Owner role, dama: Data Governance, positions: {ownership: [40, 190], metadata: [940, 30], lineage: [40, 30]}, meaning: A role that is accountable for a product, a term, a system or a rule. The bank names the people.}
+  - {id: QualityRule, label: Rule, dama: Data Governance, positions: {ownership: [720, 350], quality: [40, 30]}, meaning: A proposed rule drafted from a clause, checked by a program, a program and a person, or a person.}
+  - {id: Clause, label: Clause, dama: Data Governance, positions: {ownership: [720, 510]}, meaning: A numbered paragraph or section of a source document.}
+  - {id: SourceDocument, label: Source document, dama: Data Governance, positions: {ownership: [380, 510]}, meaning: A regulation, standard or procedure the rules come from.}
+  - {id: CriticalDataElement, label: Critical data element, dama: Metadata Management, kind: business, positions: {metadata: [40, 30]}, meaning: A field the division register marks as critical. It has a CDE number.}
+  - {id: DataDomain, label: Data domain, dama: Data Architecture, kind: business, positions: {metadata: [640, 190]}, meaning: A subject area of the division, anchored to a BIAN service domain where one fits.}
+  - {id: BusinessLine, label: Business line, dama: Data Governance, kind: business, positions: {metadata: [40, 190]}, meaning: Commercial Banking or Private Banking. The division serves both.}
+  - {id: System, label: System, dama: Data Integration and Interoperability, positions: {lineage: [40, 190]}, meaning: An application, legacy system, data lake or data asset that sends or receives data.}
+  - {id: DataFlow, label: Data flow, dama: Data Integration and Interoperability, positions: {lineage: [380, 190]}, meaning: Data moving from one system to another, with how often and how well it is evidenced.}
+  - {id: ColumnMapping, label: Column mapping, dama: Metadata Management, positions: {lineage: [380, 350]}, meaning: One source column feeding one published field, and whether it is copied, matched or calculated.}
+  - {id: Table, label: Table, dama: Data Storage and Operations, kind: technical, positions: {metadata: [640, 350]}, meaning: A physical table of a data product, with its columns.}
+  - {id: DataContract, label: Data contract, dama: Metadata Management, kind: technical, positions: {metadata: [40, 350]}, meaning: The written promise for a product, in the Open Data Contract Standard, with its version and status.}
+  - {id: ServiceLevel, label: Service level, dama: Data Quality, kind: operational, positions: {metadata: [40, 510]}, meaning: A promise about how the product behaves, such as when each load is available.}
+  - {id: LoadRun, label: Load run, dama: Data Storage and Operations, kind: operational, positions: {metadata: [640, 510]}, meaning: One run of the load that fills a table. Rows carry its load ID and load time.}
+  - {id: ApprovalDecision, label: Approval decision, dama: Data Governance, kind: operational, positions: {metadata: [940, 190]}, meaning: A steward's check or an owner's decision on an item, with who and when. The portal keeps these.}
+  - {id: SourceColumn, label: Source column, dama: Metadata Management, positions: {lineage: [40, 350]}, meaning: A column of a sending system that feeds a published field.}
+  - {id: Consumer, label: Downstream consumer, dama: Data Warehousing and Business Intelligence, positions: {lineage: [380, 30]}, meaning: A dashboard, regulatory report or AI model that reads a data product.}
+  - {id: QualityDimension, label: Quality dimension, dama: Data Quality, positions: {quality: [720, 30]}, meaning: One of the six DAMA quality dimensions the procedure scores.}
+  - {id: QualityCheck, label: Quality check, dama: Data Quality, positions: {quality: [380, 30]}, meaning: A check that a program runs, from the contract or the checks program.}
+  - {id: DQIncident, label: Quality incident, dama: Data Quality, positions: {quality: [720, 190], lineage: [40, 510]}, meaning: A quality failure that opened a ticket, with a severity.}
+  - {id: PolicyException, label: Policy exception, dama: Data Governance, positions: {quality: [40, 190]}, meaning: A time-limited waiver of a rule, approved by a named role.}
+
+properties:
+  - {id: hasField, label: has field, domain: DataProduct, range: Field, area: [ownership, lineage]}
+  - {id: productOwnedBy, label: owned by, domain: DataProduct, range: OwnerRole}
+  - {id: classifiedAs, label: classified as, domain: Field, range: ClassificationTag}
+  - {id: boundTo, label: bound to, domain: Field, range: BusinessTerm, area: [ownership, metadata]}
+  - {id: termOwnedBy, label: owned by, domain: BusinessTerm, range: OwnerRole, area: [ownership, metadata]}
+  - {id: ruleOwnedBy, label: owned by, domain: QualityRule, range: OwnerRole, label_at: 0.7}
+  - {id: appliesTo, label: applies to, domain: QualityRule, range: Field, area: [ownership, quality]}
+  - {id: citesClause, label: cites, domain: QualityRule, range: Clause}
+  - {id: inDocument, label: is in, domain: Clause, range: SourceDocument}
+  - {id: identifiedAs, label: is element, domain: Field, range: CriticalDataElement, area: [metadata]}
+  - {id: termInDomain, label: in domain, domain: BusinessTerm, range: DataDomain, area: [metadata]}
+  - {id: domainServes, label: serves, domain: DataDomain, range: BusinessLine, area: [metadata]}
+  - {id: flowFrom, label: from, domain: DataFlow, range: System, area: [lineage], label_at: 0.2}
+  - {id: flowTo, label: to, domain: DataFlow, range: System, area: [lineage], label_at: 0.8}
+  - {id: inFlow, label: in flow, domain: ColumnMapping, range: DataFlow, area: [lineage]}
+  - {id: fedBy, label: fed by, domain: Field, range: ColumnMapping, area: [lineage]}
+  - {id: systemOwnedBy, label: owned by, domain: System, range: OwnerRole, area: [lineage]}
+  - {id: publishes, label: publishes, domain: System, range: DataProduct, area: [lineage]}
+  - {id: hasTable, label: has table, domain: DataProduct, range: Table, area: [metadata]}
+  - {id: inTable, label: in table, domain: Field, range: Table, area: [metadata], label_at: 0.25}
+  - {id: describedBy, label: described by, domain: DataProduct, range: DataContract, area: [metadata]}
+  - {id: promises, label: promises, domain: DataProduct, range: ServiceLevel, area: [metadata]}
+  - {id: loadedBy, label: loaded by, domain: Table, range: LoadRun, area: [metadata]}
+  - {id: approves, label: approves, domain: ApprovalDecision, range: BusinessTerm, area: [metadata]}
+  - {id: decidedBy, label: decided by, domain: ApprovalDecision, range: OwnerRole, area: [metadata]}
+  - {id: fromColumn, label: from column, domain: ColumnMapping, range: SourceColumn, area: [lineage]}
+  - {id: columnOf, label: column of, domain: SourceColumn, range: System, area: [lineage]}
+  - {id: readsFrom, label: reads from, domain: Consumer, range: DataProduct, area: [lineage]}
+  - {id: upstreamColumn, label: traced to, domain: DQIncident, range: SourceColumn, area: [lineage]}
+  - {id: implementedBy, label: implemented by, domain: QualityRule, range: QualityCheck, area: [quality]}
+  - {id: measures, label: measures, domain: QualityCheck, range: QualityDimension, area: [quality]}
+  - {id: checksField, label: checks, domain: QualityCheck, range: Field, area: [quality]}
+  - {id: raisedBy, label: raised by, domain: DQIncident, range: QualityCheck, area: [quality]}
+  - {id: raisedOn, label: "on", domain: DQIncident, range: DataProduct, area: [quality]}
+  - {id: waives, label: waives, domain: PolicyException, range: QualityRule, area: [quality]}
+
+# kind: exactly, min or max.
+rules:
+  - {concept: Field, property: classifiedAs, kind: exactly, count: 1, from: [STD-01, SOP-02], meaning: Every published field has exactly one classification tag.}
+  - {concept: Field, property: boundTo, kind: min, count: 1, from: [B239-03, STD-12], meaning: Every published field is bound to at least one business term.}
+  - {concept: DataProduct, property: productOwnedBy, kind: min, count: 1, from: [B239-01, STD-11, SOP-01], meaning: Every data product has at least one owner role.}
+  - {concept: BusinessTerm, property: termOwnedBy, kind: exactly, count: 1, from: [B239-01, STD-13], meaning: Every business term has exactly one owner role.}
+  - {concept: QualityRule, property: ruleOwnedBy, kind: exactly, count: 1, from: [], meaning: Every rule has exactly one owner role who approves it.}
+  - {concept: QualityRule, property: citesClause, kind: min, count: 1, from: [], meaning: Every rule cites at least one clause of a source document.}
+  - {concept: Clause, property: inDocument, kind: exactly, count: 1, from: [], meaning: Every clause belongs to exactly one source document.}
+  - {concept: BusinessTerm, property: termInDomain, kind: exactly, count: 1, from: [STD-06], meaning: Every business term sits in exactly one data domain.}
+  - {concept: DataDomain, property: domainServes, kind: min, count: 1, from: [], meaning: Every data domain serves at least one business line.}
+  - {concept: DataFlow, property: flowFrom, kind: exactly, count: 1, from: [STD-07], meaning: Every data flow has exactly one sending system.}
+  - {concept: DataFlow, property: flowTo, kind: exactly, count: 1, from: [STD-07], meaning: Every data flow has exactly one receiving system.}
+  - {concept: ColumnMapping, property: inFlow, kind: exactly, count: 1, from: [STD-07], meaning: Every column mapping belongs to exactly one data flow.}
+  - {concept: Field, property: fedBy, kind: min, count: 1, from: [STD-07, STD-11], meaning: Every published field is fed by at least one column mapping, so its lineage is complete.}
+  - {concept: System, property: systemOwnedBy, kind: exactly, count: 1, from: [STD-11], meaning: Every system has exactly one owner role.}
+  - {concept: Field, property: inTable, kind: exactly, count: 1, from: [], meaning: Every published field sits in exactly one table.}
+  - {concept: DataProduct, property: describedBy, kind: exactly, count: 1, from: [STD-05], meaning: Every data product is described by exactly one data contract.}
+  - {concept: DataProduct, property: promises, kind: min, count: 1, from: [], meaning: Every data product makes at least one service level promise, such as when each load is available.}
+  - {concept: Table, property: loadedBy, kind: min, count: 1, from: [], meaning: Every table is filled by at least one recorded load run.}
+  - {concept: ApprovalDecision, property: decidedBy, kind: exactly, count: 1, from: [STD-13], meaning: Every approval decision is made by exactly one owner role.}
+  - {concept: ColumnMapping, property: fromColumn, kind: exactly, count: 1, from: [STD-15], meaning: Every column mapping starts at exactly one source column.}
+  - {concept: SourceColumn, property: columnOf, kind: exactly, count: 1, from: [STD-15], meaning: Every source column belongs to exactly one system.}
+  - {concept: Consumer, property: readsFrom, kind: min, count: 1, from: [SOP-17], meaning: Every downstream consumer reads at least one data product.}
+  - {concept: DQIncident, property: upstreamColumn, kind: min, count: 1, from: [SOP-20], meaning: Every quality incident on a field with lineage is traced to the source column, and so the system, where the fault lies.}
+  - {concept: QualityCheck, property: measures, kind: exactly, count: 1, from: [SOP-07], meaning: Every quality check measures exactly one quality dimension.}
+  - {concept: DQIncident, property: raisedOn, kind: exactly, count: 1, from: [SOP-08], meaning: Every quality incident is on exactly one data product.}
+  - {concept: PolicyException, property: waives, kind: min, count: 1, from: [SOP-11], meaning: Every policy exception names at least one rule it waives.}
+
+# The five tags of CPB-DG-STD-001 section 4.
+tags: [PUBLIC, INTERNAL, CONFIDENTIAL-COMM, RESTRICTED-PRIVATE-VIP, MNPI-WALLED]
+
+# The six dimensions of CPB-DG-SOP-002 section 3 (the Trust Score formula).
+dimensions: [Completeness, Accuracy, Timeliness, Consistency, Validity, Uniqueness]
+
+# Proposed: which business lines each domain serves. Not confirmed by anyone.
+# The standard (section 4) puts loan balances and trade finance under Commercial, and
+# private client identities under Private. Client identity and the shared reference and
+# governance domains serve both (section 5 links a UBO across the two).
+business_lines: [Commercial Banking, Private Banking]
+domain_lines:
+  client-identity: [Commercial Banking, Private Banking]
+  client-relationships: [Commercial Banking, Private Banking]
+  lending: [Commercial Banking]
+  deposits: [Commercial Banking]
+  trade: [Commercial Banking]
+  private-banking: [Private Banking]
+  reference: [Commercial Banking, Private Banking]
+  governance: [Commercial Banking, Private Banking]
+
+# Lineage: which rules cover which part of the ontology. Written by the drafter.
+# "none" means the three documents give no obligation for it.
+coverage:
+  - {element: "System, and who owns it", rules: [STD-11], note: "Owner role exists on every system in the register."}
+  - {element: "System marked authoritative", rules: [STD-16], note: "Not in the ontology or the register: needs a new attribute."}
+  - {element: "Data flow: sending and receiving system", rules: [STD-07, SOP-16], note: "STD-07 asks for an event on every run."}
+  - {element: "Flow evidence (declared, observed, confirmed)", rules: [], note: "The documents define no evidence levels. STD-07 would make a flow observed."}
+  - {element: "Flow frequency", rules: [], note: "The documents are silent."}
+  - {element: "Flow start and end dates", rules: [SOP-19], note: "Not in the ontology or the register: needs dates on a flow."}
+  - {element: "Column mapping and its source column", rules: [STD-15, STD-07], note: ""}
+  - {element: "How a column is used (copied, matched, calculated) and the calculation rule", rules: [], note: "The documents are silent. B239-05 covers one calculation."}
+  - {element: "Published field fed by a mapping", rules: [STD-07, STD-11, STD-15], note: "The restriction the graph tests most."}
+  - {element: "Downstream consumer (dashboard, report, AI model)", rules: [SOP-17, SOP-18], note: "New concept: the register holds none."}
+  - {element: "Impact of a term change", rules: [SOP-17, SOP-06], note: ""}
+  - {element: "Blast radius of an exception", rules: [SOP-18], note: "Needs consumers and an exception record."}
+  - {element: "Lineage as of a past date", rules: [SOP-19, SOP-15], note: ""}
+  - {element: "Quality incident traced to an upstream system", rules: [SOP-20], note: "The ontology had no link from an incident to a source."}

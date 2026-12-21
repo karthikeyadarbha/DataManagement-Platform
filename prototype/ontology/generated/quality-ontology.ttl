@@ -1,0 +1,93 @@
+@prefix g: <https://example.org/governance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+g:appliesTo a owl:ObjectProperty ;
+    rdfs:label "applies to"@en ;
+    rdfs:domain g:QualityRule ;
+    rdfs:range g:Field .
+
+g:checksField a owl:ObjectProperty ;
+    rdfs:label "checks"@en ;
+    rdfs:domain g:QualityCheck ;
+    rdfs:range g:Field .
+
+g:implementedBy a owl:ObjectProperty ;
+    rdfs:label "implemented by"@en ;
+    rdfs:domain g:QualityRule ;
+    rdfs:range g:QualityCheck .
+
+g:raisedBy a owl:ObjectProperty ;
+    rdfs:label "raised by"@en ;
+    rdfs:domain g:DQIncident ;
+    rdfs:range g:QualityCheck .
+
+g:PolicyException a owl:Class ;
+    rdfs:label "Policy exception"@en ;
+    rdfs:comment "A time-limited waiver of a rule"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every policy exception names at least one rule it waives."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:QualityRule ;
+            owl:onProperty g:waives ;
+            g:draftedFromRule "SOP-11" ] ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:measures a owl:ObjectProperty ;
+    rdfs:label "measures"@en ;
+    rdfs:domain g:QualityCheck ;
+    rdfs:range g:QualityDimension .
+
+g:raisedOn a owl:ObjectProperty ;
+    rdfs:label "on"@en ;
+    rdfs:domain g:DQIncident ;
+    rdfs:range g:DataProduct .
+
+g:waives a owl:ObjectProperty ;
+    rdfs:label "waives"@en ;
+    rdfs:domain g:PolicyException ;
+    rdfs:range g:QualityRule .
+
+g:DQIncident a owl:Class ;
+    rdfs:label "Quality incident"@en ;
+    rdfs:comment "A quality failure that opened a ticket"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every quality incident is on exactly one data product."@en ;
+            owl:onClass g:DataProduct ;
+            owl:onProperty g:raisedOn ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "SOP-08" ] ;
+    g:damaKnowledgeArea "Data Quality" .
+
+g:DataProduct a owl:Class ;
+    rdfs:label "Data product"@en ;
+    rdfs:comment "A published set of tables with one contract."@en ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:Field a owl:Class ;
+    rdfs:label "Published field"@en ;
+    rdfs:comment "One column of a data product."@en ;
+    g:damaKnowledgeArea "Metadata Management" .
+
+g:QualityDimension a owl:Class ;
+    rdfs:label "Quality dimension"@en ;
+    rdfs:comment "One of the six DAMA quality dimensions the procedure scores."@en ;
+    g:damaKnowledgeArea "Data Quality" .
+
+g:QualityCheck a owl:Class ;
+    rdfs:label "Quality check"@en ;
+    rdfs:comment "A check that a program runs"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every quality check measures exactly one quality dimension."@en ;
+            owl:onClass g:QualityDimension ;
+            owl:onProperty g:measures ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "SOP-07" ] ;
+    g:damaKnowledgeArea "Data Quality" .
+
+g:QualityRule a owl:Class ;
+    rdfs:label "Rule"@en ;
+    rdfs:comment "A proposed rule drafted from a clause"@en ;
+    g:damaKnowledgeArea "Data Governance" .
+

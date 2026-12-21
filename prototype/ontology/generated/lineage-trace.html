@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Trace a field</title>
+<style>
+:root { color-scheme: light dark; --line: #8886; --ink: #222; --bg: #fff; --open: #f59e0b; }
+@media (prefers-color-scheme: dark) { :root { --ink: #eee; --bg: #121212; } }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 1000px; margin: 0 auto; padding: 24px; color: var(--ink); background: var(--bg); }
+.note { background: #f59e0b26; padding: 8px 12px; border-radius: 6px; }
+svg { width: 100%; height: auto; margin: 12px 0; }
+polyline { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: .7; }
+.hollow { fill: var(--bg); stroke: var(--ink); } .solid { fill: var(--ink); }
+rect.box { fill: #2563eb1f; stroke: #2563eb; } rect.open { fill: #f59e0b26; stroke: var(--open); stroke-width: 2; }
+text { fill: var(--ink); } .name { text-anchor: middle; font-weight: 600; font-size: 15px; } .rel { font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
+.answer { font-size: 17px; }
+
+rect.empty { fill: none; stroke: #8888; stroke-width: 1.5; stroke-dasharray: 6 4; }
+rect.technical { fill: #16a34a1f; stroke: #16a34a; } rect.operational { fill: #9333ea1f; stroke: #9333ea; }
+rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; }
+.key span { display: inline-block; padding: 2px 10px; margin-right: 8px; border-radius: 6px; border: 1px solid; }
+.key .business { border-color: #2563eb; } .key .technical { border-color: #16a34a; } .key .operational { border-color: #9333ea; }
+.nav { font-size: 14px; }</style></head><body>
+<h1>Trace a field</h1>
+<p class="nav"><a href="governance.html">All areas</a> | <a href="ownership.html">Ownership, classification and rules</a> | <a href="metadata.html">Business, technical and operational metadata</a> | <b>Lineage</b> | <a href="quality.html">Data quality</a></p>
+<p class="note">Draft. Concepts and restrictions are proposals that no owner has approved. The restrictions are statements; the questions below are queries over what the contract, glossary, source register and rule registers hold today. A dashed box is a concept with nothing recorded yet. The DAMA-DMBOK area on each concept is the drafter's reading, not checked against the book.</p>
+<p>Pick a published field to see where it comes from, how it is made, who owns each end, and what the lineage rules say about it. Fields that have a trace come first.</p>
+<p><select id="pick" aria-label="Field"><option value="client_360.currency">client_360.currency</option><option value="client_360.deposit_total">client_360.deposit_total</option><option value="client_360.exposure_total" selected>client_360.exposure_total</option><option value="client_360.golden_id">client_360.golden_id</option><option value="client_360.personal_loan_count">client_360.personal_loan_count</option><option value="client_crosswalk.golden_id">client_crosswalk.golden_id</option><option value="client_crosswalk.local_client_id">client_crosswalk.local_client_id</option><option value="golden_client.country">golden_client.country</option><option value="golden_client.golden_id">golden_client.golden_id</option><option value="golden_client.legal_name">golden_client.legal_name</option><option value="golden_client.tax_id">golden_client.tax_id</option><option value="client_360.deposit_as_of_date">client_360.deposit_as_of_date (no lineage)</option><option value="client_360.exposure_as_of_date">client_360.exposure_as_of_date (no lineage)</option><option value="client_360.load_id">client_360.load_id (no lineage)</option><option value="client_360.load_time">client_360.load_time (no lineage)</option><option value="client_360.personal_exposure_total">client_360.personal_exposure_total (no lineage)</option><option value="client_crosswalk.load_id">client_crosswalk.load_id (no lineage)</option><option value="client_crosswalk.load_time">client_crosswalk.load_time (no lineage)</option><option value="client_crosswalk.source">client_crosswalk.source (no lineage)</option><option value="client_crosswalk.valid_from">client_crosswalk.valid_from (no lineage)</option><option value="client_crosswalk.valid_to">client_crosswalk.valid_to (no lineage)</option><option value="golden_client.lei">golden_client.lei (no lineage)</option><option value="golden_client.load_id">golden_client.load_id (no lineage)</option><option value="golden_client.load_time">golden_client.load_time (no lineage)</option><option value="golden_client.registration_number">golden_client.registration_number (no lineage)</option><option value="golden_client.status">golden_client.status (no lineage)</option><option value="golden_client.surviving_golden_id">golden_client.surviving_golden_id (no lineage)</option><option value="match_decision.decided_at">match_decision.decided_at (no lineage)</option><option value="match_decision.decided_by">match_decision.decided_by (no lineage)</option><option value="match_decision.decision">match_decision.decision (no lineage)</option><option value="match_decision.decision_id">match_decision.decision_id (no lineage)</option><option value="match_decision.left_local_client_id">match_decision.left_local_client_id (no lineage)</option><option value="match_decision.left_source">match_decision.left_source (no lineage)</option><option value="match_decision.load_id">match_decision.load_id (no lineage)</option><option value="match_decision.load_time">match_decision.load_time (no lineage)</option><option value="match_decision.right_local_client_id">match_decision.right_local_client_id (no lineage)</option><option value="match_decision.right_source">match_decision.right_source (no lineage)</option><option value="match_decision.rule_used">match_decision.rule_used (no lineage)</option><option value="match_decision.score">match_decision.score (no lineage)</option></select></p>
+<section class="trace" data-field="client_360.currency" hidden>
+<h2>client_360.currency</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_360</td><td>string</td><td>true</td><td>CONFIDENTIAL-COMM</td><td>CUS-CDE-16</td><td>ISO currency code of the amounts in this row.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Exposure currency</td><td>proposed</td><td>Head of Commercial Lending</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>deposits.currency</td><td>copied</td><td></td><td>deposits to client360</td><td>declared</td><td>Deposit system (Head of deposits)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+<tr><td>lending.currency</td><td>copied</td><td></td><td>lending to client360</td><td>declared</td><td>Lending system (Head of Commercial Lending)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-05: Each load&#x27;s exposure equals the source total per currency, and every difference is listed with a reason.</td><td>automatic</td><td>partly</td></tr>
+</table>
+</section>
+<section class="trace" data-field="client_360.deposit_total" hidden>
+<h2>client_360.deposit_total</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_360</td><td>integer</td><td>true</td><td>CONFIDENTIAL-COMM</td><td>CUS-CDE-18</td><td>Total deposit balances. Whether term deposits and accrued interest count is not yet defined.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Deposit balance</td><td>proposed</td><td>Head of deposits</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>deposits.balance_amount</td><td>calculated</td><td>summed for each client and currency</td><td>deposits to client360</td><td>declared</td><td>Deposit system (Head of deposits)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_360.exposure_total">
+<h2>client_360.exposure_total</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_360</td><td>integer</td><td>true</td><td>CONFIDENTIAL-COMM</td><td>CDE-014</td><td>Total lending exposure, personal loans included. Whether this is gross, net of provisions or includes undrawn limit is not yet defined (SM-6). Tagged CDE-014 (utilized credit balance), which does not mention personal loans.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Exposure</td><td>proposed</td><td>Head of Commercial Lending</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>lending.exposure_amount</td><td>calculated</td><td>summed for each client and currency</td><td>lending to client360</td><td>declared</td><td>Lending system (Head of Commercial Lending)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-05: Each load&#x27;s exposure equals the source total per currency, and every difference is listed with a reason.</td><td>automatic</td><td>partly</td></tr>
+<tr><td>B239-09: Each load records how much data is missing or unmatched, by source, and explains it.</td><td>automatic</td><td>partly</td></tr>
+<tr><td>B239-10: Client exposure includes material off-balance-sheet items, such as guarantees and trade instruments.</td><td>partly</td><td>not yet</td></tr>
+<tr><td>B239-11: The published product states how exposure is calculated.</td><td>person</td><td>not yet</td></tr>
+<tr><td>B239-12: Exposure per client is published by an agreed time and shows its as-of date.</td><td>automatic</td><td>partly</td></tr>
+<tr><td>B239-13: Exposure can be totalled by country and by industry as of a chosen date.</td><td>automatic</td><td>not yet</td></tr>
+<tr><td>B239-19: The product states what it does not cover.</td><td>person</td><td>partly</td></tr>
+</table>
+</section>
+<section class="trace" data-field="client_360.golden_id" hidden>
+<h2>client_360.golden_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_360</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The client. Refers to golden_client.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Golden Party ID</td><td>proposed</td><td>Head of Client Operations</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>deposits.tax_id</td><td>matched</td><td></td><td>deposits to client360</td><td>declared</td><td>Deposit system (Head of deposits)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+<tr><td>lending.tax_id</td><td>matched</td><td></td><td>lending to client360</td><td>declared</td><td>Lending system (Head of Commercial Lending)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_360.personal_loan_count" hidden>
+<h2>client_360.personal_loan_count</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_360</td><td>integer</td><td>true</td><td>CONFIDENTIAL-COMM</td><td>no</td><td>The number of loans marked personal.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Personal loan</td><td>proposed</td><td>Head of Commercial Lending</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>lending.product_type</td><td>calculated</td><td>rows marked personal are counted</td><td>lending to client360</td><td>declared</td><td>Lending system (Head of Commercial Lending)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_crosswalk.golden_id" hidden>
+<h2>client_crosswalk.golden_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_crosswalk</td><td>string</td><td>false</td><td>INTERNAL</td><td>CUS-CDE-21</td><td>The client the record belongs to, including the trade counterparty link. Empty while unmatched.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Counterparty link</td><td>proposed</td><td>Head of Trade Finance</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>deposits.tax_id</td><td>matched</td><td></td><td>deposits to client360</td><td>declared</td><td>Deposit system (Head of deposits)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+<tr><td>lending.tax_id</td><td>matched</td><td></td><td>lending to client360</td><td>declared</td><td>Lending system (Head of Commercial Lending)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_crosswalk.local_client_id" hidden>
+<h2>client_crosswalk.local_client_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_crosswalk</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The client&#x27;s own number in that system.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Source client record</td><td>proposed</td><td>Data Management Lead</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>deposits.account_id</td><td>copied</td><td></td><td>deposits to client360</td><td>declared</td><td>Deposit system (Head of deposits)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+<tr><td>lending.lending_id</td><td>copied</td><td></td><td>lending to client360</td><td>declared</td><td>Lending system (Head of Commercial Lending)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+<tr><td>reference.reference_id</td><td>copied</td><td></td><td>reference to client360</td><td>declared</td><td>Client reference extract (Reference data steward)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+<tr><td>trade.trade_id</td><td>copied</td><td></td><td>trade to client360</td><td>declared</td><td>Trade system (Head of Trade Finance)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="golden_client.country" hidden>
+<h2>golden_client.country</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>golden_client</td><td>string</td><td>true</td><td>CONFIDENTIAL-COMM</td><td>CUS-CDE-04</td><td>Country of incorporation, as a two-letter ISO code.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Country of incorporation</td><td>proposed</td><td>Head of commercial client data</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>reference.country</td><td>copied</td><td></td><td>reference to client360</td><td>declared</td><td>Client reference extract (Reference data steward)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-02: Each source value is current and matches the definition of its term.</td><td>partly</td><td>partly</td></tr>
+<tr><td>B239-04: Each real-world client has exactly one active Golden Customer ID, and it does not change between loads.</td><td>partly</td><td>partly</td></tr>
+<tr><td>B239-06: Each published field names the one source it is taken from.</td><td>partly</td><td>partly</td></tr>
+<tr><td>B239-13: Exposure can be totalled by country and by industry as of a chosen date.</td><td>automatic</td><td>not yet</td></tr>
+</table>
+</section>
+<section class="trace" data-field="golden_client.golden_id" hidden>
+<h2>golden_client.golden_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>golden_client</td><td>string</td><td>true</td><td>INTERNAL</td><td>CDE-001</td><td>The one ID for this client across all systems.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Commercial client</td><td>proposed</td><td>Head of commercial client data</td></tr>
+<tr><td>Golden Party ID</td><td>proposed</td><td>Head of Client Operations</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>reference.tax_id</td><td>calculated</td><td>one ID for each different Tax ID</td><td>reference to client360</td><td>declared</td><td>Client reference extract (Reference data steward)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-04: Each real-world client has exactly one active Golden Customer ID, and it does not change between loads.</td><td>partly</td><td>partly</td></tr>
+</table>
+</section>
+<section class="trace" data-field="golden_client.legal_name" hidden>
+<h2>golden_client.legal_name</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>golden_client</td><td>string</td><td>true</td><td>CONFIDENTIAL-COMM</td><td>CDE-003</td><td>The registered name of the client, chosen by the source priority order.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Corporate Legal Name</td><td>proposed</td><td>Head of Commercial Onboarding</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>reference.legal_name</td><td>copied</td><td></td><td>reference to client360</td><td>declared</td><td>Client reference extract (Reference data steward)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-02: Each source value is current and matches the definition of its term.</td><td>partly</td><td>partly</td></tr>
+<tr><td>B239-06: Each published field names the one source it is taken from.</td><td>partly</td><td>partly</td></tr>
+</table>
+</section>
+<section class="trace" data-field="golden_client.tax_id" hidden>
+<h2>golden_client.tax_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>golden_client</td><td>string</td><td>false</td><td>CONFIDENTIAL-COMM</td><td>CDE-004</td><td>Government-issued tax ID (EIN/PAN/TIN). Masked for general analysts; steward and audit roles see it.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Tax Identification Number</td><td>proposed</td><td>Head of Client Operations</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<table><tr><th>Source column</th><th>Use</th><th>Calculation</th><th>Flow</th><th>Evidence</th><th>Sending system (owner)</th><th>Receiving system (owner)</th></tr>
+<tr><td>reference.tax_id</td><td>copied</td><td></td><td>reference to client360</td><td>declared</td><td>Client reference extract (Reference data steward)</td><td>Client 360 product (Head of commercial client data)</td></tr>
+</table>
+<p>A <b>matched</b> column only finds the client; a <b>copied</b> or <b>calculated</b> one carries the content.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>yes</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>yes</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>yes</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>declared (a person wrote it down; no program observed it)</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-02: Each source value is current and matches the definition of its term.</td><td>partly</td><td>partly</td></tr>
+<tr><td>B239-04: Each real-world client has exactly one active Golden Customer ID, and it does not change between loads.</td><td>partly</td><td>partly</td></tr>
+<tr><td>B239-09: Each load records how much data is missing or unmatched, by source, and explains it.</td><td>automatic</td><td>partly</td></tr>
+<tr><td>B239-21: Tax ID and `RESTRICTED-PRIVATE-VIP` fields are masked for everyone without a role that may see them.</td><td>automatic</td><td>not yet</td></tr>
+</table>
+</section>
+<section class="trace" data-field="client_360.deposit_as_of_date" hidden>
+<h2>client_360.deposit_as_of_date</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_360</td><td>date</td><td>false</td><td>CONFIDENTIAL-COMM</td><td>CUS-CDE-19</td><td>The date the deposit figures describe. Empty where there are no deposits.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Deposit as-of date</td><td>proposed</td><td>Head of deposits</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_360.exposure_as_of_date" hidden>
+<h2>client_360.exposure_as_of_date</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_360</td><td>date</td><td>false</td><td>CONFIDENTIAL-COMM</td><td>CUS-CDE-17</td><td>The date the lending figures describe. Empty where there is no lending.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Exposure as-of date</td><td>proposed</td><td>Head of Commercial Lending</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-12: Exposure per client is published by an agreed time and shows its as-of date.</td><td>automatic</td><td>partly</td></tr>
+<tr><td>B239-13: Exposure can be totalled by country and by industry as of a chosen date.</td><td>automatic</td><td>not yet</td></tr>
+</table>
+</section>
+<section class="trace" data-field="client_360.load_id" hidden>
+<h2>client_360.load_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_360</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The load that produced this row.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_360.load_time" hidden>
+<h2>client_360.load_time</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_360</td><td>timestamp</td><td>true</td><td>INTERNAL</td><td>CUS-CDE-24</td><td>When the published profile was last refreshed.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Data as-of time</td><td>proposed</td><td>Data Management Lead</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_360.personal_exposure_total" hidden>
+<h2>client_360.personal_exposure_total</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_360</td><td>integer</td><td>true</td><td>CONFIDENTIAL-COMM</td><td>no</td><td>The part of exposure_total that comes from loans marked personal.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Personal loan</td><td>proposed</td><td>Head of Commercial Lending</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-11: The published product states how exposure is calculated.</td><td>person</td><td>not yet</td></tr>
+</table>
+</section>
+<section class="trace" data-field="client_crosswalk.load_id" hidden>
+<h2>client_crosswalk.load_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_crosswalk</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The load that produced this row.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_crosswalk.load_time" hidden>
+<h2>client_crosswalk.load_time</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_crosswalk</td><td>timestamp</td><td>true</td><td>INTERNAL</td><td>no</td><td>When that load wrote this row.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_crosswalk.source" hidden>
+<h2>client_crosswalk.source</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_crosswalk</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The system the client record came from: reference, lending, deposits or trade.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_crosswalk.valid_from" hidden>
+<h2>client_crosswalk.valid_from</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_crosswalk</td><td>timestamp</td><td>true</td><td>INTERNAL</td><td>no</td><td>When this mapping began.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="client_crosswalk.valid_to" hidden>
+<h2>client_crosswalk.valid_to</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>client_crosswalk</td><td>timestamp</td><td>false</td><td>INTERNAL</td><td>no</td><td>When this mapping was closed. Empty for the current row.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="golden_client.lei" hidden>
+<h2>golden_client.lei</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>golden_client</td><td>string</td><td>false</td><td>CONFIDENTIAL-COMM</td><td>CDE-002</td><td>The 20-character global company code, where the client holds one.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Legal Entity Identifier (LEI)</td><td>proposed</td><td>Head of Commercial Onboarding</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-06: Each published field names the one source it is taken from.</td><td>partly</td><td>partly</td></tr>
+</table>
+</section>
+<section class="trace" data-field="golden_client.load_id" hidden>
+<h2>golden_client.load_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>golden_client</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The load that produced this row.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="golden_client.load_time" hidden>
+<h2>golden_client.load_time</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>golden_client</td><td>timestamp</td><td>true</td><td>INTERNAL</td><td>no</td><td>When that load wrote this row.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="golden_client.registration_number" hidden>
+<h2>golden_client.registration_number</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>golden_client</td><td>string</td><td>false</td><td>CONFIDENTIAL-COMM</td><td>CUS-CDE-05</td><td>The official company registry number.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Registration number</td><td>proposed</td><td>Head of commercial client data</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="golden_client.status" hidden>
+<h2>golden_client.status</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>golden_client</td><td>string</td><td>true</td><td>CONFIDENTIAL-COMM</td><td>CUS-CDE-07</td><td>Whether the client record is active, merged or closed.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<table><tr><th>Term</th><th>Status</th><th>Owner role</th></tr>
+<tr><td>Client status</td><td>proposed</td><td>Head of commercial client data</td></tr>
+</table>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="golden_client.surviving_golden_id" hidden>
+<h2>golden_client.surviving_golden_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>golden_client</td><td>string</td><td>false</td><td>INTERNAL</td><td>no</td><td>For a merged client, the ID that replaces it. Empty otherwise.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="match_decision.decided_at" hidden>
+<h2>match_decision.decided_at</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>timestamp</td><td>true</td><td>INTERNAL</td><td>no</td><td>When the decision was made.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-14: Every manual match decision records who, when, the criteria used and the reason.</td><td>automatic</td><td>not yet</td></tr>
+</table>
+</section>
+<section class="trace" data-field="match_decision.decided_by" hidden>
+<h2>match_decision.decided_by</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>string</td><td>true</td><td>CONFIDENTIAL-COMM</td><td>no</td><td>The rule engine or the named steward who decided.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-07: Every manual step that changes risk data is recorded and controlled.</td><td>person</td><td>partly</td></tr>
+<tr><td>B239-14: Every manual match decision records who, when, the criteria used and the reason.</td><td>automatic</td><td>not yet</td></tr>
+</table>
+</section>
+<section class="trace" data-field="match_decision.decision" hidden>
+<h2>match_decision.decision</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>One of auto_match, steward_match, steward_reject or no_match.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-07: Every manual step that changes risk data is recorded and controlled.</td><td>person</td><td>partly</td></tr>
+</table>
+</section>
+<section class="trace" data-field="match_decision.decision_id" hidden>
+<h2>match_decision.decision_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The key of this decision.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="match_decision.left_local_client_id" hidden>
+<h2>match_decision.left_local_client_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The first client&#x27;s own number in that system.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="match_decision.left_source" hidden>
+<h2>match_decision.left_source</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The system of the first client record in the pair.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="match_decision.load_id" hidden>
+<h2>match_decision.load_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The load that produced this row.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="match_decision.load_time" hidden>
+<h2>match_decision.load_time</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>timestamp</td><td>true</td><td>INTERNAL</td><td>no</td><td>When that load wrote this row.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="match_decision.right_local_client_id" hidden>
+<h2>match_decision.right_local_client_id</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The second client&#x27;s own number in that system.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="match_decision.right_source" hidden>
+<h2>match_decision.right_source</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The system of the second client record in the pair.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<section class="trace" data-field="match_decision.rule_used" hidden>
+<h2>match_decision.rule_used</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>string</td><td>true</td><td>INTERNAL</td><td>no</td><td>The matching pass that decided.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<table><tr><th>Rule</th><th>Checked by</th><th>Where we are</th></tr>
+<tr><td>B239-14: Every manual match decision records who, when, the criteria used and the reason.</td><td>automatic</td><td>not yet</td></tr>
+</table>
+</section>
+<section class="trace" data-field="match_decision.score" hidden>
+<h2>match_decision.score</h2>
+<table><tr><th>Table</th><th>Type</th><th>Required</th><th>Classification</th><th>Critical data element</th><th>Description</th></tr>
+<tr><td>match_decision</td><td>number</td><td>false</td><td>INTERNAL</td><td>no</td><td>The match score, where the pass gives one.</td></tr>
+</table>
+<h3>Business meaning</h3>
+<p>No business term is bound to this field.</p>
+<h3>Where it comes from</h3>
+<p><b>No column mapping feeds this field.</b> Its lineage is not held.</p>
+<h3>What the lineage restrictions say</h3>
+<table><tr><th>Check</th><th>Result</th><th>Rules</th></tr>
+<tr><td>Fed by at least one column mapping</td><td>NO: no lineage held</td><td>STD-07, STD-11</td></tr>
+<tr><td>Each mapping starts at one source column</td><td>no mapping to test</td><td>STD-15</td></tr>
+<tr><td>Sending and receiving systems have an owner role</td><td>no mapping to test</td><td>STD-11</td></tr>
+<tr><td>Flow evidence</td><td>none</td><td>STD-07</td></tr>
+<tr><td>Trace ends at an authoritative source</td><td>cannot be tested: no system is marked authoritative</td><td>STD-16</td></tr>
+<tr><td>Trace can be shown as of a past date</td><td>no: flows carry no start or end dates</td><td>SOP-19</td></tr>
+<tr><td>Downstream consumers listed</td><td>0 held: none to list</td><td>SOP-17</td></tr>
+</table>
+<h3>Rules that name this field</h3>
+<p>No drafted rule names this field.</p>
+</section>
+<script>const pick = document.getElementById('pick');function show() { document.querySelectorAll('.trace').forEach(s => s.hidden = s.dataset.field !== pick.value); }pick.addEventListener('change', show); show();</script>
+</body></html>

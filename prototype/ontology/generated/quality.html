@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ontology graph: Data quality</title>
+<style>
+:root { color-scheme: light dark; --line: #8886; --ink: #222; --bg: #fff; --open: #f59e0b; }
+@media (prefers-color-scheme: dark) { :root { --ink: #eee; --bg: #121212; } }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 1000px; margin: 0 auto; padding: 24px; color: var(--ink); background: var(--bg); }
+.note { background: #f59e0b26; padding: 8px 12px; border-radius: 6px; }
+svg { width: 100%; height: auto; margin: 12px 0; }
+polyline { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: .7; }
+.hollow { fill: var(--bg); stroke: var(--ink); } .solid { fill: var(--ink); }
+rect.box { fill: #2563eb1f; stroke: #2563eb; } rect.open { fill: #f59e0b26; stroke: var(--open); stroke-width: 2; }
+text { fill: var(--ink); } .name { text-anchor: middle; font-weight: 600; font-size: 15px; } .rel { font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
+.answer { font-size: 17px; }
+
+rect.empty { fill: none; stroke: #8888; stroke-width: 1.5; stroke-dasharray: 6 4; }
+rect.technical { fill: #16a34a1f; stroke: #16a34a; } rect.operational { fill: #9333ea1f; stroke: #9333ea; }
+rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; }
+.key span { display: inline-block; padding: 2px 10px; margin-right: 8px; border-radius: 6px; border: 1px solid; }
+.key .business { border-color: #2563eb; } .key .technical { border-color: #16a34a; } .key .operational { border-color: #9333ea; }
+.nav { font-size: 14px; }</style></head><body>
+<h1>Ontology graph: Data quality</h1>
+<p class="nav"><a href="governance.html">All areas</a> | <a href="ownership.html">Ownership, classification and rules</a> | <a href="metadata.html">Business, technical and operational metadata</a> | <a href="lineage.html">Lineage</a> | <b>Data quality</b></p>
+<p class="note">Draft. Concepts and restrictions are proposals that no owner has approved. The restrictions are statements; the questions below are queries over what the contract, glossary, source register and rule registers hold today. A dashed box is a concept with nothing recorded yet. The DAMA-DMBOK area on each concept is the drafter's reading, not checked against the book.</p>
+<svg viewBox="0 0 960 436" role="img" aria-label="quality">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="solid"/></marker></defs>
+<polyline points="200,86 420,190" marker-end="url(#arrow)"/>
+<text x="310" y="130" class="rel" text-anchor="middle">applies to</text>
+<polyline points="240,58 380,58" marker-end="url(#arrow)"/>
+<text x="310" y="50" class="rel" text-anchor="middle">implemented by</text>
+<polyline points="580,58 720,58" marker-end="url(#arrow)"/>
+<text x="650" y="50" class="rel" text-anchor="middle">measures</text>
+<polyline points="480,86 480,190" marker-end="url(#arrow)"/>
+<text x="480" y="130" class="rel" text-anchor="middle">checks</text>
+<polyline points="760,190 540,86" marker-end="url(#arrow)"/>
+<text x="650" y="130" class="rel" text-anchor="middle">raised by</text>
+<polyline points="820,246 820,350" marker-end="url(#arrow)"/>
+<text x="820" y="290" class="rel" text-anchor="middle">on</text>
+<polyline points="140,190 140,86" marker-end="url(#arrow)"/>
+<text x="140" y="130" class="rel" text-anchor="middle">waives</text>
+<rect x="720" y="350" width="200" height="56" rx="8" class="box"/>
+<text x="820" y="384" class="name">Data product</text>
+<rect x="380" y="190" width="200" height="56" rx="8" class="box"/>
+<text x="480" y="224" class="name">Published field</text>
+<rect x="40" y="30" width="200" height="56" rx="8" class="box"/>
+<text x="140" y="64" class="name">Rule</text>
+<rect x="720" y="30" width="200" height="56" rx="8" class="box"/>
+<text x="820" y="64" class="name">Quality dimension</text>
+<rect x="380" y="30" width="200" height="56" rx="8" class="box"/>
+<text x="480" y="64" class="name">Quality check</text>
+<rect x="720" y="190" width="200" height="56" rx="8" class="empty"/>
+<text x="820" y="224" class="name">Quality incident</text>
+<rect x="40" y="190" width="200" height="56" rx="8" class="empty"/>
+<text x="140" y="224" class="name">Policy exception</text>
+</svg>
+<p>The graphs share one set of names. Loaded together they answer questions that cross areas, as some of those below do.</p>
+<h3>How many checks measure each quality dimension?</h3>
+<p class="answer">The contract uses Conformity, which is not one of the six. No check measures Validity.</p>
+<table><tr><th>Dimension</th><th>One of the six</th><th>Checks</th></tr>
+<tr><td>Accuracy</td><td>true</td><td>1</td></tr>
+<tr><td>Completeness</td><td>true</td><td>1</td></tr>
+<tr><td>Consistency</td><td>true</td><td>1</td></tr>
+<tr><td>Timeliness</td><td>true</td><td>1</td></tr>
+<tr><td>Uniqueness</td><td>true</td><td>1</td></tr>
+<tr><td>Validity</td><td>true</td><td>0</td></tr>
+<tr><td>Conformity</td><td>false</td><td>1</td></tr>
+</table>
+<h3>Which rules a program could test have no check?</h3>
+<p class="answer">These are the rules marked automatic or partly with nothing implementing them.</p>
+<table><tr><th>Rule</th><th>Check type</th></tr>
+<tr><td>B239-01: Every published field has a business owner role and an IT owner role.</td><td>partly</td></tr>
+<tr><td>B239-06: Each published field names the one source it is taken from.</td><td>partly</td></tr>
+<tr><td>B239-08: Every quality check result is stored, and a failure opens an action with an owner.</td><td>partly</td></tr>
+<tr><td>B239-15: Every validation rule is listed with its ID, logic, limit and owner.</td><td>partly</td></tr>
+<tr><td>B239-16: Each load produces an exceptions report that a named role reviews.</td><td>partly</td></tr>
+<tr><td>SOP-01: A product&#x27;s contract names a Business Data Owner, a Business Data Steward and a Technical Custodian before it goes to review.</td><td>automatic</td></tr>
+<tr><td>SOP-02: Every column holding sensitive or personal data has a classification tag.</td><td>partly</td></tr>
+<tr><td>SOP-03: A passed conformance check opens a review for the assigned steward, who completes it within 3 business days.</td><td>automatic</td></tr>
+<tr><td>SOP-04: A product becomes CERTIFIED only after both steward and owner sign off; a failed check leaves it DRAFT with the reasons listed.</td><td>automatic</td></tr>
+<tr><td>SOP-05: A change to a term used in regulatory reporting needs Compliance to approve as well as the owner.</td><td>partly</td></tr>
+<tr><td>SOP-06: Approving a changed term raises its version and notifies the owners of every downstream product.</td><td>automatic</td></tr>
+<tr><td>SOP-07: Each product&#x27;s Trust Score is the weighted sum of its six dimension scores, with those weights.</td><td>automatic</td></tr>
+<tr><td>SOP-08: A Trust Score below 85% opens a P1 incident; 85% to below 95% opens a P2.</td><td>automatic</td></tr>
+<tr><td>SOP-09: Every incident is given one of four root causes: Legacy Source Defect, Pipeline Bug, Schema Drift or Reference Code Mismatch.</td><td>automatic</td></tr>
+<tr><td>SOP-10: An incident is closed by the system only after two clean runs in a row bring the score back above its threshold.</td><td>automatic</td></tr>
+<tr><td>SOP-11: An exception request must state the standard breached, the reason, the compensating controls and the date it will be fixed.</td><td>automatic</td></tr>
+<tr><td>SOP-12: An exception ends within 90 days if High Risk, within 180 days if Medium or Low.</td><td>automatic</td></tr>
+<tr><td>SOP-13: Business Data Owner approves a Medium or Low exception, the Executive Sponsor a High one at the Council, and both need Risk or Compliance sign-off.</td><td>automatic</td></tr>
+<tr><td>SOP-14: Every approved exception is in the exception register, shown on the product&#x27;s label, and reminded 14 days before it expires.</td><td>automatic</td></tr>
+<tr><td>SOP-15: For a KPI and an as-of date the platform returns one bundle: the approved definition and owner on that date, the lineage, the quality history and exceptions then, and the access log.</td><td>partly</td></tr>
+<tr><td>SOP-16: A product cannot go to steward review until its lineage hook and its quality telemetry hook are both configured.</td><td>automatic</td></tr>
+<tr><td>SOP-17: For any glossary term, the graph lists every downstream data product, dashboard, regulatory report and AI model linked to it.</td><td>partly</td></tr>
+<tr><td>SOP-18: An exception request shows its blast radius: the fields, flows and downstream consumers the waived rule protects.</td><td>partly</td></tr>
+<tr><td>SOP-19: The lineage map for a metric can be shown as it stood on a past date, with the flows and column mappings then in force.</td><td>partly</td></tr>
+<tr><td>SOP-20: A quality incident on a field points, through lineage, to the upstream system where the fault lies and its custodian.</td><td>partly</td></tr>
+<tr><td>STD-01: Every data product and critical data element carries one of the five classification tags (PUBLIC, INTERNAL, CONFIDENTIAL-COMM, RESTRICTED-PRIVATE-VIP, MNPI-WALLED) before it is certified.</td><td>automatic</td></tr>
+<tr><td>STD-02: A field tagged RESTRICTED-PRIVATE-VIP is masked by default, its access needs the Business Owner&#x27;s approval, and every query on it is logged where it cannot be changed.</td><td>partly</td></tr>
+<tr><td>STD-03: Data tagged MNPI-WALLED is blocked to Private Wealth Advisory roles unless Compliance has approved a wall crossing.</td><td>automatic</td></tr>
+<tr><td>STD-04: A Commercial role can see that a UBO exists for a borrower, never that person&#x27;s Private Banking balances, notes or holdings.</td><td>partly</td></tr>
+<tr><td>STD-05: Every data product has an ODCS v3.x contract file in Git that passes its schema check.</td><td>automatic</td></tr>
+<tr><td>STD-06: Every data product names one approved BIAN Service Domain.</td><td>automatic</td></tr>
+<tr><td>STD-07: Every pipeline run of a data product emits an OpenLineage event, so column-level lineage stays current.</td><td>automatic</td></tr>
+<tr><td>STD-08: Every physical table and API of a product binds to a concept of the thin-slice ontology.</td><td>automatic</td></tr>
+<tr><td>STD-09: A dataset reaches an AI model or an agent only while it holds an active AI-CERTIFIED status.</td><td>automatic</td></tr>
+<tr><td>STD-10: AI-CERTIFIED needs a rolling 30-day Trust Score of at least 95% and no open blocker incident.</td><td>automatic</td></tr>
+<tr><td>STD-11: Before certification each product has an active Business Data Owner and a complete lineage trace to authoritative sources.</td><td>partly</td></tr>
+<tr><td>STD-12: Every business metric and join path uses only approved glossary definitions.</td><td>automatic</td></tr>
+<tr><td>STD-13: The Business Data Owner approves a glossary term or KPI formula; the Data Management Lead and Stewards prepare it. A steward cannot approve their own submission.</td><td>automatic</td></tr>
+<tr><td>STD-14: A dispute between divisions or a regulatory breach that is still open after 48 hours is escalated to the Chief Data Office.</td><td>automatic</td></tr>
+<tr><td>STD-15: Every published field traces column by column to a source column of a sending system, not only table to table.</td><td>automatic</td></tr>
+<tr><td>STD-16: Every lineage trace ends at a system marked authoritative for that data.</td><td>automatic</td></tr>
+</table>
+<h3>Which checks measure no dimension?</h3>
+<p class="answer">The checks program does not say which dimension each check measures, so no score can be built.</p>
+<table><tr><th>Check</th></tr>
+<tr><td>B239-03 (program)</td></tr>
+<tr><td>B239-05 (program)</td></tr>
+<tr><td>B239-09 (program)</td></tr>
+<tr><td>B239-12 (program)</td></tr>
+<tr><td>B239-13 (program)</td></tr>
+<tr><td>B239-14 (program)</td></tr>
+<tr><td>B239-18 (program)</td></tr>
+<tr><td>B239-21 (program)</td></tr>
+</table>
+<h3>How many quality incidents are held?</h3>
+<p class="answer">0. The procedure defines severities and service times, but nothing records an incident yet.</p>
+<table><tr><th>Incidents</th></tr>
+<tr><td>0</td></tr>
+</table>
+<h2>Restrictions</h2>
+<table><tr><th>Restriction, as proposed</th><th>Drafted rules that say the same</th></tr>
+<tr><td>Every quality check measures exactly one quality dimension.</td><td>SOP-07</td></tr>
+<tr><td>Every quality incident is on exactly one data product.</td><td>SOP-08</td></tr>
+<tr><td>Every policy exception names at least one rule it waives.</td><td>SOP-11</td></tr>
+</table>
+<h2>Concepts and DAMA knowledge areas</h2>
+<table><tr><th>Concept</th><th>DAMA-DMBOK area</th><th>Meaning</th></tr>
+<tr><td>Data product</td><td>Data Governance</td><td>A published set of tables with one contract.</td></tr>
+<tr><td>Published field</td><td>Metadata Management</td><td>One column of a data product.</td></tr>
+<tr><td>Rule</td><td>Data Governance</td><td>A proposed rule drafted from a clause</td></tr>
+<tr><td>Quality dimension</td><td>Data Quality</td><td>One of the six DAMA quality dimensions the procedure scores.</td></tr>
+<tr><td>Quality check</td><td>Data Quality</td><td>A check that a program runs</td></tr>
+<tr><td>Quality incident</td><td>Data Quality</td><td>A quality failure that opened a ticket</td></tr>
+<tr><td>Policy exception</td><td>Data Governance</td><td>A time-limited waiver of a rule</td></tr>
+</table>
+</body></html>

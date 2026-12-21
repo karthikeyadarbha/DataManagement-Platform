@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ontology graph: Business, technical and operational metadata</title>
+<style>
+:root { color-scheme: light dark; --line: #8886; --ink: #222; --bg: #fff; --open: #f59e0b; }
+@media (prefers-color-scheme: dark) { :root { --ink: #eee; --bg: #121212; } }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 1000px; margin: 0 auto; padding: 24px; color: var(--ink); background: var(--bg); }
+.note { background: #f59e0b26; padding: 8px 12px; border-radius: 6px; }
+svg { width: 100%; height: auto; margin: 12px 0; }
+polyline { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: .7; }
+.hollow { fill: var(--bg); stroke: var(--ink); } .solid { fill: var(--ink); }
+rect.box { fill: #2563eb1f; stroke: #2563eb; } rect.open { fill: #f59e0b26; stroke: var(--open); stroke-width: 2; }
+text { fill: var(--ink); } .name { text-anchor: middle; font-weight: 600; font-size: 15px; } .rel { font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
+.answer { font-size: 17px; }
+
+rect.empty { fill: none; stroke: #8888; stroke-width: 1.5; stroke-dasharray: 6 4; }
+rect.technical { fill: #16a34a1f; stroke: #16a34a; } rect.operational { fill: #9333ea1f; stroke: #9333ea; }
+rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; }
+.key span { display: inline-block; padding: 2px 10px; margin-right: 8px; border-radius: 6px; border: 1px solid; }
+.key .business { border-color: #2563eb; } .key .technical { border-color: #16a34a; } .key .operational { border-color: #9333ea; }
+.nav { font-size: 14px; }</style></head><body>
+<h1>Ontology graph: Business, technical and operational metadata</h1>
+<p class="nav"><a href="governance.html">All areas</a> | <a href="ownership.html">Ownership, classification and rules</a> | <b>Business, technical and operational metadata</b> | <a href="lineage.html">Lineage</a> | <a href="quality.html">Data quality</a></p>
+<p class="note">Draft. Concepts and restrictions are proposals that no owner has approved. The restrictions are statements; the questions below are queries over what the contract, glossary, source register and rule registers hold today. A dashed box is a concept with nothing recorded yet. The DAMA-DMBOK area on each concept is the drafter's reading, not checked against the book.</p>
+<svg viewBox="0 0 1180 596" role="img" aria-label="metadata">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="solid"/></marker></defs>
+<polyline points="540,58 640,58" marker-end="url(#arrow)"/>
+<text x="590" y="50" class="rel" text-anchor="middle">bound to</text>
+<polyline points="840,58 940,58" marker-end="url(#arrow)"/>
+<text x="890" y="50" class="rel" text-anchor="middle">owned by</text>
+<polyline points="340,58 240,58" marker-end="url(#arrow)"/>
+<text x="290" y="50" class="rel" text-anchor="middle">is element</text>
+<polyline points="740,86 740,190" marker-end="url(#arrow)"/>
+<text x="740" y="130" class="rel" text-anchor="middle">in domain</text>
+<polyline points="640,218 240,218" marker-end="url(#arrow)"/>
+<text x="440" y="210" class="rel" text-anchor="middle">serves</text>
+<polyline points="540,378 640,378" marker-end="url(#arrow)"/>
+<text x="590" y="370" class="rel" text-anchor="middle">has table</text>
+<polyline points="466,86 714,350" marker-end="url(#arrow)"/>
+<text x="528" y="144" class="rel" text-anchor="middle">in table</text>
+<polyline points="340,378 240,378" marker-end="url(#arrow)"/>
+<text x="290" y="370" class="rel" text-anchor="middle">described by</text>
+<polyline points="388,406 192,510" marker-end="url(#arrow)"/>
+<text x="290" y="450" class="rel" text-anchor="middle">promises</text>
+<polyline points="740,406 740,510" marker-end="url(#arrow)"/>
+<text x="740" y="450" class="rel" text-anchor="middle">loaded by</text>
+<polyline points="988,190 792,86" marker-end="url(#arrow)"/>
+<text x="890" y="130" class="rel" text-anchor="middle">approves</text>
+<polyline points="1040,190 1040,86" marker-end="url(#arrow)"/>
+<text x="1040" y="130" class="rel" text-anchor="middle">decided by</text>
+<rect x="340" y="350" width="200" height="56" rx="8" class="box"/>
+<text x="440" y="384" class="name">Data product</text>
+<rect x="340" y="30" width="200" height="56" rx="8" class="box"/>
+<text x="440" y="64" class="name">Published field</text>
+<rect x="640" y="30" width="200" height="56" rx="8" class="box business"/>
+<text x="740" y="64" class="name">Business term</text>
+<rect x="940" y="30" width="200" height="56" rx="8" class="box"/>
+<text x="1040" y="64" class="name">Owner role</text>
+<rect x="40" y="30" width="200" height="56" rx="8" class="box business"/>
+<text x="140" y="64" class="name">Critical data element</text>
+<rect x="640" y="190" width="200" height="56" rx="8" class="box business"/>
+<text x="740" y="224" class="name">Data domain</text>
+<rect x="40" y="190" width="200" height="56" rx="8" class="box business"/>
+<text x="140" y="224" class="name">Business line</text>
+<rect x="640" y="350" width="200" height="56" rx="8" class="box technical"/>
+<text x="740" y="384" class="name">Table</text>
+<rect x="40" y="350" width="200" height="56" rx="8" class="box technical"/>
+<text x="140" y="384" class="name">Data contract</text>
+<rect x="40" y="510" width="200" height="56" rx="8" class="box operational"/>
+<text x="140" y="544" class="name">Service level</text>
+<rect x="640" y="510" width="200" height="56" rx="8" class="empty operational"/>
+<text x="740" y="544" class="name">Load run</text>
+<rect x="940" y="190" width="200" height="56" rx="8" class="empty operational"/>
+<text x="1040" y="224" class="name">Approval decision</text>
+</svg>
+<p class="key"><span class="business">Business metadata</span><span class="technical">Technical metadata</span><span class="operational">Operational metadata</span> Shared boxes (published field, data product, owner role) are plain.</p>
+<p>The graphs share one set of names. Loaded together they answer questions that cross areas, as some of those below do.</p>
+<h3>Business: which critical data elements have no business term?</h3>
+<p class="answer">None: every critical data element in the contract has a term.</p>
+<h3>Business: which data domains exist, and which business lines do they serve?</h3>
+<p class="answer">8 domains. BIAN fit is strong for some and unchecked or absent for others.</p>
+<table><tr><th>Domain</th><th>BIAN anchor</th><th>BIAN fit</th><th>Terms</th><th>Serves</th></tr>
+<tr><td>Client identity</td><td>Party object; Party Reference Data Directory</td><td>Strong</td><td>15</td><td>Commercial Banking, Private Banking</td></tr>
+<tr><td>Client relationships</td><td>Customer Relationship Management</td><td>Partial</td><td>2</td><td>Commercial Banking, Private Banking</td></tr>
+<tr><td>Deposits</td><td>Savings Account; Term Deposit</td><td>Strong</td><td>3</td><td>Commercial Banking</td></tr>
+<tr><td>Governance metadata</td><td>None</td><td>Not BIAN</td><td>4</td><td>Commercial Banking, Private Banking</td></tr>
+<tr><td>Lending and credit</td><td>Loan family; Customer Credit Rating</td><td>Strong</td><td>14</td><td>Commercial Banking</td></tr>
+<tr><td>Private banking</td><td>Not checked</td><td>Not checked</td><td>3</td><td>Private Banking</td></tr>
+<tr><td>Reference and classification</td><td>None; standard code lists</td><td>Not BIAN</td><td>2</td><td>Commercial Banking, Private Banking</td></tr>
+<tr><td>Trade and counterparties</td><td>None found</td><td>None found</td><td>3</td><td>Commercial Banking</td></tr>
+</table>
+<h3>Business: which domains serve Private Banking only?</h3>
+<p class="answer">These are the places where the one-way visibility rule (STD-04) matters most.</p>
+<table><tr><th>Domain</th><th>Terms</th></tr>
+<tr><td>Private banking</td><td>3</td></tr>
+</table>
+<h3>Technical: which tables does the product hold?</h3>
+<p class="answer">4 tables, 39 published fields in all.</p>
+<table><tr><th>Table</th><th>Physical type</th><th>Fields</th></tr>
+<tr><td>client_360</td><td>table</td><td>10</td></tr>
+<tr><td>client_crosswalk</td><td>table</td><td>7</td></tr>
+<tr><td>golden_client</td><td>table</td><td>10</td></tr>
+<tr><td>match_decision</td><td>table</td><td>12</td></tr>
+</table>
+<h3>Technical: which data types do the fields use?</h3>
+<p class="answer">Types as the contract declares them.</p>
+<table><tr><th>Logical type</th><th>Fields</th></tr>
+<tr><td>string</td><td>25</td></tr>
+<tr><td>timestamp</td><td>7</td></tr>
+<tr><td>integer</td><td>4</td></tr>
+<tr><td>date</td><td>2</td></tr>
+<tr><td>number</td><td>1</td></tr>
+</table>
+<h3>Technical: which fields have no description?</h3>
+<p class="answer">Every field has a description.</p>
+<h3>Technical: which contract describes the product?</h3>
+<p class="answer">1 contract, status draft.</p>
+<table><tr><th>Contract</th><th>Standard version</th><th>Contract version</th><th>Status</th></tr>
+<tr><td>Customer product contract, version 0.3.0</td><td>v3.2.0</td><td>0.3.0</td><td>draft</td></tr>
+</table>
+<h3>Operational: which service levels does the product promise?</h3>
+<p class="answer">The freshness promise is still an open decision.</p>
+<table><tr><th>Product</th><th>Service level</th><th>Value</th></tr>
+<tr><td>Customer product</td><td>freshness: timeOfAvailability 06:00</td><td>06:00</td></tr>
+</table>
+<h3>Operational: which tables carry no load ID?</h3>
+<p class="answer">Every table carries a load ID.</p>
+<h3>Operational: how many load runs and approval decisions are held here?</h3>
+<p class="answer">0 load runs and 0 approval decisions. Load runs live in the spike database and approvals in the portal; this graph does not read them yet.</p>
+<table><tr><th>Load runs</th></tr>
+<tr><td>0</td></tr>
+</table>
+<h2>Restrictions</h2>
+<table><tr><th>Restriction, as proposed</th><th>Drafted rules that say the same</th></tr>
+<tr><td>Every published field is bound to at least one business term.</td><td>B239-03, STD-12</td></tr>
+<tr><td>Every business term has exactly one owner role.</td><td>B239-01, STD-13</td></tr>
+<tr><td>Every business term sits in exactly one data domain.</td><td>STD-06</td></tr>
+<tr><td>Every data domain serves at least one business line.</td><td>none: new here</td></tr>
+<tr><td>Every published field sits in exactly one table.</td><td>none: new here</td></tr>
+<tr><td>Every data product is described by exactly one data contract.</td><td>STD-05</td></tr>
+<tr><td>Every data product makes at least one service level promise</td><td>none: new here</td></tr>
+<tr><td>Every table is filled by at least one recorded load run.</td><td>none: new here</td></tr>
+<tr><td>Every approval decision is made by exactly one owner role.</td><td>STD-13</td></tr>
+</table>
+<h2>Concepts and DAMA knowledge areas</h2>
+<table><tr><th>Concept</th><th>DAMA-DMBOK area</th><th>Meaning</th></tr>
+<tr><td>Data product</td><td>Data Governance</td><td>A published set of tables with one contract.</td></tr>
+<tr><td>Published field</td><td>Metadata Management</td><td>One column of a data product.</td></tr>
+<tr><td>Business term</td><td>Metadata Management</td><td>A word the business uses</td></tr>
+<tr><td>Owner role</td><td>Data Governance</td><td>A role that is accountable for a product</td></tr>
+<tr><td>Critical data element</td><td>Metadata Management</td><td>A field the division register marks as critical. It has a CDE number.</td></tr>
+<tr><td>Data domain</td><td>Data Architecture</td><td>A subject area of the division</td></tr>
+<tr><td>Business line</td><td>Data Governance</td><td>Commercial Banking or Private Banking. The division serves both.</td></tr>
+<tr><td>Table</td><td>Data Storage and Operations</td><td>A physical table of a data product</td></tr>
+<tr><td>Data contract</td><td>Metadata Management</td><td>The written promise for a product</td></tr>
+<tr><td>Service level</td><td>Data Quality</td><td>A promise about how the product behaves</td></tr>
+<tr><td>Load run</td><td>Data Storage and Operations</td><td>One run of the load that fills a table. Rows carry its load ID and load time.</td></tr>
+<tr><td>Approval decision</td><td>Data Governance</td><td>A steward&#x27;s check or an owner&#x27;s decision on an item</td></tr>
+</table>
+</body></html>

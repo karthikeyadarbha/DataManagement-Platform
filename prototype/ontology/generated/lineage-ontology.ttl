@@ -1,0 +1,160 @@
+@prefix g: <https://example.org/governance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+g:hasField a owl:ObjectProperty ;
+    rdfs:label "has field"@en ;
+    rdfs:domain g:DataProduct ;
+    rdfs:range g:Field .
+
+g:publishes a owl:ObjectProperty ;
+    rdfs:label "publishes"@en ;
+    rdfs:domain g:System ;
+    rdfs:range g:DataProduct .
+
+g:Consumer a owl:Class ;
+    rdfs:label "Downstream consumer"@en ;
+    rdfs:comment "A dashboard"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every downstream consumer reads at least one data product."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:DataProduct ;
+            owl:onProperty g:readsFrom ;
+            g:draftedFromRule "SOP-17" ] ;
+    g:damaKnowledgeArea "Data Warehousing and Business Intelligence" .
+
+g:DQIncident a owl:Class ;
+    rdfs:label "Quality incident"@en ;
+    rdfs:comment "A quality failure that opened a ticket"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every quality incident on a field with lineage is traced to the source column"@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:SourceColumn ;
+            owl:onProperty g:upstreamColumn ;
+            g:draftedFromRule "SOP-20" ] ;
+    g:damaKnowledgeArea "Data Quality" .
+
+g:columnOf a owl:ObjectProperty ;
+    rdfs:label "column of"@en ;
+    rdfs:domain g:SourceColumn ;
+    rdfs:range g:System .
+
+g:fedBy a owl:ObjectProperty ;
+    rdfs:label "fed by"@en ;
+    rdfs:domain g:Field ;
+    rdfs:range g:ColumnMapping .
+
+g:flowFrom a owl:ObjectProperty ;
+    rdfs:label "from"@en ;
+    rdfs:domain g:DataFlow ;
+    rdfs:range g:System .
+
+g:flowTo a owl:ObjectProperty ;
+    rdfs:label "to"@en ;
+    rdfs:domain g:DataFlow ;
+    rdfs:range g:System .
+
+g:fromColumn a owl:ObjectProperty ;
+    rdfs:label "from column"@en ;
+    rdfs:domain g:ColumnMapping ;
+    rdfs:range g:SourceColumn .
+
+g:inFlow a owl:ObjectProperty ;
+    rdfs:label "in flow"@en ;
+    rdfs:domain g:ColumnMapping ;
+    rdfs:range g:DataFlow .
+
+g:readsFrom a owl:ObjectProperty ;
+    rdfs:label "reads from"@en ;
+    rdfs:domain g:Consumer ;
+    rdfs:range g:DataProduct .
+
+g:systemOwnedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    rdfs:domain g:System ;
+    rdfs:range g:OwnerRole .
+
+g:upstreamColumn a owl:ObjectProperty ;
+    rdfs:label "traced to"@en ;
+    rdfs:domain g:DQIncident ;
+    rdfs:range g:SourceColumn .
+
+g:Field a owl:Class ;
+    rdfs:label "Published field"@en ;
+    rdfs:comment "One column of a data product."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every published field is fed by at least one column mapping"@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:ColumnMapping ;
+            owl:onProperty g:fedBy ;
+            g:draftedFromRule "STD-07",
+                "STD-11" ] ;
+    g:damaKnowledgeArea "Metadata Management" .
+
+g:OwnerRole a owl:Class ;
+    rdfs:label "Owner role"@en ;
+    rdfs:comment "A role that is accountable for a product"@en ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:ColumnMapping a owl:Class ;
+    rdfs:label "Column mapping"@en ;
+    rdfs:comment "One source column feeding one published field"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every column mapping belongs to exactly one data flow."@en ;
+            owl:onClass g:DataFlow ;
+            owl:onProperty g:inFlow ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "STD-07" ],
+        [ a owl:Restriction ;
+            rdfs:comment "Every column mapping starts at exactly one source column."@en ;
+            owl:onClass g:SourceColumn ;
+            owl:onProperty g:fromColumn ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "STD-15" ] ;
+    g:damaKnowledgeArea "Metadata Management" .
+
+g:DataFlow a owl:Class ;
+    rdfs:label "Data flow"@en ;
+    rdfs:comment "Data moving from one system to another"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every data flow has exactly one sending system."@en ;
+            owl:onClass g:System ;
+            owl:onProperty g:flowFrom ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "STD-07" ],
+        [ a owl:Restriction ;
+            rdfs:comment "Every data flow has exactly one receiving system."@en ;
+            owl:onClass g:System ;
+            owl:onProperty g:flowTo ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "STD-07" ] ;
+    g:damaKnowledgeArea "Data Integration and Interoperability" .
+
+g:DataProduct a owl:Class ;
+    rdfs:label "Data product"@en ;
+    rdfs:comment "A published set of tables with one contract."@en ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:SourceColumn a owl:Class ;
+    rdfs:label "Source column"@en ;
+    rdfs:comment "A column of a sending system that feeds a published field."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every source column belongs to exactly one system."@en ;
+            owl:onClass g:System ;
+            owl:onProperty g:columnOf ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "STD-15" ] ;
+    g:damaKnowledgeArea "Metadata Management" .
+
+g:System a owl:Class ;
+    rdfs:label "System"@en ;
+    rdfs:comment "An application"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every system has exactly one owner role."@en ;
+            owl:onClass g:OwnerRole ;
+            owl:onProperty g:systemOwnedBy ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "STD-11" ] ;
+    g:damaKnowledgeArea "Data Integration and Interoperability" .
+

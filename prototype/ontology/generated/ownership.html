@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ontology graph: Ownership, classification and rules</title>
+<style>
+:root { color-scheme: light dark; --line: #8886; --ink: #222; --bg: #fff; --open: #f59e0b; }
+@media (prefers-color-scheme: dark) { :root { --ink: #eee; --bg: #121212; } }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 1000px; margin: 0 auto; padding: 24px; color: var(--ink); background: var(--bg); }
+.note { background: #f59e0b26; padding: 8px 12px; border-radius: 6px; }
+svg { width: 100%; height: auto; margin: 12px 0; }
+polyline { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: .7; }
+.hollow { fill: var(--bg); stroke: var(--ink); } .solid { fill: var(--ink); }
+rect.box { fill: #2563eb1f; stroke: #2563eb; } rect.open { fill: #f59e0b26; stroke: var(--open); stroke-width: 2; }
+text { fill: var(--ink); } .name { text-anchor: middle; font-weight: 600; font-size: 15px; } .rel { font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
+.answer { font-size: 17px; }
+
+rect.empty { fill: none; stroke: #8888; stroke-width: 1.5; stroke-dasharray: 6 4; }
+rect.technical { fill: #16a34a1f; stroke: #16a34a; } rect.operational { fill: #9333ea1f; stroke: #9333ea; }
+rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; }
+.key span { display: inline-block; padding: 2px 10px; margin-right: 8px; border-radius: 6px; border: 1px solid; }
+.key .business { border-color: #2563eb; } .key .technical { border-color: #16a34a; } .key .operational { border-color: #9333ea; }
+.nav { font-size: 14px; }</style></head><body>
+<h1>Ontology graph: Ownership, classification and rules</h1>
+<p class="nav"><a href="governance.html">All areas</a> | <b>Ownership, classification and rules</b> | <a href="metadata.html">Business, technical and operational metadata</a> | <a href="lineage.html">Lineage</a> | <a href="quality.html">Data quality</a></p>
+<p class="note">Draft. Concepts and restrictions are proposals that no owner has approved. The restrictions are statements; the questions below are queries over what the contract, glossary, source register and rule registers hold today. A dashed box is a concept with nothing recorded yet. The DAMA-DMBOK area on each concept is the drafter's reading, not checked against the book.</p>
+<svg viewBox="0 0 960 596" role="img" aria-label="ownership">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="solid"/></marker></defs>
+<polyline points="480,86 480,190" marker-end="url(#arrow)"/>
+<text x="480" y="130" class="rel" text-anchor="middle">has field</text>
+<polyline points="420,86 200,190" marker-end="url(#arrow)"/>
+<text x="310" y="130" class="rel" text-anchor="middle">owned by</text>
+<polyline points="580,218 720,218" marker-end="url(#arrow)"/>
+<text x="650" y="210" class="rel" text-anchor="middle">classified as</text>
+<polyline points="480,246 480,350" marker-end="url(#arrow)"/>
+<text x="480" y="290" class="rel" text-anchor="middle">bound to</text>
+<polyline points="420,350 200,246" marker-end="url(#arrow)"/>
+<text x="310" y="290" class="rel" text-anchor="middle">owned by</text>
+<polyline points="720,354 240,242" marker-end="url(#arrow)"/>
+<text x="384" y="267" class="rel" text-anchor="middle">owned by</text>
+<polyline points="760,350 540,246" marker-end="url(#arrow)"/>
+<text x="650" y="290" class="rel" text-anchor="middle">applies to</text>
+<polyline points="820,406 820,510" marker-end="url(#arrow)"/>
+<text x="820" y="450" class="rel" text-anchor="middle">cites</text>
+<polyline points="720,538 580,538" marker-end="url(#arrow)"/>
+<text x="650" y="530" class="rel" text-anchor="middle">is in</text>
+<rect x="380" y="30" width="200" height="56" rx="8" class="box"/>
+<text x="480" y="64" class="name">Data product</text>
+<rect x="380" y="190" width="200" height="56" rx="8" class="box"/>
+<text x="480" y="224" class="name">Published field</text>
+<rect x="380" y="350" width="200" height="56" rx="8" class="box business"/>
+<text x="480" y="384" class="name">Business term</text>
+<rect x="720" y="190" width="200" height="56" rx="8" class="box"/>
+<text x="820" y="224" class="name">Classification tag</text>
+<rect x="40" y="190" width="200" height="56" rx="8" class="box"/>
+<text x="140" y="224" class="name">Owner role</text>
+<rect x="720" y="350" width="200" height="56" rx="8" class="box"/>
+<text x="820" y="384" class="name">Rule</text>
+<rect x="720" y="510" width="200" height="56" rx="8" class="box"/>
+<text x="820" y="544" class="name">Clause</text>
+<rect x="380" y="510" width="200" height="56" rx="8" class="box"/>
+<text x="480" y="544" class="name">Source document</text>
+</svg>
+<p>The graphs share one set of names. Loaded together they answer questions that cross areas, as some of those below do.</p>
+<h3>Which published fields have no business term?</h3>
+<p class="answer">21 fields. B239-03 and STD-12 ask for none.</p>
+<table><tr><th>Field</th></tr>
+<tr><td>client_360.load_id</td></tr>
+<tr><td>client_crosswalk.load_id</td></tr>
+<tr><td>client_crosswalk.load_time</td></tr>
+<tr><td>client_crosswalk.source</td></tr>
+<tr><td>client_crosswalk.valid_from</td></tr>
+<tr><td>client_crosswalk.valid_to</td></tr>
+<tr><td>golden_client.load_id</td></tr>
+<tr><td>golden_client.load_time</td></tr>
+<tr><td>golden_client.surviving_golden_id</td></tr>
+<tr><td>match_decision.decided_at</td></tr>
+<tr><td>match_decision.decided_by</td></tr>
+<tr><td>match_decision.decision</td></tr>
+<tr><td>match_decision.decision_id</td></tr>
+<tr><td>match_decision.left_local_client_id</td></tr>
+<tr><td>match_decision.left_source</td></tr>
+<tr><td>match_decision.load_id</td></tr>
+<tr><td>match_decision.load_time</td></tr>
+<tr><td>match_decision.right_local_client_id</td></tr>
+<tr><td>match_decision.right_source</td></tr>
+<tr><td>match_decision.rule_used</td></tr>
+<tr><td>match_decision.score</td></tr>
+</table>
+<h3>Which of them are more sensitive than internal?</h3>
+<p class="answer">1 field is tagged above INTERNAL and has no term.</p>
+<table><tr><th>Field</th><th>Tag</th></tr>
+<tr><td>match_decision.decided_by</td><td>CONFIDENTIAL-COMM</td></tr>
+</table>
+<h3>How many fields carry each classification tag?</h3>
+<p class="answer">39 fields carry a tag; none carries RESTRICTED-PRIVATE-VIP or MNPI-WALLED.</p>
+<table><tr><th>Tag</th><th>Fields</th></tr>
+<tr><td>INTERNAL</td><td>25</td></tr>
+<tr><td>CONFIDENTIAL-COMM</td><td>14</td></tr>
+<tr><td>MNPI-WALLED</td><td>0</td></tr>
+<tr><td>PUBLIC</td><td>0</td></tr>
+<tr><td>RESTRICTED-PRIVATE-VIP</td><td>0</td></tr>
+</table>
+<h3>Who owns the glossary terms, and how many are approved?</h3>
+<p class="answer">46 of 46 terms are still proposed.</p>
+<table><tr><th>Owner role</th><th>Status</th><th>Terms</th></tr>
+<tr><td>Head of Commercial Lending</td><td>proposed</td><td>10</td></tr>
+<tr><td>Data Management Lead</td><td>proposed</td><td>5</td></tr>
+<tr><td>Head of commercial client data</td><td>proposed</td><td>5</td></tr>
+<tr><td>Head of Commercial Credit</td><td>proposed</td><td>4</td></tr>
+<tr><td>Head of Trade Finance</td><td>proposed</td><td>3</td></tr>
+<tr><td>Head of Client Operations</td><td>proposed</td><td>2</td></tr>
+<tr><td>Head of Commercial Onboarding</td><td>proposed</td><td>2</td></tr>
+<tr><td>Head of Financial Crime / KYC</td><td>proposed</td><td>2</td></tr>
+<tr><td>Head of Private Banking</td><td>proposed</td><td>2</td></tr>
+<tr><td>Head of deposits</td><td>proposed</td><td>2</td></tr>
+<tr><td>Chief Credit Officer</td><td>proposed</td><td>1</td></tr>
+<tr><td>Data Protection Officer</td><td>proposed</td><td>1</td></tr>
+<tr><td>Division Sales Operations Lead</td><td>proposed</td><td>1</td></tr>
+<tr><td>Head of Cash Management</td><td>proposed</td><td>1</td></tr>
+<tr><td>Head of Collateral Management</td><td>proposed</td><td>1</td></tr>
+<tr><td>Head of Compliance</td><td>proposed</td><td>1</td></tr>
+<tr><td>Head of Private Wealth Advisory</td><td>proposed</td><td>1</td></tr>
+<tr><td>Head of Product Management</td><td>proposed</td><td>1</td></tr>
+<tr><td>Reference data steward</td><td>proposed</td><td>1</td></tr>
+</table>
+<h3>How far has each source document been met?</h3>
+<p class="answer">57 of 58 rules are not met yet.</p>
+<table><tr><th>Document</th><th>Where we are</th><th>Rules</th></tr>
+<tr><td>CPB-DG-SOP-002: BAU Data Stewardship Playbook &amp; DQ Incident SOP</td><td>not yet</td><td>13</td></tr>
+<tr><td>CPB-DG-SOP-002: BAU Data Stewardship Playbook &amp; DQ Incident SOP</td><td>partly</td><td>7</td></tr>
+<tr><td>CPB-DG-STD-001: Data Governance Charter &amp; Standards Addendum</td><td>met</td><td>1</td></tr>
+<tr><td>CPB-DG-STD-001: Data Governance Charter &amp; Standards Addendum</td><td>not yet</td><td>10</td></tr>
+<tr><td>CPB-DG-STD-001: Data Governance Charter &amp; Standards Addendum</td><td>partly</td><td>5</td></tr>
+<tr><td>Principles for effective risk data aggregation and risk reporting</td><td>not yet</td><td>10</td></tr>
+<tr><td>Principles for effective risk data aggregation and risk reporting</td><td>partly</td><td>12</td></tr>
+</table>
+<h3>Which role owns the most rules?</h3>
+<p class="answer">Owner roles are proposals; no one has confirmed them.</p>
+<table><tr><th>Owner role</th><th>Rules</th></tr>
+<tr><td>Data Management Lead</td><td>47</td></tr>
+<tr><td>Head of Commercial Lending</td><td>5</td></tr>
+<tr><td>Head of Client Operations</td><td>3</td></tr>
+<tr><td>Data Protection Officer</td><td>1</td></tr>
+<tr><td>Head of Compliance</td><td>1</td></tr>
+<tr><td>Head of commercial client data</td><td>1</td></tr>
+</table>
+<h2>Restrictions</h2>
+<table><tr><th>Restriction, as proposed</th><th>Drafted rules that say the same</th></tr>
+<tr><td>Every published field has exactly one classification tag.</td><td>STD-01, SOP-02</td></tr>
+<tr><td>Every published field is bound to at least one business term.</td><td>B239-03, STD-12</td></tr>
+<tr><td>Every data product has at least one owner role.</td><td>B239-01, STD-11, SOP-01</td></tr>
+<tr><td>Every business term has exactly one owner role.</td><td>B239-01, STD-13</td></tr>
+<tr><td>Every rule has exactly one owner role who approves it.</td><td>none: new here</td></tr>
+<tr><td>Every rule cites at least one clause of a source document.</td><td>none: new here</td></tr>
+<tr><td>Every clause belongs to exactly one source document.</td><td>none: new here</td></tr>
+</table>
+<h2>Concepts and DAMA knowledge areas</h2>
+<table><tr><th>Concept</th><th>DAMA-DMBOK area</th><th>Meaning</th></tr>
+<tr><td>Data product</td><td>Data Governance</td><td>A published set of tables with one contract.</td></tr>
+<tr><td>Published field</td><td>Metadata Management</td><td>One column of a data product.</td></tr>
+<tr><td>Business term</td><td>Metadata Management</td><td>A word the business uses</td></tr>
+<tr><td>Classification tag</td><td>Data Security</td><td>How sensitive a field is. One of the five tags in the standard.</td></tr>
+<tr><td>Owner role</td><td>Data Governance</td><td>A role that is accountable for a product</td></tr>
+<tr><td>Rule</td><td>Data Governance</td><td>A proposed rule drafted from a clause</td></tr>
+<tr><td>Clause</td><td>Data Governance</td><td>A numbered paragraph or section of a source document.</td></tr>
+<tr><td>Source document</td><td>Data Governance</td><td>A regulation</td></tr>
+</table>
+</body></html>

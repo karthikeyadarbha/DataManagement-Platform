@@ -1,0 +1,177 @@
+@prefix g: <https://example.org/governance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+g:approves a owl:ObjectProperty ;
+    rdfs:label "approves"@en ;
+    rdfs:domain g:ApprovalDecision ;
+    rdfs:range g:BusinessTerm .
+
+g:hasTable a owl:ObjectProperty ;
+    rdfs:label "has table"@en ;
+    rdfs:domain g:DataProduct ;
+    rdfs:range g:Table .
+
+g:identifiedAs a owl:ObjectProperty ;
+    rdfs:label "is element"@en ;
+    rdfs:domain g:Field ;
+    rdfs:range g:CriticalDataElement .
+
+g:CriticalDataElement a owl:Class ;
+    rdfs:label "Critical data element"@en ;
+    rdfs:comment "A field the division register marks as critical. It has a CDE number."@en ;
+    g:damaKnowledgeArea "Metadata Management" .
+
+g:boundTo a owl:ObjectProperty ;
+    rdfs:label "bound to"@en ;
+    rdfs:domain g:Field ;
+    rdfs:range g:BusinessTerm .
+
+g:decidedBy a owl:ObjectProperty ;
+    rdfs:label "decided by"@en ;
+    rdfs:domain g:ApprovalDecision ;
+    rdfs:range g:OwnerRole .
+
+g:describedBy a owl:ObjectProperty ;
+    rdfs:label "described by"@en ;
+    rdfs:domain g:DataProduct ;
+    rdfs:range g:DataContract .
+
+g:domainServes a owl:ObjectProperty ;
+    rdfs:label "serves"@en ;
+    rdfs:domain g:DataDomain ;
+    rdfs:range g:BusinessLine .
+
+g:inTable a owl:ObjectProperty ;
+    rdfs:label "in table"@en ;
+    rdfs:domain g:Field ;
+    rdfs:range g:Table .
+
+g:loadedBy a owl:ObjectProperty ;
+    rdfs:label "loaded by"@en ;
+    rdfs:domain g:Table ;
+    rdfs:range g:LoadRun .
+
+g:promises a owl:ObjectProperty ;
+    rdfs:label "promises"@en ;
+    rdfs:domain g:DataProduct ;
+    rdfs:range g:ServiceLevel .
+
+g:termInDomain a owl:ObjectProperty ;
+    rdfs:label "in domain"@en ;
+    rdfs:domain g:BusinessTerm ;
+    rdfs:range g:DataDomain .
+
+g:termOwnedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    rdfs:domain g:BusinessTerm ;
+    rdfs:range g:OwnerRole .
+
+g:ApprovalDecision a owl:Class ;
+    rdfs:label "Approval decision"@en ;
+    rdfs:comment "A steward's check or an owner's decision on an item"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every approval decision is made by exactly one owner role."@en ;
+            owl:onClass g:OwnerRole ;
+            owl:onProperty g:decidedBy ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "STD-13" ] ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:BusinessLine a owl:Class ;
+    rdfs:label "Business line"@en ;
+    rdfs:comment "Commercial Banking or Private Banking. The division serves both."@en ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:DataContract a owl:Class ;
+    rdfs:label "Data contract"@en ;
+    rdfs:comment "The written promise for a product"@en ;
+    g:damaKnowledgeArea "Metadata Management" .
+
+g:LoadRun a owl:Class ;
+    rdfs:label "Load run"@en ;
+    rdfs:comment "One run of the load that fills a table. Rows carry its load ID and load time."@en ;
+    g:damaKnowledgeArea "Data Storage and Operations" .
+
+g:ServiceLevel a owl:Class ;
+    rdfs:label "Service level"@en ;
+    rdfs:comment "A promise about how the product behaves"@en ;
+    g:damaKnowledgeArea "Data Quality" .
+
+g:DataDomain a owl:Class ;
+    rdfs:label "Data domain"@en ;
+    rdfs:comment "A subject area of the division"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every data domain serves at least one business line."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:BusinessLine ;
+            owl:onProperty g:domainServes ] ;
+    g:damaKnowledgeArea "Data Architecture" .
+
+g:DataProduct a owl:Class ;
+    rdfs:label "Data product"@en ;
+    rdfs:comment "A published set of tables with one contract."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every data product is described by exactly one data contract."@en ;
+            owl:onClass g:DataContract ;
+            owl:onProperty g:describedBy ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "STD-05" ],
+        [ a owl:Restriction ;
+            rdfs:comment "Every data product makes at least one service level promise"@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:ServiceLevel ;
+            owl:onProperty g:promises ] ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:Field a owl:Class ;
+    rdfs:label "Published field"@en ;
+    rdfs:comment "One column of a data product."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every published field is bound to at least one business term."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:BusinessTerm ;
+            owl:onProperty g:boundTo ;
+            g:draftedFromRule "B239-03",
+                "STD-12" ],
+        [ a owl:Restriction ;
+            rdfs:comment "Every published field sits in exactly one table."@en ;
+            owl:onClass g:Table ;
+            owl:onProperty g:inTable ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ;
+    g:damaKnowledgeArea "Metadata Management" .
+
+g:OwnerRole a owl:Class ;
+    rdfs:label "Owner role"@en ;
+    rdfs:comment "A role that is accountable for a product"@en ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:Table a owl:Class ;
+    rdfs:label "Table"@en ;
+    rdfs:comment "A physical table of a data product"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every table is filled by at least one recorded load run."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:LoadRun ;
+            owl:onProperty g:loadedBy ] ;
+    g:damaKnowledgeArea "Data Storage and Operations" .
+
+g:BusinessTerm a owl:Class ;
+    rdfs:label "Business term"@en ;
+    rdfs:comment "A word the business uses"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every business term has exactly one owner role."@en ;
+            owl:onClass g:OwnerRole ;
+            owl:onProperty g:termOwnedBy ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "B239-01",
+                "STD-13" ],
+        [ a owl:Restriction ;
+            rdfs:comment "Every business term sits in exactly one data domain."@en ;
+            owl:onClass g:DataDomain ;
+            owl:onProperty g:termInDomain ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "STD-06" ] ;
+    g:damaKnowledgeArea "Metadata Management" .
+

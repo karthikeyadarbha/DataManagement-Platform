@@ -1,0 +1,1288 @@
+@prefix g: <https://example.org/governance#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/governance#product/customer-product> a g:DataProduct ;
+    rdfs:label "Customer product" ;
+    g:hasField <https://example.org/governance#field/client_360.currency>,
+        <https://example.org/governance#field/client_360.deposit_as_of_date>,
+        <https://example.org/governance#field/client_360.deposit_total>,
+        <https://example.org/governance#field/client_360.exposure_as_of_date>,
+        <https://example.org/governance#field/client_360.exposure_total>,
+        <https://example.org/governance#field/client_360.golden_id>,
+        <https://example.org/governance#field/client_360.load_id>,
+        <https://example.org/governance#field/client_360.load_time>,
+        <https://example.org/governance#field/client_360.personal_exposure_total>,
+        <https://example.org/governance#field/client_360.personal_loan_count>,
+        <https://example.org/governance#field/client_crosswalk.golden_id>,
+        <https://example.org/governance#field/client_crosswalk.load_id>,
+        <https://example.org/governance#field/client_crosswalk.load_time>,
+        <https://example.org/governance#field/client_crosswalk.local_client_id>,
+        <https://example.org/governance#field/client_crosswalk.source>,
+        <https://example.org/governance#field/client_crosswalk.valid_from>,
+        <https://example.org/governance#field/client_crosswalk.valid_to>,
+        <https://example.org/governance#field/golden_client.country>,
+        <https://example.org/governance#field/golden_client.golden_id>,
+        <https://example.org/governance#field/golden_client.legal_name>,
+        <https://example.org/governance#field/golden_client.lei>,
+        <https://example.org/governance#field/golden_client.load_id>,
+        <https://example.org/governance#field/golden_client.load_time>,
+        <https://example.org/governance#field/golden_client.registration_number>,
+        <https://example.org/governance#field/golden_client.status>,
+        <https://example.org/governance#field/golden_client.surviving_golden_id>,
+        <https://example.org/governance#field/golden_client.tax_id>,
+        <https://example.org/governance#field/match_decision.decided_at>,
+        <https://example.org/governance#field/match_decision.decided_by>,
+        <https://example.org/governance#field/match_decision.decision>,
+        <https://example.org/governance#field/match_decision.decision_id>,
+        <https://example.org/governance#field/match_decision.left_local_client_id>,
+        <https://example.org/governance#field/match_decision.left_source>,
+        <https://example.org/governance#field/match_decision.load_id>,
+        <https://example.org/governance#field/match_decision.load_time>,
+        <https://example.org/governance#field/match_decision.right_local_client_id>,
+        <https://example.org/governance#field/match_decision.right_source>,
+        <https://example.org/governance#field/match_decision.rule_used>,
+        <https://example.org/governance#field/match_decision.score> ;
+    g:productOwnedBy <https://example.org/governance#role/head-of-commercial-client-data> .
+
+<https://example.org/governance#rule/B239-01> a g:QualityRule ;
+    rdfs:label "B239-01: Every published field has a business owner role and an IT owner role." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-34> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-02> a g:QualityRule ;
+    rdfs:label "B239-02: Each source value is current and matches the definition of its term." ;
+    g:appliesTo <https://example.org/governance#field/golden_client.country>,
+        <https://example.org/governance#field/golden_client.legal_name>,
+        <https://example.org/governance#field/golden_client.tax_id> ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-34> ;
+    g:ruleOwnedBy <https://example.org/governance#role/head-of-commercial-client-data> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-03> a g:QualityRule ;
+    rdfs:label "B239-03: Every published business field links to one approved glossary term." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-37> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/B239-04> a g:QualityRule ;
+    rdfs:label "B239-04: Each real-world client has exactly one active Golden Customer ID, and it does not change between loads." ;
+    g:appliesTo <https://example.org/governance#field/golden_client.country>,
+        <https://example.org/governance#field/golden_client.golden_id>,
+        <https://example.org/governance#field/golden_client.tax_id> ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-33> ;
+    g:ruleOwnedBy <https://example.org/governance#role/head-of-client-operations> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-05> a g:QualityRule ;
+    rdfs:label "B239-05: Each load's exposure equals the source total per currency, and every difference is listed with a reason." ;
+    g:appliesTo <https://example.org/governance#field/client_360.currency>,
+        <https://example.org/governance#field/client_360.exposure_total> ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/footnote-17>,
+        <https://example.org/governance#clause/BCBS239/paragraph-36> ;
+    g:ruleOwnedBy <https://example.org/governance#role/head-of-commercial-lending> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-06> a g:QualityRule ;
+    rdfs:label "B239-06: Each published field names the one source it is taken from." ;
+    g:appliesTo <https://example.org/governance#field/golden_client.country>,
+        <https://example.org/governance#field/golden_client.legal_name>,
+        <https://example.org/governance#field/golden_client.lei> ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-36> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-07> a g:QualityRule ;
+    rdfs:label "B239-07: Every manual step that changes risk data is recorded and controlled." ;
+    g:appliesTo <https://example.org/governance#field/match_decision.decided_by>,
+        <https://example.org/governance#field/match_decision.decision> ;
+    g:check "person" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-36> ;
+    g:ruleOwnedBy <https://example.org/governance#role/head-of-client-operations> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-08> a g:QualityRule ;
+    rdfs:label "B239-08: Every quality check result is stored, and a failure opens an action with an owner." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-40> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/B239-09> a g:QualityRule ;
+    rdfs:label "B239-09: Each load records how much data is missing or unmatched, by source, and explains it." ;
+    g:appliesTo <https://example.org/governance#field/client_360.exposure_total>,
+        <https://example.org/governance#field/golden_client.tax_id> ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-43> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-10> a g:QualityRule ;
+    rdfs:label "B239-10: Client exposure includes material off-balance-sheet items, such as guarantees and trade instruments." ;
+    g:appliesTo <https://example.org/governance#field/client_360.exposure_total> ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-41> ;
+    g:ruleOwnedBy <https://example.org/governance#role/head-of-commercial-lending> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/B239-11> a g:QualityRule ;
+    rdfs:label "B239-11: The published product states how exposure is calculated." ;
+    g:appliesTo <https://example.org/governance#field/client_360.exposure_total>,
+        <https://example.org/governance#field/client_360.personal_exposure_total> ;
+    g:check "person" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-42> ;
+    g:ruleOwnedBy <https://example.org/governance#role/head-of-commercial-lending> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/B239-12> a g:QualityRule ;
+    rdfs:label "B239-12: Exposure per client is published by an agreed time and shows its as-of date." ;
+    g:appliesTo <https://example.org/governance#field/client_360.exposure_as_of_date>,
+        <https://example.org/governance#field/client_360.exposure_total> ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-44>,
+        <https://example.org/governance#clause/BCBS239/paragraph-46> ;
+    g:ruleOwnedBy <https://example.org/governance#role/head-of-commercial-lending> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-13> a g:QualityRule ;
+    rdfs:label "B239-13: Exposure can be totalled by country and by industry as of a chosen date." ;
+    g:appliesTo <https://example.org/governance#field/client_360.exposure_as_of_date>,
+        <https://example.org/governance#field/client_360.exposure_total>,
+        <https://example.org/governance#field/golden_client.country> ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-50> ;
+    g:ruleOwnedBy <https://example.org/governance#role/head-of-commercial-lending> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/B239-14> a g:QualityRule ;
+    rdfs:label "B239-14: Every manual match decision records who, when, the criteria used and the reason." ;
+    g:appliesTo <https://example.org/governance#field/match_decision.decided_at>,
+        <https://example.org/governance#field/match_decision.decided_by>,
+        <https://example.org/governance#field/match_decision.rule_used> ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-25> ;
+    g:ruleOwnedBy <https://example.org/governance#role/head-of-client-operations> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/B239-15> a g:QualityRule ;
+    rdfs:label "B239-15: Every validation rule is listed with its ID, logic, limit and owner." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-53> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-16> a g:QualityRule ;
+    rdfs:label "B239-16: Each load produces an exceptions report that a named role reviews." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-53> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/B239-17> a g:QualityRule ;
+    rdfs:label "B239-17: Every quality limit has a written reason and an owner who approved it." ;
+    g:check "person" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-56> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/B239-18> a g:QualityRule ;
+    rdfs:label "B239-18: Every risk data field is listed with a classification and a glossary term, in published and internal tables." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-67> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-19> a g:QualityRule ;
+    rdfs:label "B239-19: The product states what it does not cover." ;
+    g:appliesTo <https://example.org/governance#field/client_360.exposure_total> ;
+    g:check "person" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-30> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-20> a g:QualityRule ;
+    rdfs:label "B239-20: Each data process has an agreed service level, and confidentiality, integrity and availability policies apply to it." ;
+    g:check "person" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-27> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-21> a g:QualityRule ;
+    rdfs:label "B239-21: Tax ID and `RESTRICTED-PRIVATE-VIP` fields are masked for everyone without a role that may see them." ;
+    g:appliesTo <https://example.org/governance#field/golden_client.tax_id> ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/principle-11> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-protection-officer> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/B239-22> a g:QualityRule ;
+    rdfs:label "B239-22: Someone who did not build the pipeline or its checks validates them." ;
+    g:check "person" ;
+    g:citesClause <https://example.org/governance#clause/BCBS239/paragraph-29> ;
+    g:ruleOwnedBy <https://example.org/governance#role/head-of-compliance> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-01> a g:QualityRule ;
+    rdfs:label "SOP-01: A product's contract names a Business Data Owner, a Business Data Steward and a Technical Custodian before it goes to review." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-1> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/SOP-02> a g:QualityRule ;
+    rdfs:label "SOP-02: Every column holding sensitive or personal data has a classification tag." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-1> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/SOP-03> a g:QualityRule ;
+    rdfs:label "SOP-03: A passed conformance check opens a review for the assigned steward, who completes it within 3 business days." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-1> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/SOP-04> a g:QualityRule ;
+    rdfs:label "SOP-04: A product becomes CERTIFIED only after both steward and owner sign off; a failed check leaves it DRAFT with the reasons listed." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-1> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/SOP-05> a g:QualityRule ;
+    rdfs:label "SOP-05: A change to a term used in regulatory reporting needs Compliance to approve as well as the owner." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-2> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-06> a g:QualityRule ;
+    rdfs:label "SOP-06: Approving a changed term raises its version and notifies the owners of every downstream product." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-2> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/SOP-07> a g:QualityRule ;
+    rdfs:label "SOP-07: Each product's Trust Score is the weighted sum of its six dimension scores, with those weights." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-3> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-08> a g:QualityRule ;
+    rdfs:label "SOP-08: A Trust Score below 85% opens a P1 incident; 85% to below 95% opens a P2." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-3> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-09> a g:QualityRule ;
+    rdfs:label "SOP-09: Every incident is given one of four root causes: Legacy Source Defect, Pipeline Bug, Schema Drift or Reference Code Mismatch." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-3> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-10> a g:QualityRule ;
+    rdfs:label "SOP-10: An incident is closed by the system only after two clean runs in a row bring the score back above its threshold." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-3> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-11> a g:QualityRule ;
+    rdfs:label "SOP-11: An exception request must state the standard breached, the reason, the compensating controls and the date it will be fixed." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-4> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-12> a g:QualityRule ;
+    rdfs:label "SOP-12: An exception ends within 90 days if High Risk, within 180 days if Medium or Low." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-4> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-13> a g:QualityRule ;
+    rdfs:label "SOP-13: Business Data Owner approves a Medium or Low exception, the Executive Sponsor a High one at the Council, and both need Risk or Compliance sign-off." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-4> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-14> a g:QualityRule ;
+    rdfs:label "SOP-14: Every approved exception is in the exception register, shown on the product's label, and reminded 14 days before it expires." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-4> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-15> a g:QualityRule ;
+    rdfs:label "SOP-15: For a KPI and an as-of date the platform returns one bundle: the approved definition and owner on that date, the lineage, the quality history and exceptions then, and the access log." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-5> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/SOP-16> a g:QualityRule ;
+    rdfs:label "SOP-16: A product cannot go to steward review until its lineage hook and its quality telemetry hook are both configured." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-1> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-17> a g:QualityRule ;
+    rdfs:label "SOP-17: For any glossary term, the graph lists every downstream data product, dashboard, regulatory report and AI model linked to it." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-2> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/SOP-18> a g:QualityRule ;
+    rdfs:label "SOP-18: An exception request shows its blast radius: the fields, flows and downstream consumers the waived rule protects." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-4> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-19> a g:QualityRule ;
+    rdfs:label "SOP-19: The lineage map for a metric can be shown as it stood on a past date, with the flows and column mappings then in force." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-5> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-20> a g:QualityRule ;
+    rdfs:label "SOP-20: A quality incident on a field points, through lineage, to the upstream system where the fault lies and its custodian." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-3> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/STD-01> a g:QualityRule ;
+    rdfs:label "STD-01: Every data product and critical data element carries one of the five classification tags (PUBLIC, INTERNAL, CONFIDENTIAL-COMM, RESTRICTED-PRIVATE-VIP, MNPI-WALLED) before it is certified." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-4> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/STD-02> a g:QualityRule ;
+    rdfs:label "STD-02: A field tagged RESTRICTED-PRIVATE-VIP is masked by default, its access needs the Business Owner's approval, and every query on it is logged where it cannot be changed." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-4> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/STD-03> a g:QualityRule ;
+    rdfs:label "STD-03: Data tagged MNPI-WALLED is blocked to Private Wealth Advisory roles unless Compliance has approved a wall crossing." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-4> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/STD-04> a g:QualityRule ;
+    rdfs:label "STD-04: A Commercial role can see that a UBO exists for a borrower, never that person's Private Banking balances, notes or holdings." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-5> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/STD-05> a g:QualityRule ;
+    rdfs:label "STD-05: Every data product has an ODCS v3.x contract file in Git that passes its schema check." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-6> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "met" .
+
+<https://example.org/governance#rule/STD-06> a g:QualityRule ;
+    rdfs:label "STD-06: Every data product names one approved BIAN Service Domain." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-6> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/STD-07> a g:QualityRule ;
+    rdfs:label "STD-07: Every pipeline run of a data product emits an OpenLineage event, so column-level lineage stays current." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-6> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/STD-08> a g:QualityRule ;
+    rdfs:label "STD-08: Every physical table and API of a product binds to a concept of the thin-slice ontology." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-6> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/STD-09> a g:QualityRule ;
+    rdfs:label "STD-09: A dataset reaches an AI model or an agent only while it holds an active AI-CERTIFIED status." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-7> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/STD-10> a g:QualityRule ;
+    rdfs:label "STD-10: AI-CERTIFIED needs a rolling 30-day Trust Score of at least 95% and no open blocker incident." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-7> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/STD-11> a g:QualityRule ;
+    rdfs:label "STD-11: Before certification each product has an active Business Data Owner and a complete lineage trace to authoritative sources." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-7> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/STD-12> a g:QualityRule ;
+    rdfs:label "STD-12: Every business metric and join path uses only approved glossary definitions." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-7> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/STD-13> a g:QualityRule ;
+    rdfs:label "STD-13: The Business Data Owner approves a glossary term or KPI formula; the Data Management Lead and Stewards prepare it. A steward cannot approve their own submission." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-2> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/STD-14> a g:QualityRule ;
+    rdfs:label "STD-14: A dispute between divisions or a regulatory breach that is still open after 48 hours is escalated to the Chief Data Office." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-3> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/STD-15> a g:QualityRule ;
+    rdfs:label "STD-15: Every published field traces column by column to a source column of a sending system, not only table to table." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-6> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/STD-16> a g:QualityRule ;
+    rdfs:label "STD-16: Every lineage trace ends at a system marked authoritative for that data." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/STD-001/section-7> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#tag/MNPI-WALLED> a g:ClassificationTag ;
+    rdfs:label "MNPI-WALLED" .
+
+<https://example.org/governance#tag/PUBLIC> a g:ClassificationTag ;
+    rdfs:label "PUBLIC" .
+
+<https://example.org/governance#tag/RESTRICTED-PRIVATE-VIP> a g:ClassificationTag ;
+    rdfs:label "RESTRICTED-PRIVATE-VIP" .
+
+<https://example.org/governance#term/assets-under-management> a g:BusinessTerm ;
+    rdfs:label "Assets Under Management" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-private-banking> .
+
+<https://example.org/governance#term/available-undrawn-limit> a g:BusinessTerm ;
+    rdfs:label "Available Undrawn Limit" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
+
+<https://example.org/governance#term/bian-product-code> a g:BusinessTerm ;
+    rdfs:label "BIAN Product Code" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-product-management> .
+
+<https://example.org/governance#term/certification-status> a g:BusinessTerm ;
+    rdfs:label "Certification status" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/data-management-lead> .
+
+<https://example.org/governance#term/commercial-segment> a g:BusinessTerm ;
+    rdfs:label "Commercial segment" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-client-data> .
+
+<https://example.org/governance#term/covenant-compliance-status> a g:BusinessTerm ;
+    rdfs:label "Covenant Compliance Status" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-credit> .
+
+<https://example.org/governance#term/credit-limit> a g:BusinessTerm ;
+    rdfs:label "Credit limit" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
+
+<https://example.org/governance#term/current-account-balance> a g:BusinessTerm ;
+    rdfs:label "Current Account Balance" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-cash-management> .
+
+<https://example.org/governance#term/data-processing-consent> a g:BusinessTerm ;
+    rdfs:label "Data Processing Consent" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/data-protection-officer> .
+
+<https://example.org/governance#term/days-past-due> a g:BusinessTerm ;
+    rdfs:label "Days past due" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
+
+<https://example.org/governance#term/fx-rate> a g:BusinessTerm ;
+    rdfs:label "FX rate used for conversion" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/reference-data-steward> .
+
+<https://example.org/governance#term/holding> a g:BusinessTerm ;
+    rdfs:label "Holding" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/data-management-lead> .
+
+<https://example.org/governance#term/industry-code> a g:BusinessTerm ;
+    rdfs:label "Industry Classification" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-credit> .
+
+<https://example.org/governance#term/internal-risk-grade> a g:BusinessTerm ;
+    rdfs:label "Credit Risk Rating (PD)" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/chief-credit-officer> .
+
+<https://example.org/governance#term/kyc-verification-status> a g:BusinessTerm ;
+    rdfs:label "KYC / KYB Verification Status" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-financial-crime-kyc> .
+
+<https://example.org/governance#term/master-credit-facility-id> a g:BusinessTerm ;
+    rdfs:label "Master Credit Facility ID" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
+
+<https://example.org/governance#term/mnpi-wall-cross-indicator> a g:BusinessTerm ;
+    rdfs:label "MNPI Wall-Cross Indicator" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-compliance> .
+
+<https://example.org/governance#term/outstanding-loan-balance> a g:BusinessTerm ;
+    rdfs:label "Utilized Credit Balance" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
+
+<https://example.org/governance#term/parent-client> a g:BusinessTerm ;
+    rdfs:label "Parent Corporate Group ID" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-credit> .
+
+<https://example.org/governance#term/person> a g:BusinessTerm ;
+    rdfs:label "Person" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
+
+<https://example.org/governance#term/pledged-collateral-value> a g:BusinessTerm ;
+    rdfs:label "Pledged Collateral Value" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-collateral-management> .
+
+<https://example.org/governance#term/private-client-risk-appetite> a g:BusinessTerm ;
+    rdfs:label "Private Client Risk Appetite" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-private-wealth-advisory> .
+
+<https://example.org/governance#term/private-client-vip-flag> a g:BusinessTerm ;
+    rdfs:label "Private Client VIP Flag" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-private-banking> .
+
+<https://example.org/governance#term/product-trust-score> a g:BusinessTerm ;
+    rdfs:label "Product Trust Score" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/data-management-lead> .
+
+<https://example.org/governance#term/relationship-manager> a g:BusinessTerm ;
+    rdfs:label "Relationship Manager ID" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/division-sales-operations-lead> .
+
+<https://example.org/governance#term/total-committed-exposure> a g:BusinessTerm ;
+    rdfs:label "Total Committed Exposure" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-credit> .
+
+<https://example.org/governance#term/trade-exposure> a g:BusinessTerm ;
+    rdfs:label "Trade exposure" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-trade-finance> .
+
+<https://example.org/governance#term/trade-finance-lc-exposure> a g:BusinessTerm ;
+    rdfs:label "Trade Finance LC Exposure" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-trade-finance> .
+
+<https://example.org/governance#term/ultimate-beneficial-owner> a g:BusinessTerm ;
+    rdfs:label "Ultimate Beneficial Owner (UBO)" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-financial-crime-kyc> .
+
+<https://example.org/governance#clause/BCBS239/footnote-17> a g:Clause ;
+    rdfs:label "BCBS239/footnote-17" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-25> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-25" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-27> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-27" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-29> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-29" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-30> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-30" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-33> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-33" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-37> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-37" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-40> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-40" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-41> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-41" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-42> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-42" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-43> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-43" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-44> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-44" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-46> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-46" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-50> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-50" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-56> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-56" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-67> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-67" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/principle-11> a g:Clause ;
+    rdfs:label "BCBS239/principle-11" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/STD-001/section-2> a g:Clause ;
+    rdfs:label "STD-001/section-2" ;
+    g:inDocument <https://example.org/governance#document/STD-001> .
+
+<https://example.org/governance#clause/STD-001/section-3> a g:Clause ;
+    rdfs:label "STD-001/section-3" ;
+    g:inDocument <https://example.org/governance#document/STD-001> .
+
+<https://example.org/governance#clause/STD-001/section-5> a g:Clause ;
+    rdfs:label "STD-001/section-5" ;
+    g:inDocument <https://example.org/governance#document/STD-001> .
+
+<https://example.org/governance#field/client_360.deposit_as_of_date> a g:Field ;
+    rdfs:label "client_360.deposit_as_of_date" ;
+    g:boundTo <https://example.org/governance#term/deposit-as-of-date> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "The date the deposit figures describe. Empty where there are no deposits." ;
+    g:logicalType "date" ;
+    g:physicalType "date" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/client_360.deposit_total> a g:Field ;
+    rdfs:label "client_360.deposit_total" ;
+    g:boundTo <https://example.org/governance#term/deposit-balance> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "Total deposit balances. Whether term deposits and accrued interest count is not yet defined." ;
+    g:logicalType "integer" ;
+    g:physicalType "bigint" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.golden_id> a g:Field ;
+    rdfs:label "client_360.golden_id" ;
+    g:boundTo <https://example.org/governance#term/golden-customer-id> ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The client. Refers to golden_client." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.load_id> a g:Field ;
+    rdfs:label "client_360.load_id" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The load that produced this row." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.load_time> a g:Field ;
+    rdfs:label "client_360.load_time" ;
+    g:boundTo <https://example.org/governance#term/data-as-of-time> ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "When the published profile was last refreshed." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.personal_loan_count> a g:Field ;
+    rdfs:label "client_360.personal_loan_count" ;
+    g:boundTo <https://example.org/governance#term/personal-loan> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "The number of loans marked personal." ;
+    g:logicalType "integer" ;
+    g:physicalType "integer" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.golden_id> a g:Field ;
+    rdfs:label "client_crosswalk.golden_id" ;
+    g:boundTo <https://example.org/governance#term/counterparty-link> ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The client the record belongs to, including the trade counterparty link. Empty while unmatched." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/client_crosswalk.load_id> a g:Field ;
+    rdfs:label "client_crosswalk.load_id" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The load that produced this row." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.load_time> a g:Field ;
+    rdfs:label "client_crosswalk.load_time" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "When that load wrote this row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.local_client_id> a g:Field ;
+    rdfs:label "client_crosswalk.local_client_id" ;
+    g:boundTo <https://example.org/governance#term/source-client-record> ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The client's own number in that system." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.source> a g:Field ;
+    rdfs:label "client_crosswalk.source" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The system the client record came from: reference, lending, deposits or trade." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.valid_from> a g:Field ;
+    rdfs:label "client_crosswalk.valid_from" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "When this mapping began." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.valid_to> a g:Field ;
+    rdfs:label "client_crosswalk.valid_to" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "When this mapping was closed. Empty for the current row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/golden_client.load_id> a g:Field ;
+    rdfs:label "golden_client.load_id" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The load that produced this row." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.load_time> a g:Field ;
+    rdfs:label "golden_client.load_time" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "When that load wrote this row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.registration_number> a g:Field ;
+    rdfs:label "golden_client.registration_number" ;
+    g:boundTo <https://example.org/governance#term/registration-number> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "The official company registry number." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/golden_client.status> a g:Field ;
+    rdfs:label "golden_client.status" ;
+    g:boundTo <https://example.org/governance#term/client-status> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "Whether the client record is active, merged or closed." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.surviving_golden_id> a g:Field ;
+    rdfs:label "golden_client.surviving_golden_id" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "For a merged client, the ID that replaces it. Empty otherwise." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/match_decision.decision_id> a g:Field ;
+    rdfs:label "match_decision.decision_id" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The key of this decision." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.left_local_client_id> a g:Field ;
+    rdfs:label "match_decision.left_local_client_id" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The first client's own number in that system." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.left_source> a g:Field ;
+    rdfs:label "match_decision.left_source" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The system of the first client record in the pair." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.load_id> a g:Field ;
+    rdfs:label "match_decision.load_id" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The load that produced this row." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.load_time> a g:Field ;
+    rdfs:label "match_decision.load_time" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "When that load wrote this row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.right_local_client_id> a g:Field ;
+    rdfs:label "match_decision.right_local_client_id" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The second client's own number in that system." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.right_source> a g:Field ;
+    rdfs:label "match_decision.right_source" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The system of the second client record in the pair." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.score> a g:Field ;
+    rdfs:label "match_decision.score" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The match score, where the pass gives one." ;
+    g:logicalType "number" ;
+    g:physicalType "numeric" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#role/chief-credit-officer> a g:OwnerRole ;
+    rdfs:label "Chief Credit Officer" .
+
+<https://example.org/governance#role/division-sales-operations-lead> a g:OwnerRole ;
+    rdfs:label "Division Sales Operations Lead" .
+
+<https://example.org/governance#role/head-of-cash-management> a g:OwnerRole ;
+    rdfs:label "Head of Cash Management" .
+
+<https://example.org/governance#role/head-of-collateral-management> a g:OwnerRole ;
+    rdfs:label "Head of Collateral Management" .
+
+<https://example.org/governance#role/head-of-private-wealth-advisory> a g:OwnerRole ;
+    rdfs:label "Head of Private Wealth Advisory" .
+
+<https://example.org/governance#role/head-of-product-management> a g:OwnerRole ;
+    rdfs:label "Head of Product Management" .
+
+<https://example.org/governance#role/reference-data-steward> a g:OwnerRole ;
+    rdfs:label "Reference data steward" .
+
+<https://example.org/governance#term/client-status> a g:BusinessTerm ;
+    rdfs:label "Client status" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-client-data> .
+
+<https://example.org/governance#term/commercial-client> a g:BusinessTerm ;
+    rdfs:label "Commercial client" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-client-data> .
+
+<https://example.org/governance#term/counterparty-link> a g:BusinessTerm ;
+    rdfs:label "Counterparty link" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-trade-finance> .
+
+<https://example.org/governance#term/country-of-incorporation> a g:BusinessTerm ;
+    rdfs:label "Country of incorporation" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-client-data> .
+
+<https://example.org/governance#term/data-as-of-time> a g:BusinessTerm ;
+    rdfs:label "Data as-of time" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/data-management-lead> .
+
+<https://example.org/governance#term/deposit-as-of-date> a g:BusinessTerm ;
+    rdfs:label "Deposit as-of date" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-deposits> .
+
+<https://example.org/governance#term/deposit-balance> a g:BusinessTerm ;
+    rdfs:label "Deposit balance" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-deposits> .
+
+<https://example.org/governance#term/exposure> a g:BusinessTerm ;
+    rdfs:label "Exposure" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
+
+<https://example.org/governance#term/exposure-as-of-date> a g:BusinessTerm ;
+    rdfs:label "Exposure as-of date" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
+
+<https://example.org/governance#term/exposure-currency> a g:BusinessTerm ;
+    rdfs:label "Exposure currency" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
+
+<https://example.org/governance#term/legal-name> a g:BusinessTerm ;
+    rdfs:label "Corporate Legal Name" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-onboarding> .
+
+<https://example.org/governance#term/lei> a g:BusinessTerm ;
+    rdfs:label "Legal Entity Identifier (LEI)" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-onboarding> .
+
+<https://example.org/governance#term/registration-number> a g:BusinessTerm ;
+    rdfs:label "Registration number" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-client-data> .
+
+<https://example.org/governance#term/source-client-record> a g:BusinessTerm ;
+    rdfs:label "Source client record" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/data-management-lead> .
+
+<https://example.org/governance#term/tax-id> a g:BusinessTerm ;
+    rdfs:label "Tax Identification Number" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-client-operations> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-34> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-34" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-53> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-53" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/SOP-002/section-5> a g:Clause ;
+    rdfs:label "SOP-002/section-5" ;
+    g:inDocument <https://example.org/governance#document/SOP-002> .
+
+<https://example.org/governance#field/client_360.currency> a g:Field ;
+    rdfs:label "client_360.currency" ;
+    g:boundTo <https://example.org/governance#term/exposure-currency> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "ISO currency code of the amounts in this row." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.personal_exposure_total> a g:Field ;
+    rdfs:label "client_360.personal_exposure_total" ;
+    g:boundTo <https://example.org/governance#term/personal-loan> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "The part of exposure_total that comes from loans marked personal." ;
+    g:logicalType "integer" ;
+    g:physicalType "bigint" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.golden_id> a g:Field ;
+    rdfs:label "golden_client.golden_id" ;
+    g:boundTo <https://example.org/governance#term/commercial-client>,
+        <https://example.org/governance#term/golden-customer-id> ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The one ID for this client across all systems." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.lei> a g:Field ;
+    rdfs:label "golden_client.lei" ;
+    g:boundTo <https://example.org/governance#term/lei> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "The 20-character global company code, where the client holds one." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/match_decision.decided_at> a g:Field ;
+    rdfs:label "match_decision.decided_at" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "When the decision was made." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.decision> a g:Field ;
+    rdfs:label "match_decision.decision" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "One of auto_match, steward_match, steward_reject or no_match." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.rule_used> a g:Field ;
+    rdfs:label "match_decision.rule_used" ;
+    g:classifiedAs <https://example.org/governance#tag/INTERNAL> ;
+    g:description "The matching pass that decided." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#role/data-protection-officer> a g:OwnerRole ;
+    rdfs:label "Data Protection Officer" .
+
+<https://example.org/governance#role/head-of-commercial-onboarding> a g:OwnerRole ;
+    rdfs:label "Head of Commercial Onboarding" .
+
+<https://example.org/governance#role/head-of-compliance> a g:OwnerRole ;
+    rdfs:label "Head of Compliance" .
+
+<https://example.org/governance#role/head-of-deposits> a g:OwnerRole ;
+    rdfs:label "Head of deposits" .
+
+<https://example.org/governance#role/head-of-financial-crime-kyc> a g:OwnerRole ;
+    rdfs:label "Head of Financial Crime / KYC" .
+
+<https://example.org/governance#role/head-of-private-banking> a g:OwnerRole ;
+    rdfs:label "Head of Private Banking" .
+
+<https://example.org/governance#term/golden-customer-id> a g:BusinessTerm ;
+    rdfs:label "Golden Party ID" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-client-operations> .
+
+<https://example.org/governance#term/personal-loan> a g:BusinessTerm ;
+    rdfs:label "Personal loan" ;
+    g:status "proposed" ;
+    g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
+
+<https://example.org/governance#clause/BCBS239/paragraph-36> a g:Clause ;
+    rdfs:label "BCBS239/paragraph-36" ;
+    g:inDocument <https://example.org/governance#document/BCBS239> .
+
+<https://example.org/governance#clause/SOP-002/section-2> a g:Clause ;
+    rdfs:label "SOP-002/section-2" ;
+    g:inDocument <https://example.org/governance#document/SOP-002> .
+
+<https://example.org/governance#clause/STD-001/section-4> a g:Clause ;
+    rdfs:label "STD-001/section-4" ;
+    g:inDocument <https://example.org/governance#document/STD-001> .
+
+<https://example.org/governance#field/client_360.exposure_as_of_date> a g:Field ;
+    rdfs:label "client_360.exposure_as_of_date" ;
+    g:boundTo <https://example.org/governance#term/exposure-as-of-date> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "The date the lending figures describe. Empty where there is no lending." ;
+    g:logicalType "date" ;
+    g:physicalType "date" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/golden_client.legal_name> a g:Field ;
+    rdfs:label "golden_client.legal_name" ;
+    g:boundTo <https://example.org/governance#term/legal-name> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "The registered name of the client, chosen by the source priority order." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.decided_by> a g:Field ;
+    rdfs:label "match_decision.decided_by" ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "The rule engine or the named steward who decided." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#role/head-of-trade-finance> a g:OwnerRole ;
+    rdfs:label "Head of Trade Finance" .
+
+<https://example.org/governance#role/head-of-commercial-credit> a g:OwnerRole ;
+    rdfs:label "Head of Commercial Credit" .
+
+<https://example.org/governance#clause/SOP-002/section-1> a g:Clause ;
+    rdfs:label "SOP-002/section-1" ;
+    g:inDocument <https://example.org/governance#document/SOP-002> .
+
+<https://example.org/governance#clause/SOP-002/section-3> a g:Clause ;
+    rdfs:label "SOP-002/section-3" ;
+    g:inDocument <https://example.org/governance#document/SOP-002> .
+
+<https://example.org/governance#clause/SOP-002/section-4> a g:Clause ;
+    rdfs:label "SOP-002/section-4" ;
+    g:inDocument <https://example.org/governance#document/SOP-002> .
+
+<https://example.org/governance#clause/STD-001/section-6> a g:Clause ;
+    rdfs:label "STD-001/section-6" ;
+    g:inDocument <https://example.org/governance#document/STD-001> .
+
+<https://example.org/governance#clause/STD-001/section-7> a g:Clause ;
+    rdfs:label "STD-001/section-7" ;
+    g:inDocument <https://example.org/governance#document/STD-001> .
+
+<https://example.org/governance#document/SOP-002> a g:SourceDocument ;
+    rdfs:label "CPB-DG-SOP-002: BAU Data Stewardship Playbook & DQ Incident SOP" .
+
+<https://example.org/governance#field/golden_client.country> a g:Field ;
+    rdfs:label "golden_client.country" ;
+    g:boundTo <https://example.org/governance#term/country-of-incorporation> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "Country of incorporation, as a two-letter ISO code." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.tax_id> a g:Field ;
+    rdfs:label "golden_client.tax_id" ;
+    g:boundTo <https://example.org/governance#term/tax-id> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "Government-issued tax ID (EIN/PAN/TIN). Masked for general analysts; steward and audit roles see it." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#role/head-of-client-operations> a g:OwnerRole ;
+    rdfs:label "Head of Client Operations" .
+
+<https://example.org/governance#document/STD-001> a g:SourceDocument ;
+    rdfs:label "CPB-DG-STD-001: Data Governance Charter & Standards Addendum" .
+
+<https://example.org/governance#role/head-of-commercial-client-data> a g:OwnerRole ;
+    rdfs:label "Head of commercial client data" .
+
+<https://example.org/governance#field/client_360.exposure_total> a g:Field ;
+    rdfs:label "client_360.exposure_total" ;
+    g:boundTo <https://example.org/governance#term/exposure> ;
+    g:classifiedAs <https://example.org/governance#tag/CONFIDENTIAL-COMM> ;
+    g:description "Total lending exposure, personal loans included. Whether this is gross, net of provisions or includes undrawn limit is not yet defined (SM-6). Tagged CDE-014 (utilized credit balance), which does not mention personal loans." ;
+    g:logicalType "integer" ;
+    g:physicalType "bigint" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#tag/CONFIDENTIAL-COMM> a g:ClassificationTag ;
+    rdfs:label "CONFIDENTIAL-COMM" .
+
+<https://example.org/governance#role/head-of-commercial-lending> a g:OwnerRole ;
+    rdfs:label "Head of Commercial Lending" .
+
+<https://example.org/governance#document/BCBS239> a g:SourceDocument ;
+    rdfs:label "Principles for effective risk data aggregation and risk reporting" .
+
+<https://example.org/governance#tag/INTERNAL> a g:ClassificationTag ;
+    rdfs:label "INTERNAL" .
+
+<https://example.org/governance#role/data-management-lead> a g:OwnerRole ;
+    rdfs:label "Data Management Lead" .
+

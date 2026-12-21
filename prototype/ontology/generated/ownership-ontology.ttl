@@ -1,0 +1,134 @@
+@prefix g: <https://example.org/governance#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+g:appliesTo a owl:ObjectProperty ;
+    rdfs:label "applies to"@en ;
+    rdfs:domain g:QualityRule ;
+    rdfs:range g:Field .
+
+g:hasField a owl:ObjectProperty ;
+    rdfs:label "has field"@en ;
+    rdfs:domain g:DataProduct ;
+    rdfs:range g:Field .
+
+g:boundTo a owl:ObjectProperty ;
+    rdfs:label "bound to"@en ;
+    rdfs:domain g:Field ;
+    rdfs:range g:BusinessTerm .
+
+g:citesClause a owl:ObjectProperty ;
+    rdfs:label "cites"@en ;
+    rdfs:domain g:QualityRule ;
+    rdfs:range g:Clause .
+
+g:classifiedAs a owl:ObjectProperty ;
+    rdfs:label "classified as"@en ;
+    rdfs:domain g:Field ;
+    rdfs:range g:ClassificationTag .
+
+g:inDocument a owl:ObjectProperty ;
+    rdfs:label "is in"@en ;
+    rdfs:domain g:Clause ;
+    rdfs:range g:SourceDocument .
+
+g:productOwnedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    rdfs:domain g:DataProduct ;
+    rdfs:range g:OwnerRole .
+
+g:ruleOwnedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    rdfs:domain g:QualityRule ;
+    rdfs:range g:OwnerRole .
+
+g:termOwnedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    rdfs:domain g:BusinessTerm ;
+    rdfs:range g:OwnerRole .
+
+g:ClassificationTag a owl:Class ;
+    rdfs:label "Classification tag"@en ;
+    rdfs:comment "How sensitive a field is. One of the five tags in the standard."@en ;
+    g:damaKnowledgeArea "Data Security" .
+
+g:DataProduct a owl:Class ;
+    rdfs:label "Data product"@en ;
+    rdfs:comment "A published set of tables with one contract."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every data product has at least one owner role."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:OwnerRole ;
+            owl:onProperty g:productOwnedBy ;
+            g:draftedFromRule "B239-01",
+                "SOP-01",
+                "STD-11" ] ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:SourceDocument a owl:Class ;
+    rdfs:label "Source document"@en ;
+    rdfs:comment "A regulation"@en ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:BusinessTerm a owl:Class ;
+    rdfs:label "Business term"@en ;
+    rdfs:comment "A word the business uses"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every business term has exactly one owner role."@en ;
+            owl:onClass g:OwnerRole ;
+            owl:onProperty g:termOwnedBy ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "B239-01",
+                "STD-13" ] ;
+    g:damaKnowledgeArea "Metadata Management" .
+
+g:Clause a owl:Class ;
+    rdfs:label "Clause"@en ;
+    rdfs:comment "A numbered paragraph or section of a source document."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every clause belongs to exactly one source document."@en ;
+            owl:onClass g:SourceDocument ;
+            owl:onProperty g:inDocument ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:QualityRule a owl:Class ;
+    rdfs:label "Rule"@en ;
+    rdfs:comment "A proposed rule drafted from a clause"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every rule has exactly one owner role who approves it."@en ;
+            owl:onClass g:OwnerRole ;
+            owl:onProperty g:ruleOwnedBy ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            rdfs:comment "Every rule cites at least one clause of a source document."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:Clause ;
+            owl:onProperty g:citesClause ] ;
+    g:damaKnowledgeArea "Data Governance" .
+
+g:Field a owl:Class ;
+    rdfs:label "Published field"@en ;
+    rdfs:comment "One column of a data product."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every published field has exactly one classification tag."@en ;
+            owl:onClass g:ClassificationTag ;
+            owl:onProperty g:classifiedAs ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            g:draftedFromRule "SOP-02",
+                "STD-01" ],
+        [ a owl:Restriction ;
+            rdfs:comment "Every published field is bound to at least one business term."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:BusinessTerm ;
+            owl:onProperty g:boundTo ;
+            g:draftedFromRule "B239-03",
+                "STD-12" ] ;
+    g:damaKnowledgeArea "Metadata Management" .
+
+g:OwnerRole a owl:Class ;
+    rdfs:label "Owner role"@en ;
+    rdfs:comment "A role that is accountable for a product"@en ;
+    g:damaKnowledgeArea "Data Governance" .
+

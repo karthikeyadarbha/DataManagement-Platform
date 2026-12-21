@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ontology graph: Lineage</title>
+<style>
+:root { color-scheme: light dark; --line: #8886; --ink: #222; --bg: #fff; --open: #f59e0b; }
+@media (prefers-color-scheme: dark) { :root { --ink: #eee; --bg: #121212; } }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 1000px; margin: 0 auto; padding: 24px; color: var(--ink); background: var(--bg); }
+.note { background: #f59e0b26; padding: 8px 12px; border-radius: 6px; }
+svg { width: 100%; height: auto; margin: 12px 0; }
+polyline { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: .7; }
+.hollow { fill: var(--bg); stroke: var(--ink); } .solid { fill: var(--ink); }
+rect.box { fill: #2563eb1f; stroke: #2563eb; } rect.open { fill: #f59e0b26; stroke: var(--open); stroke-width: 2; }
+text { fill: var(--ink); } .name { text-anchor: middle; font-weight: 600; font-size: 15px; } .rel { font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
+.answer { font-size: 17px; }
+
+rect.empty { fill: none; stroke: #8888; stroke-width: 1.5; stroke-dasharray: 6 4; }
+rect.technical { fill: #16a34a1f; stroke: #16a34a; } rect.operational { fill: #9333ea1f; stroke: #9333ea; }
+rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; }
+.key span { display: inline-block; padding: 2px 10px; margin-right: 8px; border-radius: 6px; border: 1px solid; }
+.key .business { border-color: #2563eb; } .key .technical { border-color: #16a34a; } .key .operational { border-color: #9333ea; }
+.nav { font-size: 14px; }</style></head><body>
+<h1>Ontology graph: Lineage</h1>
+<p class="nav"><a href="governance.html">All areas</a> | <a href="ownership.html">Ownership, classification and rules</a> | <a href="metadata.html">Business, technical and operational metadata</a> | <b>Lineage</b> | <a href="quality.html">Data quality</a></p>
+<p class="note">Draft. Concepts and restrictions are proposals that no owner has approved. The restrictions are statements; the questions below are queries over what the contract, glossary, source register and rule registers hold today. A dashed box is a concept with nothing recorded yet. The DAMA-DMBOK area on each concept is the drafter's reading, not checked against the book.</p>
+<svg viewBox="0 0 960 596" role="img" aria-label="lineage">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="solid"/></marker></defs>
+<polyline points="820,86 820,350" marker-end="url(#arrow)"/>
+<text x="820" y="210" class="rel" text-anchor="middle">has field</text>
+<polyline points="380,218 240,218" marker-end="url(#arrow)"/>
+<text x="352" y="210" class="rel" text-anchor="middle">from</text>
+<polyline points="380,209 240,209" marker-end="url(#arrow)"/>
+<text x="268" y="201" class="rel" text-anchor="middle">to</text>
+<polyline points="480,350 480,246" marker-end="url(#arrow)"/>
+<text x="480" y="290" class="rel" text-anchor="middle">in flow</text>
+<polyline points="720,378 580,378" marker-end="url(#arrow)"/>
+<text x="650" y="370" class="rel" text-anchor="middle">fed by</text>
+<polyline points="140,190 140,86" marker-end="url(#arrow)"/>
+<text x="140" y="130" class="rel" text-anchor="middle">owned by</text>
+<polyline points="240,194 720,82" marker-end="url(#arrow)"/>
+<text x="480" y="130" class="rel" text-anchor="middle">publishes</text>
+<polyline points="380,378 240,378" marker-end="url(#arrow)"/>
+<text x="310" y="370" class="rel" text-anchor="middle">from column</text>
+<polyline points="140,350 140,246" marker-end="url(#arrow)"/>
+<text x="140" y="290" class="rel" text-anchor="middle">column of</text>
+<polyline points="580,58 720,58" marker-end="url(#arrow)"/>
+<text x="650" y="50" class="rel" text-anchor="middle">reads from</text>
+<polyline points="140,510 140,406" marker-end="url(#arrow)"/>
+<text x="140" y="450" class="rel" text-anchor="middle">traced to</text>
+<rect x="720" y="30" width="200" height="56" rx="8" class="box"/>
+<text x="820" y="64" class="name">Data product</text>
+<rect x="720" y="350" width="200" height="56" rx="8" class="box"/>
+<text x="820" y="384" class="name">Published field</text>
+<rect x="40" y="30" width="200" height="56" rx="8" class="box"/>
+<text x="140" y="64" class="name">Owner role</text>
+<rect x="40" y="190" width="200" height="56" rx="8" class="box"/>
+<text x="140" y="224" class="name">System</text>
+<rect x="380" y="190" width="200" height="56" rx="8" class="box"/>
+<text x="480" y="224" class="name">Data flow</text>
+<rect x="380" y="350" width="200" height="56" rx="8" class="box"/>
+<text x="480" y="384" class="name">Column mapping</text>
+<rect x="40" y="350" width="200" height="56" rx="8" class="box"/>
+<text x="140" y="384" class="name">Source column</text>
+<rect x="380" y="30" width="200" height="56" rx="8" class="empty"/>
+<text x="480" y="64" class="name">Downstream consumer</text>
+<rect x="40" y="510" width="200" height="56" rx="8" class="empty"/>
+<text x="140" y="544" class="name">Quality incident</text>
+</svg>
+<p>The graphs share one set of names. Loaded together they answer questions that cross areas, as some of those below do.</p>
+<h3>Which flows are held, and how well are they evidenced?</h3>
+<p class="answer">All 4 flows are only declared by a person; none is observed or confirmed from the data.</p>
+<table><tr><th>Flow</th><th>Evidence</th><th>Column mappings</th></tr>
+<tr><td>deposits to client360</td><td>declared</td><td>5</td></tr>
+<tr><td>lending to client360</td><td>declared</td><td>6</td></tr>
+<tr><td>reference to client360</td><td>declared</td><td>5</td></tr>
+<tr><td>trade to client360</td><td>declared</td><td>1</td></tr>
+</table>
+<h3>How is each published field made: copied, matched or calculated?</h3>
+<p class="answer">Matched columns only find the client; copied and calculated ones carry content.</p>
+<table><tr><th>Use</th><th>Column mappings</th></tr>
+<tr><td>copied</td><td>9</td></tr>
+<tr><td>calculated</td><td>4</td></tr>
+<tr><td>matched</td><td>4</td></tr>
+</table>
+<h3>Which published fields have no lineage at all?</h3>
+<p class="answer">28 fields are fed by no column mapping. STD-07 and STD-11 ask for complete lineage.</p>
+<table><tr><th>Field</th><th>Tag</th></tr>
+<tr><td>client_360.load_id</td><td>INTERNAL</td></tr>
+<tr><td>client_360.load_time</td><td>INTERNAL</td></tr>
+<tr><td>client_crosswalk.load_id</td><td>INTERNAL</td></tr>
+<tr><td>client_crosswalk.load_time</td><td>INTERNAL</td></tr>
+<tr><td>client_crosswalk.source</td><td>INTERNAL</td></tr>
+<tr><td>client_crosswalk.valid_from</td><td>INTERNAL</td></tr>
+<tr><td>client_crosswalk.valid_to</td><td>INTERNAL</td></tr>
+<tr><td>golden_client.load_id</td><td>INTERNAL</td></tr>
+<tr><td>golden_client.load_time</td><td>INTERNAL</td></tr>
+<tr><td>golden_client.surviving_golden_id</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.decided_at</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.decision</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.decision_id</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.left_local_client_id</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.left_source</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.load_id</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.load_time</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.right_local_client_id</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.right_source</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.rule_used</td><td>INTERNAL</td></tr>
+<tr><td>match_decision.score</td><td>INTERNAL</td></tr>
+<tr><td>client_360.deposit_as_of_date</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>client_360.exposure_as_of_date</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>client_360.personal_exposure_total</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>golden_client.lei</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>golden_client.registration_number</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>golden_client.status</td><td>CONFIDENTIAL-COMM</td></tr>
+<tr><td>match_decision.decided_by</td><td>CONFIDENTIAL-COMM</td></tr>
+</table>
+<h3>Which critical data elements have no lineage?</h3>
+<p class="answer">6 critical data elements have no lineage. These matter most to STD-11.</p>
+<table><tr><th>CDE</th><th>Field</th></tr>
+<tr><td>CDE-002</td><td>golden_client.lei</td></tr>
+<tr><td>CUS-CDE-05</td><td>golden_client.registration_number</td></tr>
+<tr><td>CUS-CDE-07</td><td>golden_client.status</td></tr>
+<tr><td>CUS-CDE-17</td><td>client_360.exposure_as_of_date</td></tr>
+<tr><td>CUS-CDE-19</td><td>client_360.deposit_as_of_date</td></tr>
+<tr><td>CUS-CDE-24</td><td>client_360.load_time</td></tr>
+</table>
+<h3>Which systems send nothing on?</h3>
+<p class="answer">These are the end points of the declared lineage.</p>
+<table><tr><th>System</th><th>Type</th><th>Owner role</th></tr>
+<tr><td>Client 360 product</td><td>data asset</td><td>Head of commercial client data</td></tr>
+</table>
+<p><b><a href="lineage-trace.html">Trace a field</a></b>: pick any published field and see where it comes from.</p>
+<h2>Which rules cover which part of the lineage area</h2>
+<p>A row with no rule is a part the three documents give no obligation for.</p>
+<table><tr><th>Part of the ontology</th><th>Rules</th><th>Where we are</th><th>Note</th></tr>
+<tr><td>System, and who owns it</td><td>STD-11</td><td>STD-11: partly</td><td>Owner role exists on every system in the register.</td></tr>
+<tr><td>System marked authoritative</td><td>STD-16</td><td>STD-16: not yet</td><td>Not in the ontology or the register: needs a new attribute.</td></tr>
+<tr><td>Data flow: sending and receiving system</td><td>STD-07, SOP-16</td><td>STD-07: not yet, SOP-16: not yet</td><td>STD-07 asks for an event on every run.</td></tr>
+<tr><td>Flow evidence (declared, observed, confirmed)</td><td>none</td><td>no rule</td><td>The documents define no evidence levels. STD-07 would make a flow observed.</td></tr>
+<tr><td>Flow frequency</td><td>none</td><td>no rule</td><td>The documents are silent.</td></tr>
+<tr><td>Flow start and end dates</td><td>SOP-19</td><td>SOP-19: not yet</td><td>Not in the ontology or the register: needs dates on a flow.</td></tr>
+<tr><td>Column mapping and its source column</td><td>STD-15, STD-07</td><td>STD-15: partly, STD-07: not yet</td><td></td></tr>
+<tr><td>How a column is used (copied, matched, calculated) and the calculation rule</td><td>none</td><td>no rule</td><td>The documents are silent. B239-05 covers one calculation.</td></tr>
+<tr><td>Published field fed by a mapping</td><td>STD-07, STD-11, STD-15</td><td>STD-07: not yet, STD-11: partly, STD-15: partly</td><td>The restriction the graph tests most.</td></tr>
+<tr><td>Downstream consumer (dashboard, report, AI model)</td><td>SOP-17, SOP-18</td><td>SOP-17: partly, SOP-18: not yet</td><td>New concept: the register holds none.</td></tr>
+<tr><td>Impact of a term change</td><td>SOP-17, SOP-06</td><td>SOP-17: partly, SOP-06: partly</td><td></td></tr>
+<tr><td>Blast radius of an exception</td><td>SOP-18</td><td>SOP-18: not yet</td><td>Needs consumers and an exception record.</td></tr>
+<tr><td>Lineage as of a past date</td><td>SOP-19, SOP-15</td><td>SOP-19: not yet, SOP-15: partly</td><td></td></tr>
+<tr><td>Quality incident traced to an upstream system</td><td>SOP-20</td><td>SOP-20: not yet</td><td>The ontology had no link from an incident to a source.</td></tr>
+</table>
+<h2>Restrictions</h2>
+<table><tr><th>Restriction, as proposed</th><th>Drafted rules that say the same</th></tr>
+<tr><td>Every data flow has exactly one sending system.</td><td>STD-07</td></tr>
+<tr><td>Every data flow has exactly one receiving system.</td><td>STD-07</td></tr>
+<tr><td>Every column mapping belongs to exactly one data flow.</td><td>STD-07</td></tr>
+<tr><td>Every published field is fed by at least one column mapping</td><td>STD-07, STD-11</td></tr>
+<tr><td>Every system has exactly one owner role.</td><td>STD-11</td></tr>
+<tr><td>Every column mapping starts at exactly one source column.</td><td>STD-15</td></tr>
+<tr><td>Every source column belongs to exactly one system.</td><td>STD-15</td></tr>
+<tr><td>Every downstream consumer reads at least one data product.</td><td>SOP-17</td></tr>
+<tr><td>Every quality incident on a field with lineage is traced to the source column</td><td>SOP-20</td></tr>
+</table>
+<h2>Concepts and DAMA knowledge areas</h2>
+<table><tr><th>Concept</th><th>DAMA-DMBOK area</th><th>Meaning</th></tr>
+<tr><td>Data product</td><td>Data Governance</td><td>A published set of tables with one contract.</td></tr>
+<tr><td>Published field</td><td>Metadata Management</td><td>One column of a data product.</td></tr>
+<tr><td>Owner role</td><td>Data Governance</td><td>A role that is accountable for a product</td></tr>
+<tr><td>System</td><td>Data Integration and Interoperability</td><td>An application</td></tr>
+<tr><td>Data flow</td><td>Data Integration and Interoperability</td><td>Data moving from one system to another</td></tr>
+<tr><td>Column mapping</td><td>Metadata Management</td><td>One source column feeding one published field</td></tr>
+<tr><td>Source column</td><td>Metadata Management</td><td>A column of a sending system that feeds a published field.</td></tr>
+<tr><td>Downstream consumer</td><td>Data Warehousing and Business Intelligence</td><td>A dashboard</td></tr>
+<tr><td>Quality incident</td><td>Data Quality</td><td>A quality failure that opened a ticket</td></tr>
+</table>
+</body></html>

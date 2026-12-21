@@ -1,0 +1,648 @@
+@prefix g: <https://example.org/governance#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/governance#role/chief-credit-officer> a g:OwnerRole ;
+    rdfs:label "Chief Credit Officer" .
+
+<https://example.org/governance#role/data-management-lead> a g:OwnerRole ;
+    rdfs:label "Data Management Lead" .
+
+<https://example.org/governance#role/data-protection-officer> a g:OwnerRole ;
+    rdfs:label "Data Protection Officer" .
+
+<https://example.org/governance#role/division-sales-operations-lead> a g:OwnerRole ;
+    rdfs:label "Division Sales Operations Lead" .
+
+<https://example.org/governance#role/head-of-cash-management> a g:OwnerRole ;
+    rdfs:label "Head of Cash Management" .
+
+<https://example.org/governance#role/head-of-client-operations> a g:OwnerRole ;
+    rdfs:label "Head of Client Operations" .
+
+<https://example.org/governance#role/head-of-collateral-management> a g:OwnerRole ;
+    rdfs:label "Head of Collateral Management" .
+
+<https://example.org/governance#role/head-of-commercial-credit> a g:OwnerRole ;
+    rdfs:label "Head of Commercial Credit" .
+
+<https://example.org/governance#role/head-of-commercial-onboarding> a g:OwnerRole ;
+    rdfs:label "Head of Commercial Onboarding" .
+
+<https://example.org/governance#role/head-of-compliance> a g:OwnerRole ;
+    rdfs:label "Head of Compliance" .
+
+<https://example.org/governance#role/head-of-financial-crime-kyc> a g:OwnerRole ;
+    rdfs:label "Head of Financial Crime / KYC" .
+
+<https://example.org/governance#role/head-of-private-banking> a g:OwnerRole ;
+    rdfs:label "Head of Private Banking" .
+
+<https://example.org/governance#role/head-of-private-wealth-advisory> a g:OwnerRole ;
+    rdfs:label "Head of Private Wealth Advisory" .
+
+<https://example.org/governance#role/head-of-product-management> a g:OwnerRole ;
+    rdfs:label "Head of Product Management" .
+
+<https://example.org/governance#column/deposits.account_id> a g:SourceColumn ;
+    rdfs:label "deposits.account_id" ;
+    g:columnOf <https://example.org/governance#system/deposits> .
+
+<https://example.org/governance#column/deposits.balance_amount> a g:SourceColumn ;
+    rdfs:label "deposits.balance_amount" ;
+    g:columnOf <https://example.org/governance#system/deposits> .
+
+<https://example.org/governance#column/deposits.currency> a g:SourceColumn ;
+    rdfs:label "deposits.currency" ;
+    g:columnOf <https://example.org/governance#system/deposits> .
+
+<https://example.org/governance#column/lending.currency> a g:SourceColumn ;
+    rdfs:label "lending.currency" ;
+    g:columnOf <https://example.org/governance#system/lending> .
+
+<https://example.org/governance#column/lending.exposure_amount> a g:SourceColumn ;
+    rdfs:label "lending.exposure_amount" ;
+    g:columnOf <https://example.org/governance#system/lending> .
+
+<https://example.org/governance#column/lending.lending_id> a g:SourceColumn ;
+    rdfs:label "lending.lending_id" ;
+    g:columnOf <https://example.org/governance#system/lending> .
+
+<https://example.org/governance#column/lending.product_type> a g:SourceColumn ;
+    rdfs:label "lending.product_type" ;
+    g:columnOf <https://example.org/governance#system/lending> .
+
+<https://example.org/governance#column/reference.country> a g:SourceColumn ;
+    rdfs:label "reference.country" ;
+    g:columnOf <https://example.org/governance#system/reference> .
+
+<https://example.org/governance#column/reference.legal_name> a g:SourceColumn ;
+    rdfs:label "reference.legal_name" ;
+    g:columnOf <https://example.org/governance#system/reference> .
+
+<https://example.org/governance#column/reference.reference_id> a g:SourceColumn ;
+    rdfs:label "reference.reference_id" ;
+    g:columnOf <https://example.org/governance#system/reference> .
+
+<https://example.org/governance#column/trade.trade_id> a g:SourceColumn ;
+    rdfs:label "trade.trade_id" ;
+    g:columnOf <https://example.org/governance#system/trade> .
+
+<https://example.org/governance#field/client_360.currency> a g:Field ;
+    rdfs:label "client_360.currency" ;
+    g:description "ISO currency code of the amounts in this row." ;
+    g:fedBy <https://example.org/governance#mapping/deposits-client360-05>,
+        <https://example.org/governance#mapping/lending-client360-05> ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.deposit_as_of_date> a g:Field ;
+    rdfs:label "client_360.deposit_as_of_date" ;
+    g:description "The date the deposit figures describe. Empty where there are no deposits." ;
+    g:logicalType "date" ;
+    g:physicalType "date" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/client_360.deposit_total> a g:Field ;
+    rdfs:label "client_360.deposit_total" ;
+    g:description "Total deposit balances. Whether term deposits and accrued interest count is not yet defined." ;
+    g:fedBy <https://example.org/governance#mapping/deposits-client360-04> ;
+    g:logicalType "integer" ;
+    g:physicalType "bigint" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.exposure_as_of_date> a g:Field ;
+    rdfs:label "client_360.exposure_as_of_date" ;
+    g:description "The date the lending figures describe. Empty where there is no lending." ;
+    g:logicalType "date" ;
+    g:physicalType "date" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/client_360.exposure_total> a g:Field ;
+    rdfs:label "client_360.exposure_total" ;
+    g:description "Total lending exposure, personal loans included. Whether this is gross, net of provisions or includes undrawn limit is not yet defined (SM-6). Tagged CDE-014 (utilized credit balance), which does not mention personal loans." ;
+    g:fedBy <https://example.org/governance#mapping/lending-client360-04> ;
+    g:logicalType "integer" ;
+    g:physicalType "bigint" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.golden_id> a g:Field ;
+    rdfs:label "client_360.golden_id" ;
+    g:description "The client. Refers to golden_client." ;
+    g:fedBy <https://example.org/governance#mapping/deposits-client360-03>,
+        <https://example.org/governance#mapping/lending-client360-03> ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.load_id> a g:Field ;
+    rdfs:label "client_360.load_id" ;
+    g:description "The load that produced this row." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.load_time> a g:Field ;
+    rdfs:label "client_360.load_time" ;
+    g:description "When the published profile was last refreshed." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.personal_exposure_total> a g:Field ;
+    rdfs:label "client_360.personal_exposure_total" ;
+    g:description "The part of exposure_total that comes from loans marked personal." ;
+    g:logicalType "integer" ;
+    g:physicalType "bigint" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.personal_loan_count> a g:Field ;
+    rdfs:label "client_360.personal_loan_count" ;
+    g:description "The number of loans marked personal." ;
+    g:fedBy <https://example.org/governance#mapping/lending-client360-06> ;
+    g:logicalType "integer" ;
+    g:physicalType "integer" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.golden_id> a g:Field ;
+    rdfs:label "client_crosswalk.golden_id" ;
+    g:description "The client the record belongs to, including the trade counterparty link. Empty while unmatched." ;
+    g:fedBy <https://example.org/governance#mapping/deposits-client360-02>,
+        <https://example.org/governance#mapping/lending-client360-02> ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/client_crosswalk.load_id> a g:Field ;
+    rdfs:label "client_crosswalk.load_id" ;
+    g:description "The load that produced this row." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.load_time> a g:Field ;
+    rdfs:label "client_crosswalk.load_time" ;
+    g:description "When that load wrote this row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.local_client_id> a g:Field ;
+    rdfs:label "client_crosswalk.local_client_id" ;
+    g:description "The client's own number in that system." ;
+    g:fedBy <https://example.org/governance#mapping/deposits-client360-01>,
+        <https://example.org/governance#mapping/lending-client360-01>,
+        <https://example.org/governance#mapping/reference-client360-01>,
+        <https://example.org/governance#mapping/trade-client360-01> ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.source> a g:Field ;
+    rdfs:label "client_crosswalk.source" ;
+    g:description "The system the client record came from: reference, lending, deposits or trade." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.valid_from> a g:Field ;
+    rdfs:label "client_crosswalk.valid_from" ;
+    g:description "When this mapping began." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_crosswalk.valid_to> a g:Field ;
+    rdfs:label "client_crosswalk.valid_to" ;
+    g:description "When this mapping was closed. Empty for the current row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/golden_client.country> a g:Field ;
+    rdfs:label "golden_client.country" ;
+    g:description "Country of incorporation, as a two-letter ISO code." ;
+    g:fedBy <https://example.org/governance#mapping/reference-client360-05> ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.golden_id> a g:Field ;
+    rdfs:label "golden_client.golden_id" ;
+    g:description "The one ID for this client across all systems." ;
+    g:fedBy <https://example.org/governance#mapping/reference-client360-03> ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.legal_name> a g:Field ;
+    rdfs:label "golden_client.legal_name" ;
+    g:description "The registered name of the client, chosen by the source priority order." ;
+    g:fedBy <https://example.org/governance#mapping/reference-client360-04> ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.lei> a g:Field ;
+    rdfs:label "golden_client.lei" ;
+    g:description "The 20-character global company code, where the client holds one." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/golden_client.load_id> a g:Field ;
+    rdfs:label "golden_client.load_id" ;
+    g:description "The load that produced this row." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.load_time> a g:Field ;
+    rdfs:label "golden_client.load_time" ;
+    g:description "When that load wrote this row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.registration_number> a g:Field ;
+    rdfs:label "golden_client.registration_number" ;
+    g:description "The official company registry number." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/golden_client.status> a g:Field ;
+    rdfs:label "golden_client.status" ;
+    g:description "Whether the client record is active, merged or closed." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.surviving_golden_id> a g:Field ;
+    rdfs:label "golden_client.surviving_golden_id" ;
+    g:description "For a merged client, the ID that replaces it. Empty otherwise." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/golden_client.tax_id> a g:Field ;
+    rdfs:label "golden_client.tax_id" ;
+    g:description "Government-issued tax ID (EIN/PAN/TIN). Masked for general analysts; steward and audit roles see it." ;
+    g:fedBy <https://example.org/governance#mapping/reference-client360-02> ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/match_decision.decided_at> a g:Field ;
+    rdfs:label "match_decision.decided_at" ;
+    g:description "When the decision was made." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.decided_by> a g:Field ;
+    rdfs:label "match_decision.decided_by" ;
+    g:description "The rule engine or the named steward who decided." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.decision> a g:Field ;
+    rdfs:label "match_decision.decision" ;
+    g:description "One of auto_match, steward_match, steward_reject or no_match." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.decision_id> a g:Field ;
+    rdfs:label "match_decision.decision_id" ;
+    g:description "The key of this decision." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.left_local_client_id> a g:Field ;
+    rdfs:label "match_decision.left_local_client_id" ;
+    g:description "The first client's own number in that system." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.left_source> a g:Field ;
+    rdfs:label "match_decision.left_source" ;
+    g:description "The system of the first client record in the pair." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.load_id> a g:Field ;
+    rdfs:label "match_decision.load_id" ;
+    g:description "The load that produced this row." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.load_time> a g:Field ;
+    rdfs:label "match_decision.load_time" ;
+    g:description "When that load wrote this row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.right_local_client_id> a g:Field ;
+    rdfs:label "match_decision.right_local_client_id" ;
+    g:description "The second client's own number in that system." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.right_source> a g:Field ;
+    rdfs:label "match_decision.right_source" ;
+    g:description "The system of the second client record in the pair." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.rule_used> a g:Field ;
+    rdfs:label "match_decision.rule_used" ;
+    g:description "The matching pass that decided." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.score> a g:Field ;
+    rdfs:label "match_decision.score" ;
+    g:description "The match score, where the pass gives one." ;
+    g:logicalType "number" ;
+    g:physicalType "numeric" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#flow/trade-client360> a g:DataFlow ;
+    rdfs:label "trade to client360" ;
+    g:evidence "declared" ;
+    g:flowFrom <https://example.org/governance#system/trade> ;
+    g:flowTo <https://example.org/governance#system/client360> ;
+    g:frequency "on demand" .
+
+<https://example.org/governance#mapping/deposits-client360-01> a g:ColumnMapping ;
+    rdfs:label "deposits.account_id into client_crosswalk.local_client_id" ;
+    g:fromColumn <https://example.org/governance#column/deposits.account_id> ;
+    g:inFlow <https://example.org/governance#flow/deposits-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#mapping/deposits-client360-02> a g:ColumnMapping ;
+    rdfs:label "deposits.tax_id into client_crosswalk.golden_id" ;
+    g:fromColumn <https://example.org/governance#column/deposits.tax_id> ;
+    g:inFlow <https://example.org/governance#flow/deposits-client360> ;
+    g:use "matched" .
+
+<https://example.org/governance#mapping/deposits-client360-03> a g:ColumnMapping ;
+    rdfs:label "deposits.tax_id into client_360.golden_id" ;
+    g:fromColumn <https://example.org/governance#column/deposits.tax_id> ;
+    g:inFlow <https://example.org/governance#flow/deposits-client360> ;
+    g:use "matched" .
+
+<https://example.org/governance#mapping/deposits-client360-04> a g:ColumnMapping ;
+    rdfs:label "deposits.balance_amount into client_360.deposit_total" ;
+    g:calculation "summed for each client and currency" ;
+    g:fromColumn <https://example.org/governance#column/deposits.balance_amount> ;
+    g:inFlow <https://example.org/governance#flow/deposits-client360> ;
+    g:use "calculated" .
+
+<https://example.org/governance#mapping/deposits-client360-05> a g:ColumnMapping ;
+    rdfs:label "deposits.currency into client_360.currency" ;
+    g:fromColumn <https://example.org/governance#column/deposits.currency> ;
+    g:inFlow <https://example.org/governance#flow/deposits-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#mapping/lending-client360-01> a g:ColumnMapping ;
+    rdfs:label "lending.lending_id into client_crosswalk.local_client_id" ;
+    g:fromColumn <https://example.org/governance#column/lending.lending_id> ;
+    g:inFlow <https://example.org/governance#flow/lending-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#mapping/lending-client360-02> a g:ColumnMapping ;
+    rdfs:label "lending.tax_id into client_crosswalk.golden_id" ;
+    g:fromColumn <https://example.org/governance#column/lending.tax_id> ;
+    g:inFlow <https://example.org/governance#flow/lending-client360> ;
+    g:use "matched" .
+
+<https://example.org/governance#mapping/lending-client360-03> a g:ColumnMapping ;
+    rdfs:label "lending.tax_id into client_360.golden_id" ;
+    g:fromColumn <https://example.org/governance#column/lending.tax_id> ;
+    g:inFlow <https://example.org/governance#flow/lending-client360> ;
+    g:use "matched" .
+
+<https://example.org/governance#mapping/lending-client360-04> a g:ColumnMapping ;
+    rdfs:label "lending.exposure_amount into client_360.exposure_total" ;
+    g:calculation "summed for each client and currency" ;
+    g:fromColumn <https://example.org/governance#column/lending.exposure_amount> ;
+    g:inFlow <https://example.org/governance#flow/lending-client360> ;
+    g:use "calculated" .
+
+<https://example.org/governance#mapping/lending-client360-05> a g:ColumnMapping ;
+    rdfs:label "lending.currency into client_360.currency" ;
+    g:fromColumn <https://example.org/governance#column/lending.currency> ;
+    g:inFlow <https://example.org/governance#flow/lending-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#mapping/lending-client360-06> a g:ColumnMapping ;
+    rdfs:label "lending.product_type into client_360.personal_loan_count" ;
+    g:calculation "rows marked personal are counted" ;
+    g:fromColumn <https://example.org/governance#column/lending.product_type> ;
+    g:inFlow <https://example.org/governance#flow/lending-client360> ;
+    g:use "calculated" .
+
+<https://example.org/governance#mapping/reference-client360-01> a g:ColumnMapping ;
+    rdfs:label "reference.reference_id into client_crosswalk.local_client_id" ;
+    g:fromColumn <https://example.org/governance#column/reference.reference_id> ;
+    g:inFlow <https://example.org/governance#flow/reference-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#mapping/reference-client360-02> a g:ColumnMapping ;
+    rdfs:label "reference.tax_id into golden_client.tax_id" ;
+    g:fromColumn <https://example.org/governance#column/reference.tax_id> ;
+    g:inFlow <https://example.org/governance#flow/reference-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#mapping/reference-client360-03> a g:ColumnMapping ;
+    rdfs:label "reference.tax_id into golden_client.golden_id" ;
+    g:calculation "one ID for each different Tax ID" ;
+    g:fromColumn <https://example.org/governance#column/reference.tax_id> ;
+    g:inFlow <https://example.org/governance#flow/reference-client360> ;
+    g:use "calculated" .
+
+<https://example.org/governance#mapping/reference-client360-04> a g:ColumnMapping ;
+    rdfs:label "reference.legal_name into golden_client.legal_name" ;
+    g:fromColumn <https://example.org/governance#column/reference.legal_name> ;
+    g:inFlow <https://example.org/governance#flow/reference-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#mapping/reference-client360-05> a g:ColumnMapping ;
+    rdfs:label "reference.country into golden_client.country" ;
+    g:fromColumn <https://example.org/governance#column/reference.country> ;
+    g:inFlow <https://example.org/governance#flow/reference-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#mapping/trade-client360-01> a g:ColumnMapping ;
+    rdfs:label "trade.trade_id into client_crosswalk.local_client_id" ;
+    g:fromColumn <https://example.org/governance#column/trade.trade_id> ;
+    g:inFlow <https://example.org/governance#flow/trade-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#product/customer-product> a g:DataProduct ;
+    rdfs:label "Customer product" ;
+    g:hasField <https://example.org/governance#field/client_360.currency>,
+        <https://example.org/governance#field/client_360.deposit_as_of_date>,
+        <https://example.org/governance#field/client_360.deposit_total>,
+        <https://example.org/governance#field/client_360.exposure_as_of_date>,
+        <https://example.org/governance#field/client_360.exposure_total>,
+        <https://example.org/governance#field/client_360.golden_id>,
+        <https://example.org/governance#field/client_360.load_id>,
+        <https://example.org/governance#field/client_360.load_time>,
+        <https://example.org/governance#field/client_360.personal_exposure_total>,
+        <https://example.org/governance#field/client_360.personal_loan_count>,
+        <https://example.org/governance#field/client_crosswalk.golden_id>,
+        <https://example.org/governance#field/client_crosswalk.load_id>,
+        <https://example.org/governance#field/client_crosswalk.load_time>,
+        <https://example.org/governance#field/client_crosswalk.local_client_id>,
+        <https://example.org/governance#field/client_crosswalk.source>,
+        <https://example.org/governance#field/client_crosswalk.valid_from>,
+        <https://example.org/governance#field/client_crosswalk.valid_to>,
+        <https://example.org/governance#field/golden_client.country>,
+        <https://example.org/governance#field/golden_client.golden_id>,
+        <https://example.org/governance#field/golden_client.legal_name>,
+        <https://example.org/governance#field/golden_client.lei>,
+        <https://example.org/governance#field/golden_client.load_id>,
+        <https://example.org/governance#field/golden_client.load_time>,
+        <https://example.org/governance#field/golden_client.registration_number>,
+        <https://example.org/governance#field/golden_client.status>,
+        <https://example.org/governance#field/golden_client.surviving_golden_id>,
+        <https://example.org/governance#field/golden_client.tax_id>,
+        <https://example.org/governance#field/match_decision.decided_at>,
+        <https://example.org/governance#field/match_decision.decided_by>,
+        <https://example.org/governance#field/match_decision.decision>,
+        <https://example.org/governance#field/match_decision.decision_id>,
+        <https://example.org/governance#field/match_decision.left_local_client_id>,
+        <https://example.org/governance#field/match_decision.left_source>,
+        <https://example.org/governance#field/match_decision.load_id>,
+        <https://example.org/governance#field/match_decision.load_time>,
+        <https://example.org/governance#field/match_decision.right_local_client_id>,
+        <https://example.org/governance#field/match_decision.right_source>,
+        <https://example.org/governance#field/match_decision.rule_used>,
+        <https://example.org/governance#field/match_decision.score> .
+
+<https://example.org/governance#role/head-of-commercial-client-data> a g:OwnerRole ;
+    rdfs:label "Head of commercial client data" .
+
+<https://example.org/governance#role/head-of-commercial-lending> a g:OwnerRole ;
+    rdfs:label "Head of Commercial Lending" .
+
+<https://example.org/governance#role/head-of-deposits> a g:OwnerRole ;
+    rdfs:label "Head of deposits" .
+
+<https://example.org/governance#role/head-of-trade-finance> a g:OwnerRole ;
+    rdfs:label "Head of Trade Finance" .
+
+<https://example.org/governance#role/reference-data-steward> a g:OwnerRole ;
+    rdfs:label "Reference data steward" .
+
+<https://example.org/governance#column/deposits.tax_id> a g:SourceColumn ;
+    rdfs:label "deposits.tax_id" ;
+    g:columnOf <https://example.org/governance#system/deposits> .
+
+<https://example.org/governance#column/lending.tax_id> a g:SourceColumn ;
+    rdfs:label "lending.tax_id" ;
+    g:columnOf <https://example.org/governance#system/lending> .
+
+<https://example.org/governance#column/reference.tax_id> a g:SourceColumn ;
+    rdfs:label "reference.tax_id" ;
+    g:columnOf <https://example.org/governance#system/reference> .
+
+<https://example.org/governance#system/trade> a g:System ;
+    rdfs:label "Trade system" ;
+    g:systemOwnedBy <https://example.org/governance#role/head-of-trade-finance> ;
+    g:systemType "application" .
+
+<https://example.org/governance#system/client360> a g:System ;
+    rdfs:label "Client 360 product" ;
+    g:publishes <https://example.org/governance#product/customer-product> ;
+    g:systemOwnedBy <https://example.org/governance#role/head-of-commercial-client-data> ;
+    g:systemType "data asset" .
+
+<https://example.org/governance#flow/deposits-client360> a g:DataFlow ;
+    rdfs:label "deposits to client360" ;
+    g:evidence "declared" ;
+    g:flowFrom <https://example.org/governance#system/deposits> ;
+    g:flowTo <https://example.org/governance#system/client360> ;
+    g:frequency "on demand" .
+
+<https://example.org/governance#flow/reference-client360> a g:DataFlow ;
+    rdfs:label "reference to client360" ;
+    g:evidence "declared" ;
+    g:flowFrom <https://example.org/governance#system/reference> ;
+    g:flowTo <https://example.org/governance#system/client360> ;
+    g:frequency "on demand" .
+
+<https://example.org/governance#system/deposits> a g:System ;
+    rdfs:label "Deposit system" ;
+    g:systemOwnedBy <https://example.org/governance#role/head-of-deposits> ;
+    g:systemType "application" .
+
+<https://example.org/governance#system/reference> a g:System ;
+    rdfs:label "Client reference extract" ;
+    g:systemOwnedBy <https://example.org/governance#role/reference-data-steward> ;
+    g:systemType "data asset" .
+
+<https://example.org/governance#flow/lending-client360> a g:DataFlow ;
+    rdfs:label "lending to client360" ;
+    g:evidence "declared" ;
+    g:flowFrom <https://example.org/governance#system/lending> ;
+    g:flowTo <https://example.org/governance#system/client360> ;
+    g:frequency "on demand" .
+
+<https://example.org/governance#system/lending> a g:System ;
+    rdfs:label "Lending system" ;
+    g:systemOwnedBy <https://example.org/governance#role/head-of-commercial-lending> ;
+    g:systemType "application" .
+

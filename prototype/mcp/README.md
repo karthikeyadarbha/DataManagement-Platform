@@ -66,7 +66,7 @@ Every tool call is written to `logs/calls.jsonl`.
 
 Put public or made-up documents in [../sharepoint/](../sharepoint/README.md) and list them in its register. Search combines words and meaning, using `nomic-embed-text` on this Mac. The index is kept in `index/` and rebuilt when a file changes.
 
-**Search misses things.** Using the 22 rules drafted from BCBS 239 as questions, the quoted passage was among the six returned for about 15. Do not treat "not found", or a short answer, as proof that a document says nothing.
+**Search misses things.** Using the 22 rules drafted from BCBS 239 as questions, the quoted passage was among the six returned for 10, or 14 when only BCBS 239 was searched (measured 2026-12-20 with four documents). Splitting BCBS 239 by clause made little difference: see [../okf/results.md](../okf/results.md). Do not treat "not found", or a short answer, as proof that a document says nothing.
 
 ## Test
 

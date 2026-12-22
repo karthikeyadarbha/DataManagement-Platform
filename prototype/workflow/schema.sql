@@ -138,3 +138,32 @@ ALTER TABLE items ADD COLUMN IF NOT EXISTS approved_element TEXT;
 -- Flows between systems are reviewed as items too. The columns they carry:
 ALTER TABLE items ADD COLUMN IF NOT EXISTS flow JSONB;
 ALTER TABLE items ADD COLUMN IF NOT EXISTS approved_flow JSONB;
+
+-- Null counts of register-CDE attributes, one row per attribute for each run of the
+-- checks. Added to, never changed. The last row of an attribute is what the next run
+-- compares with.
+CREATE TABLE IF NOT EXISTS quality_measures (
+  id SERIAL PRIMARY KEY,
+  measured_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  attribute TEXT NOT NULL,
+  rows_total BIGINT NOT NULL CHECK (rows_total >= 0),
+  nulls BIGINT NOT NULL CHECK (nulls >= 0 AND nulls <= rows_total)
+);
+CREATE INDEX IF NOT EXISTS quality_measures_attribute ON quality_measures (attribute, id DESC);
+
+-- Data quality incidents opened by a check that counts. At most one is open for a rule
+-- and attribute, which the database enforces. Closing one is a person's act (manage.py).
+CREATE TABLE IF NOT EXISTS dq_incidents (
+  id SERIAL PRIMARY KEY,
+  opened_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  rule_id TEXT NOT NULL,
+  attribute TEXT NOT NULL,
+  severity TEXT NOT NULL CHECK (severity IN ('P1', 'P2', 'P3')),
+  detail TEXT NOT NULL,
+  state TEXT NOT NULL DEFAULT 'open' CHECK (state IN ('open', 'closed')),
+  closed_at TIMESTAMPTZ,
+  closed_by TEXT,
+  closing_note TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_open_incident
+  ON dq_incidents (rule_id, attribute) WHERE state = 'open';

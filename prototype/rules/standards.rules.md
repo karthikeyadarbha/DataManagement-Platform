@@ -6,7 +6,7 @@ Sources: CPB-DG-STD-001: Data Governance Charter & Standards Addendum, version 1
 
 Both documents are drafts, and the changes they propose are not approved. A rule built on a changed line says so.
 
-44 rules. Today: met 1, partly 16, not yet 27.
+44 rules. Today: met 1, partly 18, not yet 25.
 
 | Rule | What it requires | Check | Today |
 | --- | --- | --- | --- |
@@ -46,13 +46,13 @@ Both documents are drafts, and the changes they propose are not approved. A rule
 | SOP-18 | An exception request shows its blast radius: the fields, flows and downstream consumers the waived rule protects. | partly | not yet |
 | SOP-19 | The lineage map for a metric can be shown as it stood on a past date, with the flows and column mappings then in force. | partly | not yet |
 | SOP-20 | A quality incident on a field points, through lineage, to the upstream system where the fault lies and its custodian. | partly | not yet |
-| ART-01 | A required attribute that carries a register CDE has a not-null completeness check at severity BLOCKER. | automatic | not yet |
+| ART-01 | A required attribute that carries a register CDE has a not-null completeness check at severity BLOCKER. | automatic | partly |
 | ART-02 | A product has at least one completeness or validity check at severity BLOCKER before it can be certified. | automatic | not yet |
 | ART-03 | Every attribute that carries a CDE ID has a classification tag that is one of the five. | automatic | partly |
 | ART-04 | A legal entity identifier is 20 characters and follows ISO 17442. | automatic | not yet |
 | ART-05 | A Golden Party ID identifies one client and is not shared with another. | automatic | partly |
 | ART-06 | A tax ID follows a government-issued format (EIN, PAN or TIN). | partly | partly |
-| SOP-21 | The null rate of every register CDE attribute is watched; a rise of more than 2% opens a P1 incident. | automatic | not yet |
+| SOP-21 | The null rate of every register CDE attribute is watched; a rise of more than 2% opens a P1 incident. | automatic | partly |
 | SOP-22 | Each table is loaded by the next day; a missed load opens a P2 incident. The load time attribute carries the check. | automatic | partly |
 
 ## STD-01. Every data product and critical data element carries one of the five classification tags (PUBLIC, INTERNAL, CONFIDENTIAL-COMM, RESTRICTED-PRIVATE-VIP, MNPI-WALLED) before it is certified.
@@ -503,7 +503,7 @@ Both documents are drafts, and the changes they propose are not approved. A rule
 - **Check:** automatic
 - **Passes:** golden_client.golden_id has a check that nullValues must be 0, at severity BLOCKER.
 - **Fails:** A required CDE attribute with no not-null check, or with a check that has no severity.
-- **Today (not yet):** The contract's checks carry no severity. The only attribute-level completeness check is on tax_id, which is not required.
+- **Today (partly):** checks.py runs a not-null check (BLOCKER) on every required register-CDE attribute of the published tables, in the database. It runs only once this rule is approved. It does not stop a load, and the contract file does not yet list the check.
 - **To settle:** The template shows the check on one attribute and marks it proposed. The register does not say it applies to every CDE attribute.
 - **Steward:** agree / change / reject:
 
@@ -575,8 +575,8 @@ Both documents are drafts, and the changes they propose are not approved. A rule
 - **Check:** automatic
 - **Passes:** Null rate of tax_id goes from 3% to 4%: no incident.
 - **Fails:** Null rate goes from 3% to 6% with no P1 opened.
-- **Today (not yet):** B239-09 records missing and unmatched data by source for each load. Nothing tracks a null rate per attribute or opens an incident.
-- **To settle:** 2% of what: a rise in percentage points, or a relative rise? Over which period?
+- **Today (partly):** checks.py measures the null rate of every register-CDE attribute in the database, compares it with the last recorded load and opens one P1 incident per attribute that rose by more than 2 percentage points. It runs only once this rule is approved. The first load only records a baseline.
+- **To settle:** 2% of what: a rise in percentage points, or a relative rise? Over which period? The check reads it as percentage points since the last load, because the rule's own examples (3% to 4% passes, 3% to 6% fails) only hold that way. The regulatory or MNPI trigger is not tested.
 - **Steward:** agree / change / reject:
 
 ## SOP-22. Each table is loaded by the next day; a missed load opens a P2 incident. The load time attribute carries the check.

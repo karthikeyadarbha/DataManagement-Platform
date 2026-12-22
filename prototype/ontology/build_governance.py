@@ -28,6 +28,7 @@ from rdflib.namespace import OWL, RDF, RDFS, XSD
 import build_ontology as bo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "model"))
+import quality_coverage  # noqa: E402
 from quality_coverage import (DIMENSION_ALIASES, SCOPE_KEYS, field_facts,  # noqa: E402
                               resolve_scope)
 
@@ -55,8 +56,7 @@ def load_inputs():
 
 def program_checks():
     """The IDs of the rules that ../checks/checks.py can run, read without running it."""
-    text = (HERE.parent / "checks" / "checks.py").read_text(encoding="utf-8")
-    return sorted(set(re.findall(r'^    "(B239-\d+)": \(', text, re.M)))
+    return quality_coverage.program_checks(HERE.parent / "checks" / "checks.py")
 
 
 def slug(text):

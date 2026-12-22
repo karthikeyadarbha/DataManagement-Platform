@@ -16,4 +16,20 @@
   </tr>
   {% else %}<tr><td colspan="4">No check has been run.</td></tr>{% endfor %}
 </table>
+
+<h2>Data quality incidents</h2>
+<p>A check that counts opens one incident for each attribute that breaches its rule, and never a second while one is open. Closing an incident is a person's act, with a note, done by the portal's administrator (<code>manage.py close-incident</code>). A trial run opens none.</p>
+<table>
+  <tr><th>No.</th><th>Severity</th><th>Rule</th><th>Attribute</th><th>Opened</th><th>State</th><th>What was found</th></tr>
+  {% for i in incidents %}
+  <tr>
+    <td>{{ i.id }}</td><td><b>{{ i.severity }}</b></td>
+    <td><a href="{{ url_for('show_item', item_id='rule:' ~ i.rule_id) }}">{{ i.rule_id }}</a></td>
+    <td><code>{{ i.attribute }}</code></td>
+    <td>{{ i.opened_at.strftime('%d %b %H:%M') }} UTC</td>
+    <td>{{ i.state }}{% if i.state == 'closed' %}<br><small>{{ i.closed_by }}: {{ i.closing_note }}</small>{% endif %}</td>
+    <td>{{ i.detail }}</td>
+  </tr>
+  {% else %}<tr><td colspan="7">No incident has been opened.</td></tr>{% endfor %}
+</table>
 {% endblock %}

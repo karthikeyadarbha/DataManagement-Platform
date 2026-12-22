@@ -137,6 +137,8 @@ A real user: `docker compose run --rm init python manage.py add-user NAME --role
 
 Proposed owner roles are in [../model/customer.owners.yaml](../model/customer.owners.yaml). No one has confirmed them. Send new or changed drafts to the portal with the `sync` command below.
 
+**Check results** also lists data quality incidents. A check that counts opens one incident per attribute that breaches its rule (never a second while one is open). A person closes it, with a note, through `docker compose run --rm init python manage.py close-incident NUMBER --by NAME --note "why"`, and the closing is logged.
+
 ## Sources
 
 **Sources** shows the source register, what the last scan of each system found, and which critical data element each column is drafted or approved to hold. Run the scan and the drafting from [../assessment/](../assessment/README.md). Mappings are reviewed under **Review**, like concepts and rules. **Gap report** lists which systems hold each critical data element, from approved mappings only. **Lineage** shows which system feeds which, with the business term on each published field. **Quality** sets every published attribute against the six quality dimensions: what the drafted rules ask of it, and which check tests it (see [../rules/quality-strategy.md](../rules/quality-strategy.md)). Flows are declared in the register, then checked by a steward and approved by the sending system's owner under **Review**.

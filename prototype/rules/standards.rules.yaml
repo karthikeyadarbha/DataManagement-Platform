@@ -455,7 +455,7 @@ rules:
     pass: "golden_client.golden_id has a check that nullValues must be 0, at severity BLOCKER."
     fail: "A required CDE attribute with no not-null check, or with a check that has no severity."
     quality: {dimension: completeness, severity: BLOCKER, scope: {cde: register, required: true}}
-    today: {state: not yet, detail: "The contract's checks carry no severity. The only attribute-level completeness check is on tax_id, which is not required."}
+    today: {state: partly, detail: "checks.py runs a not-null check (BLOCKER) on every required register-CDE attribute of the published tables, in the database. It runs only once this rule is approved. It does not stop a load, and the contract file does not yet list the check."}
     unclear: "The template shows the check on one attribute and marks it proposed. The register does not say it applies to every CDE attribute."
 
   - id: ART-02
@@ -527,8 +527,8 @@ rules:
     pass: "Null rate of tax_id goes from 3% to 4%: no incident."
     fail: "Null rate goes from 3% to 6% with no P1 opened."
     quality: {dimension: completeness, severity: P1, scope: {cde: register}}
-    today: {state: not yet, detail: "B239-09 records missing and unmatched data by source for each load. Nothing tracks a null rate per attribute or opens an incident."}
-    unclear: "2% of what: a rise in percentage points, or a relative rise? Over which period?"
+    today: {state: partly, detail: "checks.py measures the null rate of every register-CDE attribute in the database, compares it with the last recorded load and opens one P1 incident per attribute that rose by more than 2 percentage points. It runs only once this rule is approved. The first load only records a baseline."}
+    unclear: "2% of what: a rise in percentage points, or a relative rise? Over which period? The check reads it as percentage points since the last load, because the rule's own examples (3% to 4% passes, 3% to 6% fails) only hold that way. The regulatory or MNPI trigger is not tested."
 
   - id: SOP-22
     where: {doc: SOP-002, section: 3}

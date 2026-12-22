@@ -56,7 +56,7 @@ def resolve_scope(scope, facts):
 def program_checks(checks_path):
     """IDs of the rules checks.py can run, read without running it."""
     text = Path(checks_path).read_text(encoding="utf-8")
-    return sorted(set(re.findall(r'^    "(B239-\d+)": \(', text, re.M)))
+    return sorted(set(re.findall(r'^    "([A-Z0-9]+-\d+)": \(', text, re.M)))
 
 
 def read_rules(rules_dir):

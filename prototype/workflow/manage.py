@@ -55,9 +55,11 @@ GRANT SELECT ON users, questions TO workflow_app;
 GRANT SELECT, UPDATE ON terms TO workflow_app;
 GRANT SELECT, INSERT, UPDATE ON items TO workflow_app;
 GRANT SELECT, INSERT, UPDATE ON proposals TO workflow_app;
-GRANT SELECT, INSERT ON comments, log, check_results, source_scans TO workflow_app;
+GRANT SELECT, INSERT ON comments, log, check_results, source_scans,
+  quality_measures, dq_incidents TO workflow_app;
 GRANT USAGE ON SEQUENCE proposals_id_seq, comments_id_seq, log_id_seq,
-  check_results_id_seq, source_scans_id_seq TO workflow_app;
+  check_results_id_seq, source_scans_id_seq, quality_measures_id_seq,
+  dq_incidents_id_seq TO workflow_app;
 """
 
 
@@ -271,6 +273,24 @@ def add_user(conn, username, role, owner, password, iterations=store.ITERATIONS)
     )
 
 
+def close_incident(conn, incident_id, by, note):
+    """Closing an incident is a person's decision: it is logged with who and why."""
+    note = (note or "").strip()
+    if not note:
+        raise SystemExit("A closing note is required.")
+    with conn.transaction():
+        row = conn.execute(
+            "UPDATE dq_incidents SET state = 'closed', closed_at = now(), closed_by = %s,"
+            " closing_note = %s WHERE id = %s AND state = 'open'"
+            " RETURNING rule_id, attribute", (by, note, incident_id)).fetchone()
+        if row is None:
+            raise SystemExit(f"No open incident {incident_id}.")
+        conn.execute("INSERT INTO log (username, action, item_id, detail) VALUES"
+                     " (%s, 'closed incident', %s, %s)",
+                     (by, row["rule_id"], f"{row['attribute']}: {note}"))
+    return f"Closed incident {incident_id} ({row['rule_id']}, {row['attribute']})."
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -278,6 +298,10 @@ def main(argv=None):
     commands.add_parser("demo-users")
     commands.add_parser("sync")
     commands.add_parser("export")
+    close = commands.add_parser("close-incident")
+    close.add_argument("incident_id", type=int)
+    close.add_argument("--by", required=True, help="who is closing it")
+    close.add_argument("--note", required=True, help="why it is closed")
     new = commands.add_parser("add-user")
     new.add_argument("username")
     new.add_argument("--role", required=True,
@@ -295,6 +319,8 @@ def main(argv=None):
                 print("Approved, so left as they are: " + ", ".join(approved))
             added, redrafted = sync_items(conn)
             print(f"Drafts for review: {len(added)} new, {len(redrafted)} reworded.")
+        elif args.command == "close-incident":
+            print(close_incident(conn, args.incident_id, args.by, args.note))
         elif args.command == "demo-users":
             password = os.environ.get("DEMO_PASSWORD", "")
             for username, role, owner in DEMO_USERS:

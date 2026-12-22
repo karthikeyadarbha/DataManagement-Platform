@@ -40,14 +40,18 @@ ART-02 (GATE-06) is a product gate. The dimension on the BCBS rules is the draft
 
 For each attribute and dimension the matrix gives one of four states: **asked and tested**, **asked, not tested** (the common one today), **tested, not asked** (a contract check no document requires), or neither. "Tested" means a check on that attribute, or a program check that implements the rule. Pass or fail still comes only from a check, never from a model.
 
+## What runs today
+
+`ART-01` and `SOP-21` have checks (`checks/checks.py`): a not-null check at BLOCKER on every required register-CDE attribute, and a null-rate watch that opens a P1 incident when the rate rises by more than 2 percentage points since the last load. Both take their scope and severity from the rule register, so the matrix and the check cannot disagree. They run once the rules are approved; a trial run is marked "does not count". See [../checks/README.md](../checks/README.md).
+
 ## What a person must decide
 
 - Whether "conformity" means validity.
-- What "spike > 2%" in SOP-21 is measured against (rows, a day, a load) and what T+1 means in SOP-22.
+- What "spike > 2%" in SOP-21 is measured against. The check reads it as percentage points since the last load, because the rule's own examples only hold that way. Also what T+1 means in SOP-22.
 - Severities for the validity, accuracy and uniqueness expectations: the documents state none, so the matrix shows none.
 - Whether CDEs specific to the product (CUS-CDE-nn, not in the register) are in scope of ART-01 and SOP-21. Today they are not.
 - Who owns each rule: the Data Management Lead is proposed throughout.
 
 ## Not done
 
-No check is written for the untested expectations. No incident, exception or load run is recorded, so no attribute has a measured score yet.
+Validity, accuracy, uniqueness and the other timeliness expectations still have no check. The spike load predates the contract's `lei` column, so SOP-21 cannot be fully tested until it is reloaded.

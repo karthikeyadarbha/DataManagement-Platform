@@ -301,6 +301,12 @@ def item(conn, item_id, lock=False):
     return conn.execute(query, (item_id,)).fetchone()
 
 
+def incidents(conn):
+    """Open incidents first, newest first."""
+    return conn.execute(
+        "SELECT * FROM dq_incidents ORDER BY (state = 'open') DESC, id DESC").fetchall()
+
+
 def latest_checks(conn):
     """The last result of each rule's check, by rule ID."""
     rows = conn.execute(

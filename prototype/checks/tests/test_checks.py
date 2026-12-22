@@ -50,6 +50,14 @@ def clean():
             {"name": "f", "classification": "INTERNAL"}]}]},
         "model": {"entities": [{"name": "t", "attributes": [{"name": "f"}]}]},
         "terms": [{"status": "approved", "fields": ["t.f"]}],
+        # the two rules whose scope comes from the rule register
+        "scope": {"ART-01": ["golden_client.golden_id", "client_360.exposure_total"],
+                  "SOP-21": ["golden_client.golden_id", "golden_client.tax_id"]},
+        "severity": {"ART-01": "BLOCKER", "SOP-21": "P1"},
+        "null_counts": {"golden_client.golden_id": (200, 0),
+                        "client_360.exposure_total": (335, 0),
+                        "golden_client.tax_id": (200, 6)},      # 3%
+        "previous": {"golden_client.golden_id": (200, 0), "golden_client.tax_id": (200, 8)},  # 4%
     }
 
 
@@ -115,6 +123,116 @@ class CheckTest(unittest.TestCase):
 
     def test_masking_is_never_passed(self):
         self.expect("B239-21", "not run")
+
+
+class RequiredCdeNullTest(CheckTest):
+    def counts(self, **changes):
+        found = dict(clean()["null_counts"])
+        found.update(changes)
+        return found
+
+    def test_no_nulls_passes_and_names_the_severity(self):
+        self.assertIn("BLOCKER", self.expect("ART-01", "pass"))
+
+    def test_one_null_fails_and_says_how_many(self):
+        detail = self.expect("ART-01", "fail",
+                             null_counts=self.counts(**{"golden_client.golden_id": (200, 1)}))
+        self.assertIn("BLOCKER", detail)
+        self.assertIn("golden_client.golden_id: 1 null in 200 rows", detail)
+
+    def test_a_missing_column_is_not_run_not_a_pass(self):
+        self.expect("ART-01", "not run",
+                    null_counts=self.counts(**{"client_360.exposure_total": None}))
+
+    def test_an_empty_table_is_not_run(self):
+        self.expect("ART-01", "not run",
+                    null_counts=self.counts(**{"golden_client.golden_id": (0, 0)}))
+
+    def test_a_null_is_a_fail_even_when_another_attribute_is_missing(self):
+        self.expect("ART-01", "fail", null_counts=self.counts(
+            **{"golden_client.golden_id": (200, 2), "client_360.exposure_total": None}))
+
+    def test_no_attribute_in_scope_is_not_run(self):
+        self.expect("ART-01", "not run", scope={"ART-01": [], "SOP-21": []})
+
+    def test_scope_is_the_rules_own_scope_resolved_against_the_contract(self):
+        scope, severity = run_checks.scope_and_severity(review_items.read(
+            run_checks.HERE.parent / "contract" / "customer.odcs.yaml"))
+        self.assertEqual(scope["ART-01"], ["golden_client.golden_id",
+                                           "golden_client.legal_name",
+                                           "client_360.exposure_total"])
+        self.assertEqual((severity["ART-01"], severity["SOP-21"]), ("BLOCKER", "P1"))
+        self.assertIn("golden_client.lei", scope["SOP-21"])
+
+
+class NullRateRiseTest(CheckTest):
+    def counts(self, **changes):
+        found = dict(clean()["null_counts"])
+        found.update(changes)
+        return found
+
+    def test_a_fall_or_a_small_rise_passes(self):
+        # 4% down to 3%: the rule's own pass example is 3% to 4%
+        self.expect("SOP-21", "pass")
+        self.expect("SOP-21", "pass", null_counts=self.counts(**{"golden_client.tax_id": (200, 12)}))
+
+    def test_the_rule_s_own_fail_example_fails(self):
+        # 3% to 6%
+        detail = self.expect(
+            "SOP-21", "fail", null_counts=self.counts(**{"golden_client.tax_id": (200, 12)}),
+            previous={"golden_client.golden_id": (200, 0), "golden_client.tax_id": (200, 6)})
+        self.assertIn("3.0% to 6.0%", detail)
+        self.assertIn("P1", detail)
+
+    def test_exactly_the_limit_is_not_a_rise_over_it(self):
+        # 3% to 5% is 2.0 points: not more than 2
+        self.expect("SOP-21", "pass", null_counts=self.counts(**{"golden_client.tax_id": (200, 10)}),
+                    previous={"golden_client.golden_id": (200, 0), "golden_client.tax_id": (200, 6)})
+        # just over: 3% to 5.1%
+        self.expect("SOP-21", "fail", null_counts=self.counts(**{"golden_client.tax_id": (1000, 51)}),
+                    previous={"golden_client.golden_id": (200, 0), "golden_client.tax_id": (200, 6)})
+
+    def test_the_first_load_only_sets_a_baseline(self):
+        detail = self.expect("SOP-21", "not run", previous={})
+        self.assertIn("first measure recorded", detail)
+
+    def test_a_missing_column_is_not_run(self):
+        self.expect("SOP-21", "not run", null_counts=self.counts(**{"golden_client.tax_id": None}))
+
+    def test_a_breach_is_a_fail_even_when_another_attribute_is_missing(self):
+        self.expect("SOP-21", "fail",
+                    null_counts=self.counts(**{"golden_client.golden_id": None,
+                                               "golden_client.tax_id": (200, 40)}))
+
+    def test_rates_compare_exactly_not_as_rounded_floats(self):
+        # 1/3 of 3 rows to 1/3 of 300 rows is no rise at all
+        self.expect("SOP-21", "pass",
+                    null_counts=self.counts(**{"golden_client.tax_id": (300, 100)}),
+                    previous={"golden_client.golden_id": (200, 0), "golden_client.tax_id": (3, 1)})
+
+
+class IncidentTest(unittest.TestCase):
+    def results(self, outcome, counts):
+        return [{"rule_id": "SOP-21", "outcome": outcome, "counts": counts}]
+
+    def inputs(self, now):
+        found = clean()
+        found["null_counts"]["golden_client.tax_id"] = now
+        found["previous"]["golden_client.tax_id"] = (200, 6)
+        return found
+
+    def test_a_counted_breach_opens_a_p1_for_that_attribute(self):
+        found = run_checks.incidents_to_open(self.results("fail", True), self.inputs((200, 20)))
+        self.assertEqual([(r, a, s) for r, a, s, _ in found],
+                         [("SOP-21", "golden_client.tax_id", "P1")])
+
+    def test_a_trial_breach_opens_nothing(self):
+        self.assertEqual(run_checks.incidents_to_open(self.results("fail", False),
+                                                      self.inputs((200, 20))), [])
+
+    def test_no_breach_opens_nothing(self):
+        self.assertEqual(run_checks.incidents_to_open(self.results("pass", True),
+                                                      self.inputs((200, 6))), [])
 
 
 class ApprovalTest(unittest.TestCase):

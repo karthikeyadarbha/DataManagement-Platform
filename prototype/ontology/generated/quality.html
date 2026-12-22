@@ -78,7 +78,6 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <h3>Which rules a program could test have no check?</h3>
 <p class="answer">These are the rules marked automatic or partly with nothing implementing them.</p>
 <table><tr><th>Rule</th><th>Check type</th></tr>
-<tr><td>ART-01: A required attribute that carries a register CDE has a not-null completeness check at severity BLOCKER.</td><td>automatic</td></tr>
 <tr><td>ART-02: A product has at least one completeness or validity check at severity BLOCKER before it can be certified.</td><td>automatic</td></tr>
 <tr><td>ART-03: Every attribute that carries a CDE ID has a classification tag that is one of the five.</td><td>automatic</td></tr>
 <tr><td>ART-04: A legal entity identifier is 20 characters and follows ISO 17442.</td><td>automatic</td></tr>
@@ -109,7 +108,6 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <tr><td>SOP-18: An exception request shows its blast radius: the fields, flows and downstream consumers the waived rule protects.</td><td>partly</td></tr>
 <tr><td>SOP-19: The lineage map for a metric can be shown as it stood on a past date, with the flows and column mappings then in force.</td><td>partly</td></tr>
 <tr><td>SOP-20: A quality incident on a field points, through lineage, to the upstream system where the fault lies and its custodian.</td><td>partly</td></tr>
-<tr><td>SOP-21: The null rate of every register CDE attribute is watched; a rise of more than 2% opens a P1 incident.</td><td>automatic</td></tr>
 <tr><td>SOP-22: Each table is loaded by the next day; a missed load opens a P2 incident. The load time attribute carries the check.</td><td>automatic</td></tr>
 <tr><td>STD-01: Every data product and critical data element carries one of the five classification tags (PUBLIC, INTERNAL, CONFIDENTIAL-COMM, RESTRICTED-PRIVATE-VIP, MNPI-WALLED) before it is certified.</td><td>automatic</td></tr>
 <tr><td>STD-02: A field tagged RESTRICTED-PRIVATE-VIP is masked by default, its access needs the Business Owner&#x27;s approval, and every query on it is logged where it cannot be changed.</td><td>partly</td></tr>
@@ -131,6 +129,7 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <h3>Which checks measure no dimension?</h3>
 <p class="answer">The checks program does not say which dimension each check measures, so no score can be built.</p>
 <table><tr><th>Check</th></tr>
+<tr><td>ART-01 (program)</td></tr>
 <tr><td>B239-03 (program)</td></tr>
 <tr><td>B239-05 (program)</td></tr>
 <tr><td>B239-09 (program)</td></tr>
@@ -139,6 +138,7 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <tr><td>B239-14 (program)</td></tr>
 <tr><td>B239-18 (program)</td></tr>
 <tr><td>B239-21 (program)</td></tr>
+<tr><td>SOP-21 (program)</td></tr>
 </table>
 <h3>Which attributes have no quality expectation from any document?</h3>
 <p class="answer">19 attributes have none, of 39. The documents ask for quality on critical data elements, required fields and a few named fields only.</p>
@@ -164,9 +164,9 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <tr><td>client_360.personal_loan_count</td></tr>
 </table>
 <h3>For each dimension, how many attributes are asked about, and how many are tested?</h3>
-<p class="answer">34 expectations on attributes; 9 have a check that tests them.</p>
+<p class="answer">34 expectations on attributes; 12 have a check that tests them.</p>
 <table><tr><th>Dimension</th><th>Attributes asked about</th><th>Asked and tested</th><th>Tested but not asked</th></tr>
-<tr><td>Completeness</td><td>8</td><td>5</td><td>0</td></tr>
+<tr><td>Completeness</td><td>8</td><td>8</td><td>0</td></tr>
 <tr><td>Accuracy</td><td>5</td><td>2</td><td>0</td></tr>
 <tr><td>Timeliness</td><td>6</td><td>2</td><td>0</td></tr>
 <tr><td>Consistency</td><td>0</td><td>0</td><td>1</td></tr>
@@ -174,20 +174,17 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <tr><td>Uniqueness</td><td>1</td><td>0</td><td>0</td></tr>
 </table>
 <h3>Which expectations have no check that tests them?</h3>
-<p class="answer">25 expectations have no check. A check on the whole table may exist but does not look at this attribute.</p>
+<p class="answer">22 expectations have no check. A check on the whole table may exist but does not look at this attribute.</p>
 <table><tr><th>Attribute</th><th>Dimension</th><th>Rules</th><th>Severity</th><th>Table-level check</th></tr>
-<tr><td>golden_client.golden_id</td><td>completeness</td><td>ART-01, SOP-21</td><td>BLOCKER, P1</td><td>none</td></tr>
 <tr><td>golden_client.golden_id</td><td>validity</td><td>ART-03</td><td>none stated</td><td>CUS-VAL-01</td></tr>
 <tr><td>golden_client.golden_id</td><td>uniqueness</td><td>ART-05, B239-04</td><td>none stated</td><td>CUS-UNQ-01</td></tr>
 <tr><td>golden_client.status</td><td>validity</td><td>ART-03</td><td>none stated</td><td>CUS-VAL-01</td></tr>
-<tr><td>golden_client.legal_name</td><td>completeness</td><td>ART-01, SOP-21</td><td>BLOCKER, P1</td><td>none</td></tr>
 <tr><td>golden_client.legal_name</td><td>accuracy</td><td>B239-02</td><td>none stated</td><td>none</td></tr>
 <tr><td>golden_client.legal_name</td><td>validity</td><td>ART-03</td><td>none stated</td><td>CUS-VAL-01</td></tr>
 <tr><td>golden_client.country</td><td>accuracy</td><td>B239-02</td><td>none stated</td><td>none</td></tr>
 <tr><td>golden_client.country</td><td>validity</td><td>ART-03</td><td>none stated</td><td>CUS-VAL-01</td></tr>
 <tr><td>golden_client.tax_id</td><td>accuracy</td><td>B239-02</td><td>none stated</td><td>none</td></tr>
 <tr><td>golden_client.tax_id</td><td>validity</td><td>ART-03, ART-06</td><td>none stated</td><td>CUS-VAL-01</td></tr>
-<tr><td>golden_client.lei</td><td>completeness</td><td>SOP-21</td><td>P1</td><td>none</td></tr>
 <tr><td>golden_client.lei</td><td>validity</td><td>ART-03, ART-04</td><td>none stated</td><td>CUS-VAL-01</td></tr>
 <tr><td>golden_client.registration_number</td><td>validity</td><td>ART-03</td><td>none stated</td><td>CUS-VAL-01</td></tr>
 <tr><td>golden_client.load_time</td><td>timeliness</td><td>SOP-22</td><td>P2</td><td>none</td></tr>

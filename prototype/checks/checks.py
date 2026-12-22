@@ -10,6 +10,7 @@ someone has looked at it again and updated the fingerprint.
 """
 
 import hashlib
+from fractions import Fraction
 
 ID_COLUMNS = {"reference": "reference_id", "lending": "lending_id",
               "deposits": "account_id", "trade": "trade_id"}
@@ -17,6 +18,11 @@ NO_SOURCES = ("not run", "The source files of this load were not found, so there
                          " is nothing to compare with.")
 OTHER_LOAD = ("not run", "The source files are not the ones this load was made"
                          " from.")
+
+
+# SOP-21 says "a rise of more than 2%". Percentage points against the previous load is a
+# proposal: the rule asks "2% of what" and no one has answered (see its "unclear" line).
+SPIKE_POINTS = Fraction(2)
 
 
 def fingerprint(wording):
@@ -189,6 +195,73 @@ def fields_classified(inputs):
     return ("fail" if unclassified or no_term else "pass"), detail
 
 
+
+def _percent(nulls, rows):
+    return f"{float(Fraction(nulls * 100, rows)):.1f}%"
+
+
+def required_cdes_not_null(inputs):
+    """ART-01: no required register-CDE attribute holds a null. A breach is a BLOCKER."""
+    attributes = inputs["scope"]["ART-01"]
+    severity = inputs["severity"]["ART-01"]
+    counts = inputs["null_counts"]
+    if not attributes:
+        return "not run", "No attribute is in scope: the contract has no required register CDE."
+    untested = [a for a in attributes if not counts.get(a) or counts[a][0] == 0]
+    nulls = [(a, counts[a]) for a in attributes if a not in untested and counts[a][1] > 0]
+    if nulls:
+        found = "; ".join(f"{a}: {_many(n, 'null')} in {_many(rows, 'row')}"
+                          for a, (rows, n) in nulls)
+        return "fail", f"{severity}. {found}."
+    if untested:
+        return "not run", ("Cannot be tested for " + ", ".join(untested)
+                           + " (column or table missing, or no rows).")
+    done = ", ".join(f"{a} ({_many(counts[a][0], 'row')})" for a in attributes)
+    return "pass", f"{severity} check: no nulls in {done}."
+
+
+def rises(inputs):
+    """SOP-21: [(attribute, rate before, rate after, rise)] over the limit, as fractions."""
+    found = []
+    for attribute in inputs["scope"]["SOP-21"]:
+        now, before = inputs["null_counts"].get(attribute), inputs["previous"].get(attribute)
+        if not now or not before or now[0] == 0 or before[0] == 0:
+            continue
+        old, new = Fraction(before[1], before[0]), Fraction(now[1], now[0])
+        if (new - old) * 100 > SPIKE_POINTS:
+            found.append((attribute, old, new, (new - old) * 100))
+    return found
+
+
+def null_rate_rise(inputs):
+    """SOP-21: the null rate of a register-CDE attribute has not risen by more than the limit."""
+    attributes = inputs["scope"]["SOP-21"]
+    counts, previous = inputs["null_counts"], inputs["previous"]
+    if not attributes:
+        return "not run", "No attribute is in scope: the contract has no register CDE."
+    missing = [a for a in attributes if not counts.get(a) or counts[a][0] == 0]
+    first = [a for a in attributes if a not in missing
+             and (not previous.get(a) or previous[a][0] == 0)]
+    over = rises(inputs)
+    compared = len(attributes) - len(missing) - len(first)
+    if over:
+        found = "; ".join(f"{a}: {float(old * 100):.1f}% to {float(new * 100):.1f}%"
+                          f" (+{float(rise):.1f} points)" for a, old, new, rise in over)
+        return "fail", (f"{inputs['severity']['SOP-21']} incident required. {found}."
+                        f" Limit: more than {SPIKE_POINTS} points.")
+    notes = []
+    if first:
+        notes.append("first measure recorded for " + ", ".join(first))
+    if missing:
+        notes.append("cannot be tested for " + ", ".join(missing)
+                     + " (column or table missing, or no rows)")
+    if notes:
+        return "not run", (f"{compared} of {len(attributes)} attributes compared, none over"
+                           f" the limit; " + "; ".join(notes) + ".")
+    rates = ", ".join(f"{a} {_percent(*reversed(counts[a][:2]))}" for a in attributes)
+    return "pass", f"No rise over {SPIKE_POINTS} points since the last load: {rates}."
+
+
 def tax_id_masked(inputs):
     return "not run", ("There is no masked view and no steward or audit role to"
                        " test with. The Tax ID is stored and readable in full.")
@@ -223,6 +296,18 @@ CHECKS = {
                 "Every field in the information model, published or not, has a"
                 " classification and a glossary term.",
                 "Whether each classification is the right one."),
+    "ART-01": (required_cdes_not_null, "9ce1d43f51dd",
+               "Each required attribute that carries a register CDE ID has no nulls in the"
+               " published tables. Scope and BLOCKER severity come from the rule's quality"
+               " block, resolved against the contract.",
+               "Blank text that is not null. Whether the contract file lists the check."
+               " Any load being stopped: nothing here stops a load."),
+    "SOP-21": (null_rate_rise, "be75f8e5e0a6",
+               "The null rate of each register-CDE attribute has not risen by more than 2"
+               " percentage points since the last recorded load. A breach opens one P1"
+               " incident per attribute.",
+               "A rise measured any other way (relative, over days). The regulatory or MNPI"
+               " trigger. The first load, which only sets the baseline. Closing an incident."),
     "B239-21": (tax_id_masked, "53f0f4d6272b",
                 "Nothing yet.",
                 "Masking of Tax ID and RESTRICTED-PRIVATE-VIP fields."),

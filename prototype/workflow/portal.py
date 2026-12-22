@@ -410,7 +410,7 @@ def create_app(connect=store.connect):
                   if i["kind"] == "quality rule"}
         return render_template(
             "checks.html", results=store.latest_checks(db()).values(),
-            rules=owners)
+            rules=owners, incidents=store.incidents(db()))
 
     @app.get("/sources")
     @signed_in

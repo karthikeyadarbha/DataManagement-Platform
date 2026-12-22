@@ -13,21 +13,24 @@
     g:expectsOn <https://example.org/governance#field/client_360.exposure_total> ;
     g:forDimension <https://example.org/governance#dimension/completeness> ;
     g:severity "BLOCKER" ;
-    g:statedBy <https://example.org/governance#rule/ART-01> .
+    g:statedBy <https://example.org/governance#rule/ART-01> ;
+    g:testedBy <https://example.org/governance#check/ART-01> .
 
 <https://example.org/governance#expectation/ART-01.golden_client.golden_id.completeness> a g:QualityExpectation ;
     rdfs:label "ART-01: golden_client.golden_id, completeness" ;
     g:expectsOn <https://example.org/governance#field/golden_client.golden_id> ;
     g:forDimension <https://example.org/governance#dimension/completeness> ;
     g:severity "BLOCKER" ;
-    g:statedBy <https://example.org/governance#rule/ART-01> .
+    g:statedBy <https://example.org/governance#rule/ART-01> ;
+    g:testedBy <https://example.org/governance#check/ART-01> .
 
 <https://example.org/governance#expectation/ART-01.golden_client.legal_name.completeness> a g:QualityExpectation ;
     rdfs:label "ART-01: golden_client.legal_name, completeness" ;
     g:expectsOn <https://example.org/governance#field/golden_client.legal_name> ;
     g:forDimension <https://example.org/governance#dimension/completeness> ;
     g:severity "BLOCKER" ;
-    g:statedBy <https://example.org/governance#rule/ART-01> .
+    g:statedBy <https://example.org/governance#rule/ART-01> ;
+    g:testedBy <https://example.org/governance#check/ART-01> .
 
 <https://example.org/governance#expectation/ART-03.client_360.currency.validity> a g:QualityExpectation ;
     rdfs:label "ART-03: client_360.currency, validity" ;
@@ -238,28 +241,32 @@
     g:expectsOn <https://example.org/governance#field/client_360.exposure_total> ;
     g:forDimension <https://example.org/governance#dimension/completeness> ;
     g:severity "P1" ;
-    g:statedBy <https://example.org/governance#rule/SOP-21> .
+    g:statedBy <https://example.org/governance#rule/SOP-21> ;
+    g:testedBy <https://example.org/governance#check/SOP-21> .
 
 <https://example.org/governance#expectation/SOP-21.golden_client.golden_id.completeness> a g:QualityExpectation ;
     rdfs:label "SOP-21: golden_client.golden_id, completeness" ;
     g:expectsOn <https://example.org/governance#field/golden_client.golden_id> ;
     g:forDimension <https://example.org/governance#dimension/completeness> ;
     g:severity "P1" ;
-    g:statedBy <https://example.org/governance#rule/SOP-21> .
+    g:statedBy <https://example.org/governance#rule/SOP-21> ;
+    g:testedBy <https://example.org/governance#check/SOP-21> .
 
 <https://example.org/governance#expectation/SOP-21.golden_client.legal_name.completeness> a g:QualityExpectation ;
     rdfs:label "SOP-21: golden_client.legal_name, completeness" ;
     g:expectsOn <https://example.org/governance#field/golden_client.legal_name> ;
     g:forDimension <https://example.org/governance#dimension/completeness> ;
     g:severity "P1" ;
-    g:statedBy <https://example.org/governance#rule/SOP-21> .
+    g:statedBy <https://example.org/governance#rule/SOP-21> ;
+    g:testedBy <https://example.org/governance#check/SOP-21> .
 
 <https://example.org/governance#expectation/SOP-21.golden_client.lei.completeness> a g:QualityExpectation ;
     rdfs:label "SOP-21: golden_client.lei, completeness" ;
     g:expectsOn <https://example.org/governance#field/golden_client.lei> ;
     g:forDimension <https://example.org/governance#dimension/completeness> ;
     g:severity "P1" ;
-    g:statedBy <https://example.org/governance#rule/SOP-21> .
+    g:statedBy <https://example.org/governance#rule/SOP-21> ;
+    g:testedBy <https://example.org/governance#check/SOP-21> .
 
 <https://example.org/governance#expectation/SOP-21.golden_client.tax_id.completeness> a g:QualityExpectation ;
     rdfs:label "SOP-21: golden_client.tax_id, completeness" ;
@@ -267,7 +274,8 @@
     g:forDimension <https://example.org/governance#dimension/completeness> ;
     g:severity "P1" ;
     g:statedBy <https://example.org/governance#rule/SOP-21> ;
-    g:testedBy <https://example.org/governance#check/CUS-CMP-01> .
+    g:testedBy <https://example.org/governance#check/CUS-CMP-01>,
+        <https://example.org/governance#check/SOP-21> .
 
 <https://example.org/governance#expectation/SOP-22.client_360.load_time.timeliness> a g:QualityExpectation ;
     rdfs:label "SOP-22: client_360.load_time, timeliness" ;
@@ -966,7 +974,8 @@
 <https://example.org/governance#rule/ART-01> a g:QualityRule ;
     rdfs:label "ART-01: A required attribute that carries a register CDE has a not-null completeness check at severity BLOCKER." ;
     g:check "automatic" ;
-    g:today "not yet" .
+    g:implementedBy <https://example.org/governance#check/ART-01> ;
+    g:today "partly" .
 
 <https://example.org/governance#rule/B239-02> a g:QualityRule ;
     rdfs:label "B239-02: Each source value is current and matches the definition of its term." ;
@@ -979,6 +988,10 @@
     g:check "automatic" ;
     g:implementedBy <https://example.org/governance#check/B239-14> ;
     g:today "not yet" .
+
+<https://example.org/governance#check/ART-01> a g:QualityCheck ;
+    rdfs:label "ART-01 (program)" ;
+    g:kind "program" .
 
 <https://example.org/governance#check/B239-14> a g:QualityCheck ;
     rdfs:label "B239-14 (program)" ;
@@ -1008,7 +1021,12 @@
 <https://example.org/governance#rule/SOP-21> a g:QualityRule ;
     rdfs:label "SOP-21: The null rate of every register CDE attribute is watched; a rise of more than 2% opens a P1 incident." ;
     g:check "automatic" ;
-    g:today "not yet" .
+    g:implementedBy <https://example.org/governance#check/SOP-21> ;
+    g:today "partly" .
+
+<https://example.org/governance#check/SOP-21> a g:QualityCheck ;
+    rdfs:label "SOP-21 (program)" ;
+    g:kind "program" .
 
 <https://example.org/governance#dimension/accuracy> a g:QualityDimension ;
     rdfs:label "Accuracy" ;

@@ -50,7 +50,7 @@
     g:check "automatic" ;
     g:citesClause <https://example.org/governance#clause/ART-003/section-2> ;
     g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
-    g:today "not yet" .
+    g:today "partly" .
 
 <https://example.org/governance#rule/ART-02> a g:QualityRule ;
     rdfs:label "ART-02: A product has at least one completeness or validity check at severity BLOCKER before it can be certified." ;
@@ -416,7 +416,7 @@
     g:check "automatic" ;
     g:citesClause <https://example.org/governance#clause/SOP-002/section-3> ;
     g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
-    g:today "not yet" .
+    g:today "partly" .
 
 <https://example.org/governance#rule/SOP-22> a g:QualityRule ;
     rdfs:label "SOP-22: Each table is loaded by the next day; a missed load opens a P2 incident. The load time attribute carries the check." ;

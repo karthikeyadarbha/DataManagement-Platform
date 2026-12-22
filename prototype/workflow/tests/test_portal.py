@@ -31,6 +31,9 @@ if READY:
     import portal
     import store
 
+    sys.path.insert(0, str(WORKFLOW.parent / "checks"))
+    import run_checks
+
 
 @unittest.skipUnless(READY, "portal .env not loaded")
 class PortalTest(unittest.TestCase):
@@ -445,6 +448,61 @@ class PortalTest(unittest.TestCase):
             with store.connect() as conn:
                 with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                     conn.execute(statement)
+
+    RESULT = {"rule_id": "SOP-21", "outcome": "fail", "counts": True, "detail": "d",
+              "tests": "t", "not_tested": "n"}
+
+    def test_a_breach_opens_one_incident_and_not_a_second_while_it_is_open(self):
+        incident = [("SOP-21", "golden_client.tax_id", "P1", "3.0% to 6.0% (+3.0 points).")]
+        with store.connect() as conn:
+            first = run_checks.record(conn, [self.RESULT], [("golden_client.tax_id", 200, 12)],
+                                      incident)
+            again = run_checks.record(conn, [self.RESULT], [("golden_client.tax_id", 200, 14)],
+                                      incident)
+            self.assertEqual([a for _, a in first], ["golden_client.tax_id"])
+            self.assertEqual(again, [])
+            self.assertEqual(conn.execute("SELECT count(*) AS n FROM dq_incidents").fetchone()["n"], 1)
+            self.assertEqual(run_checks.previous_measures(conn)["golden_client.tax_id"], (200, 14))
+
+    def test_recording_is_all_or_nothing(self):
+        bad = [("golden_client.tax_id", 5, 9)]   # more nulls than rows: the database refuses
+        with store.connect() as conn:
+            with self.assertRaises(psycopg.errors.CheckViolation):
+                run_checks.record(conn, [self.RESULT], bad, [])
+            self.assertEqual(conn.execute("SELECT count(*) AS n FROM check_results").fetchone()["n"], 0)
+
+    def test_the_app_user_cannot_change_or_close_incidents_or_measures(self):
+        with store.connect() as conn:
+            run_checks.record(conn, [self.RESULT], [("a.b", 1, 0)],
+                              [("SOP-21", "a.b", "P1", "x")])
+            for statement in ("UPDATE dq_incidents SET state = 'closed'", "DELETE FROM dq_incidents",
+                              "UPDATE quality_measures SET nulls = 0", "DELETE FROM quality_measures"):
+                with self.assertRaises(psycopg.errors.InsufficientPrivilege, msg=statement):
+                    conn.execute(statement)
+
+    def test_closing_is_logged_with_who_and_why_and_allows_a_new_incident(self):
+        incident = [("SOP-21", "a.b", "P1", "x")]
+        with store.connect() as conn:
+            (number, _), = run_checks.record(conn, [self.RESULT], [], incident)
+        with manage.owner_connection() as owner:
+            with self.assertRaises(SystemExit):
+                manage.close_incident(owner, number, "steward", "  ")
+            self.assertIn("Closed incident", manage.close_incident(owner, number, "steward", "Fixed at source."))
+            with self.assertRaises(SystemExit):
+                manage.close_incident(owner, number, "steward", "again")
+        with store.connect() as conn:
+            self.assertTrue(run_checks.record(conn, [self.RESULT], [], incident))
+            logged = conn.execute("SELECT * FROM log WHERE action = 'closed incident'").fetchone()
+        self.assertEqual((logged["username"], logged["item_id"]), ("steward", "SOP-21"))
+
+    def test_the_checks_page_lists_incidents(self):
+        with store.connect() as conn:
+            run_checks.record(conn, [self.RESULT], [], [("SOP-21", "golden_client.tax_id", "P1",
+                                                          "3.0% to 6.0% (+3.0 points).")])
+        page = self.sign_in("viewer").get("/checks").get_data(as_text=True)
+        for text in ("Data quality incidents", "golden_client.tax_id", "P1", "+3.0 points"):
+            self.assertIn(text, page)
+        self.assertIn('/review/rule:SOP-21"', page)
 
     def test_source_scans_are_shown_and_cannot_be_changed(self):
         client = self.sign_in("viewer")

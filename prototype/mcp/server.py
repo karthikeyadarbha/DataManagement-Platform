@@ -10,7 +10,7 @@ from mcp.server import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
 import portal_status
-from governance import Governance
+from governance import Fresh, Governance
 from library import DocumentSearch, FolderLibrary, ollama_embedder
 
 PORT = 8765
@@ -133,10 +133,10 @@ def build(governance, log_path, documents):
 
 
 def main():
-    governance = Governance(portal_status.load, items=portal_status.load_items,
-                            checks=portal_status.load_checks,
-                            sources=portal_status.load_sources,
-                            flows=portal_status.load_flows)
+    governance = Fresh(lambda: Governance(
+        portal_status.load, items=portal_status.load_items,
+        checks=portal_status.load_checks, sources=portal_status.load_sources,
+        flows=portal_status.load_flows))
     documents = DocumentSearch(
         FolderLibrary(os.environ.get("DOCUMENTS_DIR", "/app/sharepoint")),
         ollama_embedder(os.environ.get("OLLAMA_URL", "http://host.docker.internal:11434"),

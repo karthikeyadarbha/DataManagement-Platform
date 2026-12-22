@@ -598,3 +598,41 @@ class Governance:
                 item["answered_for_terms"] = [self.terms[i]["name"] for i in answered]
             out.append(item)
         return {"found": True, "open_questions": out}
+
+
+def watched_files():
+    """The files a Governance reads when it starts."""
+    return [*ontology.INPUTS.values(), review_items.OWNERS, review_items.RULES,
+            review_items.STANDARDS]
+
+
+class Fresh:
+    """A Governance that rebuilds itself when one of its input files changes.
+
+    Without this the assistant keeps answering from the files it read at start.
+    If the changed files do not build (a broken reference, a half-saved edit) the
+    last good version keeps answering and `problem` says why.
+    """
+
+    def __init__(self, make, files=watched_files):
+        self._make, self._files = make, files
+        self._stamp = self._look()
+        self._current = make()
+        self.problem = None
+
+    def _look(self):
+        return tuple((str(p), p.stat().st_mtime_ns if p.exists() else None)
+                     for p in self._files())
+
+    def __getattr__(self, name):
+        if name.startswith("_") or name == "problem":
+            raise AttributeError(name)
+        stamp = self._look()
+        if stamp != self._stamp:
+            self._stamp = stamp
+            try:
+                self._current = self._make()
+                self.problem = None
+            except Exception as error:  # keep serving the last good version
+                self.problem = f"{type(error).__name__}: {error}"
+        return getattr(self._current, name)

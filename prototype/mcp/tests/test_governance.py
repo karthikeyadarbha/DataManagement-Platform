@@ -381,5 +381,57 @@ class PortalAccessTest(unittest.TestCase):
                     conn.execute(statement)
 
 
+class FreshTest(unittest.TestCase):
+    """The assistant must notice a changed file without a restart."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        self.dir = tempfile.TemporaryDirectory()
+        self.file = Path(self.dir.name) / "rules.yaml"
+        self.file.write_text("one")
+        self.made = []
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def make(self):
+        text = self.file.read_text()
+        if text == "broken":
+            raise ValueError("Broken references: x")
+        self.made.append(text)
+        return type("G", (), {"text": text})()
+
+    def fresh(self):
+        from governance import Fresh
+        return Fresh(self.make, lambda: [self.file])
+
+    def test_nothing_is_rebuilt_while_the_files_are_unchanged(self):
+        g = self.fresh()
+        g.text, g.text
+        self.assertEqual(self.made, ["one"])
+
+    def test_a_changed_file_is_picked_up_on_the_next_call(self):
+        import os
+        g = self.fresh()
+        self.assertEqual(g.text, "one")
+        self.file.write_text("two")
+        os.utime(self.file, ns=(1, self.file.stat().st_mtime_ns + 5_000_000))
+        self.assertEqual(g.text, "two")
+
+    def test_a_file_that_does_not_build_keeps_the_last_good_answers(self):
+        import os
+        g = self.fresh()
+        self.file.write_text("broken")
+        os.utime(self.file, ns=(1, self.file.stat().st_mtime_ns + 5_000_000))
+        self.assertEqual(g.text, "one")
+        self.assertIn("Broken references", g.problem)
+        self.file.write_text("fixed")
+        os.utime(self.file, ns=(1, self.file.stat().st_mtime_ns + 9_000_000))
+        self.assertEqual(g.text, "fixed")
+        self.assertIsNone(g.problem)
+
+
+
 if __name__ == "__main__":
     unittest.main()

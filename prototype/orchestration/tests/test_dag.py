@@ -7,6 +7,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 os.environ["AIRFLOW_HOME"] = tempfile.mkdtemp()
 os.environ["AIRFLOW__CORE__LOAD_EXAMPLES"] = "False"
+os.environ["RULES_FLOW_TIMEZONE"] = "Asia/Kolkata"
+os.environ.pop("RULES_FLOW_SCHEDULE", None)
 
 from airflow.dag_processing.dagbag import DagBag  # noqa: E402
 
@@ -34,6 +36,10 @@ class RulesChangeFlowTest(unittest.TestCase):
         self.assertFalse(self.dag.catchup)
 
     def test_it_runs_daily_not_hourly(self):
+        self.assertEqual(self.dag.timetable.expression, "0 7 * * *")
+
+    def test_the_schedule_is_read_in_the_configured_time_zone(self):
+        self.assertEqual(self.dag.timezone.name, "Asia/Kolkata")
         self.assertEqual(self.dag.timetable.expression, "0 7 * * *")
 
     def test_the_wait_is_a_rescheduling_sensor_with_a_limit(self):

@@ -17,7 +17,8 @@ Nothing here approves a rule. Approval stays in the portal, with people.
 While a run waits at step 3, no second run starts (max_active_runs=1).
 
 Settings (environment): PROTOTYPE_DIR, PROTOTYPE_PYTHON, CHECK_EVERY_SECONDS (default 600),
-RULES_FLOW_SCHEDULE (a cron line; default "0 7 * * *"; "manual" means only when triggered).
+RULES_FLOW_SCHEDULE (a cron line; default "0 7 * * *"; "manual" means only when triggered),
+RULES_FLOW_TIMEZONE (the time zone the cron line is read in; default UTC, for example Asia/Kolkata).
 """
 
 import os
@@ -25,6 +26,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from airflow.sdk import chain, dag, task
 from airflow.sdk.bases.sensor import PokeReturnValue
@@ -34,6 +36,7 @@ _VENV = PROTOTYPE / "workflow" / ".venv" / "bin" / "python"
 PYTHON = os.environ.get("PROTOTYPE_PYTHON") or (str(_VENV) if _VENV.exists() else sys.executable)
 _SCHEDULE = os.environ.get("RULES_FLOW_SCHEDULE", "0 7 * * *")
 SCHEDULE = None if _SCHEDULE.strip().lower() in ("manual", "none", "") else _SCHEDULE
+TIMEZONE = ZoneInfo(os.environ.get("RULES_FLOW_TIMEZONE", "UTC"))  # a wrong name stops the DAG loading
 CHECK_EVERY = int(os.environ.get("CHECK_EVERY_SECONDS", "600"))
 REPORTS = Path(__file__).resolve().parents[1] / "reports"
 CHANGED, NO_BASELINE, UNREADABLE = 1, 3, 2
@@ -54,7 +57,7 @@ def check_source():
     raise RuntimeError(f"changes.py could not compare the documents (exit {code}): {out}")
 
 
-@dag(dag_id="rules_change_flow", schedule=SCHEDULE, start_date=datetime(2026, 12, 1, tzinfo=timezone.utc),
+@dag(dag_id="rules_change_flow", schedule=SCHEDULE, start_date=datetime(2026, 12, 1, tzinfo=TIMEZONE),
      catchup=False, max_active_runs=1, doc_md=__doc__,
      tags=["governance", "rules"])
 def rules_change_flow():

@@ -13,7 +13,9 @@ detect_changes -> notify_stewards -> wait_for_check -> refresh
 | `wait_for_check` | Waits up to 7 days, checking every 10 minutes, until a person has re-drafted the rules and recorded that they match the new text (`rules/changes.py --accept`). |
 | `refresh` | Runs `refresh.py`: owners, quote checks, ontology build, tests, then the portal backup and load of new or reworded rules as drafts. |
 
-**Airflow never approves a rule and never accepts a change.** A test fails if the DAG file contains `--accept` or `--ignore-changes`. The person who re-drafts the rules records the change themselves, and approval stays in the portal. The DAG runs once a day at 07:00 (a check takes seconds), one run at a time, so a run waiting for a person stops a second one from starting. It starts **paused**: unpause it in the web page when you want it to run.
+New to Airflow? Start with [AIRFLOW-PRIMER.md](AIRFLOW-PRIMER.md): the concepts through this project, a hands-on tour of the web page, and interview questions.
+
+**Airflow never approves a rule and never accepts a change.** A test fails if the DAG file contains `--accept` or `--ignore-changes`. The person who re-drafts the rules records the change themselves, and approval stays in the portal. The DAG runs once a day at 07:00 in the configured time zone (a check takes seconds), one run at a time, so a run waiting for a person stops a second one from starting. It starts **paused**: unpause it in the web page when you want it to run.
 
 ## Run it
 
@@ -38,9 +40,9 @@ The scripts need things a plain Airflow image does not have, so the project adds
 | Docker, for the portal backup and load | The Dockerfile adds the Docker command line and the compose plugin. The override mounts Docker's socket and runs the scheduler as root, so the container can reach it. Local trial only: that is broad access to your Docker. |
 | `pdftotext` | `packages.txt` (`poppler-utils`) |
 | PyYAML and rdflib | `requirements.txt` |
-| Settings | `.env` (git-ignored, passed into the containers): `RULES_FLOW_SCHEDULE=0 7 * * *` (a cron line; `manual` means only when triggered), `CHECK_EVERY_SECONDS=600`, `REFRESH_PYTHON=python`, `PROTOTYPE_PYTHON=python` |
+| Settings | `.env` (git-ignored, passed into the containers): `RULES_FLOW_SCHEDULE=0 7 * * *` (a cron line; `manual` means only when triggered), `RULES_FLOW_TIMEZONE=Asia/Kolkata` (the zone the cron line is read in; the default is UTC), `CHECK_EVERY_SECONDS=600`, `REFRESH_PYTHON=python`, `PROTOTYPE_PYTHON=python` |
 
-If you recreate `.env`, those four lines are all it needs.
+If you recreate `.env`, those five lines are all it needs. After any change, run `./astro.sh restart`.
 
 ## Checks
 

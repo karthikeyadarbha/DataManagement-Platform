@@ -4,6 +4,8 @@
 # check:  automatic (a program can pass or fail it), partly (a program finds
 #         candidates, a person decides) or person.
 # today:  met, partly or not yet, with what the prototype has.
+# quality: on a data quality rule, the DAMA dimension and the attributes it reaches. The
+#         dimension is the drafter's reading of the rule, not the paragraph's words.
 
 source:
   title: Principles for effective risk data aggregation and risk reporting
@@ -30,6 +32,7 @@ rules:
     quote: ensuring data is correctly entered by the relevant front office unit, kept current and aligned with the data definitions
     rule: Each source value is current and matches the definition of its term.
     fields: [golden_client.legal_name, golden_client.country, golden_client.tax_id]
+    quality: {dimension: accuracy, scope: {fields: [golden_client.legal_name, golden_client.country, golden_client.tax_id]}}
     check: partly
     existing_rules: [CUS-VAL-01]
     pass: A country value that is a two-letter ISO code of the country of incorporation.
@@ -53,6 +56,7 @@ rules:
     quote: as well as use of single identifiers and/or unified naming conventions for data including legal entities, counterparties, customers and accounts.
     rule: Each real-world client has exactly one active Golden Customer ID, and it does not change between loads.
     fields: [golden_client.golden_id, golden_client.tax_id, golden_client.country]
+    quality: {dimension: uniqueness, scope: {fields: [golden_client.golden_id]}}
     check: partly
     existing_rules: [CUS-UNQ-01]
     pass: The same client keeps the same ID after a rebuild.
@@ -66,6 +70,7 @@ rules:
     also: {footnote: 17, quote: reconciliation means the process of comparing items or outcomes and explaining the differences.}
     rule: Each load's exposure equals the source total per currency, and every difference is listed with a reason.
     fields: [client_360.exposure_total, client_360.currency]
+    quality: {dimension: accuracy, scope: {fields: [client_360.exposure_total, client_360.currency]}}
     check: automatic
     existing_rules: [CUS-REC-01]
     pass: Source total 100, published 97, and 3 listed as unmatched with the records and reason.
@@ -110,6 +115,7 @@ rules:
     also: {paragraph: 43, quote: with any exceptions identified and explained.}
     rule: Each load records how much data is missing or unmatched, by source, and explains it.
     fields: [golden_client.tax_id, client_360.exposure_total]
+    quality: {dimension: completeness, scope: {fields: [golden_client.tax_id, client_360.exposure_total]}}
     check: automatic
     existing_rules: [CUS-CMP-01]
     pass: Lending shows 1.2% blank Tax IDs, within the limit, with the amount they hold.
@@ -144,6 +150,7 @@ rules:
     also: {paragraph: 46, quote: The aggregated credit exposure to a large corporate borrower.}
     rule: Exposure per client is published by an agreed time and shows its as-of date.
     fields: [client_360.exposure_total, client_360.exposure_as_of_date]
+    quality: {dimension: timeliness, scope: {fields: [client_360.exposure_total, client_360.exposure_as_of_date]}}
     check: automatic
     existing_rules: [CUS-TIM-01]
     pass: Files land by 06:00 next day and each total carries its as-of date.
@@ -167,6 +174,7 @@ rules:
     quote: When expert judgment is applied, supervisors expect that the process be clearly documented and transparent so as to allow for an independent review of the process followed and the criteria used in the decision-making process.
     rule: Every manual match decision records who, when, the criteria used and the reason.
     fields: [match_decision.decided_by, match_decision.decided_at, match_decision.rule_used]
+    quality: {dimension: completeness, scope: {fields: [match_decision.decided_by, match_decision.decided_at, match_decision.rule_used]}}
     check: automatic
     pass: A manual match with name, date, rule and a written reason.
     fail: A manual match with no reason.

@@ -5,7 +5,7 @@
 #               technical metadata (tables, field types, the data contract) and operational
 #               metadata (service levels, load runs, approval decisions)
 #   lineage     systems, flows and column mappings between them
-#   quality     quality dimensions, checks, incidents and exceptions
+#   quality     quality dimensions, checks, expectations for each attribute, incidents and exceptions
 # build_governance.py turns this file with the contract, glossary, owners file, source
 # register, customer concepts and the two rule registers into OWL and an instance graph.
 #
@@ -31,8 +31,8 @@ areas:
   - {id: quality, title: Data quality}
 
 concepts:
-  - {id: DataProduct, label: Data product, dama: Data Governance, positions: {ownership: [380, 30], metadata: [340, 350], lineage: [720, 30], quality: [720, 350]}, meaning: A published set of tables with one contract.}
-  - {id: Field, label: Published field, dama: Metadata Management, positions: {ownership: [380, 190], metadata: [340, 30], lineage: [720, 350], quality: [380, 190]}, meaning: One column of a data product.}
+  - {id: DataProduct, label: Data product, dama: Data Governance, positions: {ownership: [380, 30], metadata: [340, 350], lineage: [720, 30], quality: [40, 350]}, meaning: A published set of tables with one contract.}
+  - {id: Field, label: Published field, dama: Metadata Management, positions: {ownership: [380, 190], metadata: [340, 30], lineage: [720, 350], quality: [720, 190]}, meaning: One column of a data product.}
   - {id: BusinessTerm, label: Business term, dama: Metadata Management, kind: business, positions: {ownership: [380, 350], metadata: [640, 30]}, meaning: A word the business uses, with one agreed definition.}
   - {id: ClassificationTag, label: Classification tag, dama: Data Security, positions: {ownership: [720, 190]}, meaning: How sensitive a field is. One of the five tags in the standard.}
   - {id: OwnerRole, label: Owner role, dama: Data Governance, positions: {ownership: [40, 190], metadata: [940, 30], lineage: [40, 30]}, meaning: A role that is accountable for a product, a term, a system or a rule. The bank names the people.}
@@ -52,9 +52,10 @@ concepts:
   - {id: ApprovalDecision, label: Approval decision, dama: Data Governance, kind: operational, positions: {metadata: [940, 190]}, meaning: A steward's check or an owner's decision on an item, with who and when. The portal keeps these.}
   - {id: SourceColumn, label: Source column, dama: Metadata Management, positions: {lineage: [40, 350]}, meaning: A column of a sending system that feeds a published field.}
   - {id: Consumer, label: Downstream consumer, dama: Data Warehousing and Business Intelligence, positions: {lineage: [380, 30]}, meaning: A dashboard, regulatory report or AI model that reads a data product.}
+  - {id: QualityExpectation, label: Quality expectation, dama: Data Quality, positions: {quality: [380, 190]}, meaning: What a rule asks of one attribute for one quality dimension, with its severity where a document gives one. Resolved from the rule's scope against the contract.}
   - {id: QualityDimension, label: Quality dimension, dama: Data Quality, positions: {quality: [720, 30]}, meaning: One of the six DAMA quality dimensions the procedure scores.}
   - {id: QualityCheck, label: Quality check, dama: Data Quality, positions: {quality: [380, 30]}, meaning: A check that a program runs, from the contract or the checks program.}
-  - {id: DQIncident, label: Quality incident, dama: Data Quality, positions: {quality: [720, 190], lineage: [40, 510]}, meaning: A quality failure that opened a ticket, with a severity.}
+  - {id: DQIncident, label: Quality incident, dama: Data Quality, positions: {quality: [720, 350], lineage: [40, 510]}, meaning: A quality failure that opened a ticket, with a severity.}
   - {id: PolicyException, label: Policy exception, dama: Data Governance, positions: {quality: [40, 190]}, meaning: A time-limited waiver of a rule, approved by a named role.}
 
 properties:
@@ -64,7 +65,7 @@ properties:
   - {id: boundTo, label: bound to, domain: Field, range: BusinessTerm, area: [ownership, metadata]}
   - {id: termOwnedBy, label: owned by, domain: BusinessTerm, range: OwnerRole, area: [ownership, metadata]}
   - {id: ruleOwnedBy, label: owned by, domain: QualityRule, range: OwnerRole, label_at: 0.7}
-  - {id: appliesTo, label: applies to, domain: QualityRule, range: Field, area: [ownership, quality]}
+  - {id: appliesTo, label: applies to, domain: QualityRule, range: Field, area: [ownership]}
   - {id: citesClause, label: cites, domain: QualityRule, range: Clause}
   - {id: inDocument, label: is in, domain: Clause, range: SourceDocument}
   - {id: identifiedAs, label: is element, domain: Field, range: CriticalDataElement, area: [metadata]}
@@ -87,6 +88,10 @@ properties:
   - {id: columnOf, label: column of, domain: SourceColumn, range: System, area: [lineage]}
   - {id: readsFrom, label: reads from, domain: Consumer, range: DataProduct, area: [lineage]}
   - {id: upstreamColumn, label: traced to, domain: DQIncident, range: SourceColumn, area: [lineage]}
+  - {id: expectsOn, label: expects on, domain: QualityExpectation, range: Field, area: [quality]}
+  - {id: forDimension, label: for dimension, domain: QualityExpectation, range: QualityDimension, area: [quality]}
+  - {id: statedBy, label: stated by, domain: QualityExpectation, range: QualityRule, area: [quality]}
+  - {id: testedBy, label: tested by, domain: QualityExpectation, range: QualityCheck, area: [quality]}
   - {id: implementedBy, label: implemented by, domain: QualityRule, range: QualityCheck, area: [quality]}
   - {id: measures, label: measures, domain: QualityCheck, range: QualityDimension, area: [quality]}
   - {id: checksField, label: checks, domain: QualityCheck, range: Field, area: [quality]}
@@ -119,6 +124,10 @@ rules:
   - {concept: SourceColumn, property: columnOf, kind: exactly, count: 1, from: [STD-15], meaning: Every source column belongs to exactly one system.}
   - {concept: Consumer, property: readsFrom, kind: min, count: 1, from: [SOP-17], meaning: Every downstream consumer reads at least one data product.}
   - {concept: DQIncident, property: upstreamColumn, kind: min, count: 1, from: [SOP-20], meaning: Every quality incident on a field with lineage is traced to the source column, and so the system, where the fault lies.}
+  - {concept: QualityExpectation, property: expectsOn, kind: exactly, count: 1, from: [], meaning: Every quality expectation is about exactly one attribute.}
+  - {concept: QualityExpectation, property: forDimension, kind: exactly, count: 1, from: [], meaning: Every quality expectation is for exactly one of the six quality dimensions.}
+  - {concept: QualityExpectation, property: statedBy, kind: min, count: 1, from: [], meaning: Every quality expectation is stated by at least one rule drafted from a document.}
+  - {concept: QualityExpectation, property: testedBy, kind: min, count: 1, from: [ART-01, SOP-21], meaning: Every quality expectation is tested by at least one check on that attribute.}
   - {concept: QualityCheck, property: measures, kind: exactly, count: 1, from: [SOP-07], meaning: Every quality check measures exactly one quality dimension.}
   - {concept: DQIncident, property: raisedOn, kind: exactly, count: 1, from: [SOP-08], meaning: Every quality incident is on exactly one data product.}
   - {concept: PolicyException, property: waives, kind: min, count: 1, from: [SOP-11], meaning: Every policy exception names at least one rule it waives.}
@@ -161,3 +170,8 @@ coverage:
   - {element: "Blast radius of an exception", rules: [SOP-18], note: "Needs consumers and an exception record."}
   - {element: "Lineage as of a past date", rules: [SOP-19, SOP-15], note: ""}
   - {element: "Quality incident traced to an upstream system", rules: [SOP-20], note: "The ontology had no link from an incident to a source."}
+
+# Proposed: the contract's word for a dimension, read as one of the six. The contract says
+# "conformity"; the procedure's six have "validity". Not confirmed by anyone.
+dimension_aliases:
+  conformity: validity

@@ -336,7 +336,7 @@ class PortalTest(unittest.TestCase):
     def test_every_item_has_an_owner_who_can_sign_in(self):
         with store.connect() as conn:
             items, roles = store.items(conn), store.owner_roles(conn)
-        self.assertEqual(len(items), 82)
+        self.assertEqual(len(items), 90)
         self.assertEqual({i["state"] for i in items}, {"drafted"})
         self.assertEqual([i["id"] for i in items if i["owner"] not in roles], [])
 
@@ -471,6 +471,16 @@ class PortalTest(unittest.TestCase):
                      "Corporate Legal Name", "declared", "No feed declared"):
             self.assertIn(text, page)
         self.assertIn("Nothing has been scanned", page)
+
+    def test_quality_page_shows_each_attribute_against_the_six_dimensions(self):
+        self.assertEqual(self.app.test_client().get("/quality").status_code, 302)
+        page = self.sign_in("viewer").get("/quality").get_data(as_text=True)
+        for text in ("golden_client", "client_360", "match_decision", "Completeness",
+                     "Uniqueness", "asked, <b>not tested</b>", "table-level only: CUS-VAL-01",
+                     "B239-09 (program)", "ART-01", "Rules about the whole product", "ART-02"):
+            self.assertIn(text, page)
+        # every rule named is a review item the reader can open
+        self.assertIn('/review/rule:ART-01"', page)
 
     FLOW = "flow:lending.client360"
     SENDER = "approver-lending"  # owns the Lending system

@@ -170,6 +170,85 @@ class GovernanceOntologyTest(unittest.TestCase):
         for name in published:
             self.assertIn(f'data-field="{name}"', page)
 
+    def matrix_cell(self, field, dimension):
+        row = next(r for r in self.results["matrix"]["rows"] if r["field"] == field)
+        return row["dims"][dimension]
+
+    def test_every_published_attribute_is_a_row_of_the_quality_matrix(self):
+        published = [f"{t['name']}.{f['name']}" for t in self.data["contract"]["schema"]
+                     for f in t["properties"]]
+        rows = [r["field"] for r in self.results["matrix"]["rows"]]
+        self.assertEqual(rows, published)
+        self.assertEqual(self.results["matrix"]["dimensions"],
+                         [d.lower() for d in self.data["concepts"]["dimensions"]])
+
+    def test_a_register_cde_is_asked_for_completeness_by_art_01_and_sop_21(self):
+        cell = self.matrix_cell("golden_client.lei", "completeness")
+        self.assertEqual(cell["rules"], {"SOP-21": "P1"})
+        cell = self.matrix_cell("golden_client.golden_id", "completeness")
+        self.assertEqual(cell["rules"], {"ART-01": "BLOCKER", "SOP-21": "P1"})
+
+    def test_an_expectation_with_a_check_on_that_attribute_is_tested(self):
+        cell = self.matrix_cell("golden_client.tax_id", "completeness")
+        self.assertEqual(cell["state"], "tested")
+        self.assertIn("CUS-CMP-01", cell["tests"])
+        self.assertIn("B239-09 (program)", cell["tests"])
+
+    def test_a_table_level_check_does_not_count_as_testing_an_attribute(self):
+        cell = self.matrix_cell("golden_client.status", "validity")
+        self.assertEqual(cell["state"], "asked")
+        self.assertEqual(cell["tests"], [])
+        self.assertEqual(cell["table"], ["CUS-VAL-01"])
+
+    def test_a_check_no_document_asks_for_is_shown_as_tested_not_asked(self):
+        self.assertEqual(self.matrix_cell("golden_client.country", "consistency")["state"], "extra")
+
+    def test_the_whole_product_rule_is_not_counted_against_an_attribute(self):
+        self.assertIn("ART-02", [r[0] for r in self.results["matrix"]["product"]])
+        for row in self.results["matrix"]["rows"]:
+            for cell in row["dims"].values():
+                self.assertNotIn("ART-02", cell["rules"])
+
+    def test_scope_resolution_follows_the_keys(self):
+        facts = bg.field_facts(self.data["contract"])
+        cde = bg.resolve_scope({"cde": "register"}, facts)
+        self.assertIn("golden_client.lei", cde)
+        self.assertNotIn("golden_client.status", cde)
+        self.assertEqual(bg.resolve_scope({"fields": ["golden_client.lei"]}, facts),
+                         ["golden_client.lei"])
+        self.assertTrue(all(n.endswith(".load_time")
+                            for n in bg.resolve_scope({"suffix": [".load_time"]}, facts)))
+
+    def test_a_quality_scope_naming_no_attribute_is_reported(self):
+        data = copy.deepcopy(self.data)
+        rule = next(r for r in data["standards"]["rules"] if r["id"] == "ART-04")
+        rule["quality"]["scope"] = {"fields": ["golden_client.nope"]}
+        self.assertIn("golden_client.nope", " ".join(bg.input_errors(data)))
+
+    def test_a_quality_dimension_outside_the_six_is_reported(self):
+        data = copy.deepcopy(self.data)
+        rule = next(r for r in data["standards"]["rules"] if r["id"] == "ART-04")
+        rule["quality"]["dimension"] = "conformity"
+        self.assertIn("not one of the six", " ".join(bg.input_errors(data)))
+
+    def test_the_graph_and_the_portal_module_agree_on_every_cell(self):
+        import quality_coverage as q
+        self.assertEqual(self.data["concepts"]["dimension_aliases"], q.DIMENSION_ALIASES)
+        found = q.build(self.data["contract"], q.read_rules(bg.RULES),
+                        self.data["program_checks"], q.DIMENSION_ALIASES)
+        theirs = {r["field"]: r["cells"] for t in found["tables"] for r in t["rows"]}
+        for row in self.results["matrix"]["rows"]:
+            for dim, cell in row["dims"].items():
+                other = theirs[row["field"]][dim]
+                self.assertEqual((cell["state"], cell["rules"], cell["tests"], cell["table"]),
+                                 (other["state"], other["rules"], other["tests"], other["table"]),
+                                 (row["field"], dim))
+
+    def test_every_trace_card_has_a_quality_section(self):
+        page = self.files["lineage-trace.html"]
+        self.assertEqual(page.count("Quality expected of this attribute"),
+                         len(self.results["matrix"]["rows"]))
+
     def test_generated_files_are_current(self):
         for name, content in self.files.items():
             path = bg.OUT / name

@@ -26,6 +26,8 @@ def create_app(connect=store.connect):
         MAX_CONTENT_LENGTH=64 * 1024,
     )
     model_dir = Path(os.environ.get("MODEL_DIR", HERE.parent / "model"))
+    rules_dir = Path(os.environ.get("RULES_DIR", HERE.parent / "rules"))
+    checks_path = Path(os.environ.get("CHECKS_PATH", HERE.parent / "checks" / "checks.py"))
     contract_path = Path(os.environ.get(
         "CONTRACT_PATH", HERE.parent / "contract" / "customer.odcs.yaml"))
 
@@ -35,6 +37,7 @@ def create_app(connect=store.connect):
     sys.path.append(str(model_dir))  # the gap report is shared with the assistant
     import gap_report
     import lineage
+    import quality_coverage
 
     def db():
         if "db" not in g:
@@ -423,6 +426,18 @@ def create_app(connect=store.connect):
             "lineage.html", scanned=bool(scan), lineage=lineage.build(
                 *lineage.read(register_path, contract_path), scan,
                 store.mappings(db()), store.terms(db()), store.flows(db())))
+
+    @app.get("/quality")
+    @signed_in
+    def show_quality():
+        import yaml
+        contract = yaml.safe_load(contract_path.read_text(encoding="utf-8"))
+        coverage = quality_coverage.build(
+            contract, quality_coverage.read_rules(rules_dir),
+            quality_coverage.program_checks(checks_path))
+        states = {i["id"].split(":", 1)[1]: i["state"] for i in store.items(db())
+                  if i["kind"] == "quality rule"}
+        return render_template("quality.html", coverage=coverage, states=states)
 
     @app.get("/gaps")
     @signed_in

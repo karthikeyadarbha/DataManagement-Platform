@@ -97,3 +97,11 @@ owners:
   rule:SOP-18: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
   rule:SOP-19: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
   rule:SOP-20: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:ART-01: {owner: Data Management Lead, basis: ART-003 names no owner for its rules. The Data Management Lead is first in its audience.}
+  rule:ART-02: {owner: Data Management Lead, basis: ART-003 names no owner for its rules. The Data Management Lead is first in its audience.}
+  rule:ART-03: {owner: Data Management Lead, basis: ART-003 names no owner for its rules. The Data Management Lead is first in its audience.}
+  rule:ART-04: {owner: Data Management Lead, basis: ART-003 names no owner for its rules. The Data Management Lead is first in its audience.}
+  rule:ART-05: {owner: Data Management Lead, basis: ART-003 names no owner for its rules. The Data Management Lead is first in its audience.}
+  rule:ART-06: {owner: Data Management Lead, basis: ART-003 names no owner for its rules. The Data Management Lead is first in its audience.}
+  rule:SOP-21: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}
+  rule:SOP-22: {owner: Data Management Lead, basis: SOP-002 names no owner. The Data Management Lead is first in its audience.}

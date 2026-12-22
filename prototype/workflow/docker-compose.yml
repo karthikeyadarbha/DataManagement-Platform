@@ -52,12 +52,16 @@ services:
       MODEL_DIR: /data/model
       CONTRACT_PATH: /data/contract/customer.odcs.yaml
       REGISTER_PATH: /data/assessment/sources.yaml
+      RULES_DIR: /data/rules
+      CHECKS_PATH: /data/checks/checks.py
     ports:
       - "127.0.0.1:8080:8000"
     volumes:
       - ../model:/data/model:ro
       - ../contract:/data/contract:ro
       - ../assessment:/data/assessment:ro
+      - ../rules:/data/rules:ro
+      - ../checks:/data/checks:ro
     depends_on:
       init:
         condition: service_completed_successfully

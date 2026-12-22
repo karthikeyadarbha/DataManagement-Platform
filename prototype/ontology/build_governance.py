@@ -27,6 +27,10 @@ from rdflib.namespace import OWL, RDF, RDFS, XSD
 
 import build_ontology as bo
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "model"))
+from quality_coverage import (DIMENSION_ALIASES, SCOPE_KEYS, field_facts,  # noqa: E402
+                              resolve_scope)
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "generated"
 MODEL = HERE.parent / "model"
@@ -125,6 +129,22 @@ def input_errors(data):
                    for c in feed["columns"] if c["into"] not in published]
     errors += [f"coverage '{row['element']}': unknown rule {r}"
                for row in concepts["coverage"] for r in row["rules"] if r not in rule_ids]
+    six = [d.lower() for d in concepts["dimensions"]]
+    facts = field_facts(contract)
+    for rule, *_ in all_rules(data):
+        spec = rule.get("quality")
+        if not spec:
+            continue
+        if spec["dimension"] not in six:
+            errors.append(f"rule {rule['id']}: {spec['dimension']} is not one of the six dimensions")
+        extra = set(spec["scope"]) - SCOPE_KEYS
+        if extra:
+            errors.append(f"rule {rule['id']}: unknown scope key {sorted(extra)}")
+        for name in spec["scope"].get("fields", []):
+            if name not in facts:
+                errors.append(f"rule {rule['id']}: {name} is not a published attribute")
+        if not spec["scope"].get("product") and not resolve_scope(spec["scope"], facts):
+            errors.append(f"rule {rule['id']}: its scope reaches no attribute")
     domains = {d["id"] for d in data["customer"]["domains"]}
     errors += [f"domain_lines: unknown domain {d}" for d in concepts["domain_lines"]
                if d not in domains]
@@ -142,7 +162,7 @@ KINDS = {"product": "DataProduct", "field": "Field", "term": "BusinessTerm",
          "domain": "DataDomain", "line": "BusinessLine", "system": "System",
          "flow": "DataFlow", "mapping": "ColumnMapping", "column": "SourceColumn", "dimension": "QualityDimension",
          "check": "QualityCheck", "table": "Table", "contract": "DataContract",
-         "sla": "ServiceLevel"}
+         "sla": "ServiceLevel", "expectation": "QualityExpectation"}
 
 
 def build_graphs(data, area=None):
@@ -328,6 +348,36 @@ def build_graphs(data, area=None):
             facts.add((uri, G.implementedBy, G[f"check/{check_id}"]))
         if rule["id"] in data["program_checks"]:
             facts.add((uri, G.implementedBy, G[f"check/{rule['id']}"]))
+    # quality expectations: what each rule asks of each attribute, and what tests it
+    info = field_facts(contract)
+    alias = {k: v for k, v in concepts.get("dimension_aliases", {}).items()}
+    attribute_checks, table_checks = {}, {}
+    for check, table_name, field_uri in contract_checks:
+        dim = alias.get(check["dimension"], check["dimension"])
+        if field_uri is None:
+            table_checks.setdefault((table_name, dim), []).append(check["id"])
+        else:
+            name = str(field_uri).split("field/", 1)[1]
+            attribute_checks.setdefault((name, dim), []).append(check["id"])
+    for rule, clauses, doc_id, doc_title in all_rules(data):
+        spec = rule.get("quality")
+        if not spec or spec["scope"].get("product"):
+            continue
+        dim = spec["dimension"]
+        for name in resolve_scope(spec["scope"], info):
+            exp = individual("expectation", f"{rule['id']}.{name}.{dim}",
+                             f"{rule['id']}: {name}, {dim}")
+            facts.add((exp, G.expectsOn, field_uris[name]))
+            facts.add((exp, G.forDimension, G[f"dimension/{dim}"]))
+            facts.add((exp, G.statedBy, G[f"rule/{rule['id']}"]))
+            if spec.get("severity"):
+                facts.add((exp, G.severity, Literal(spec["severity"])))
+            for check_id in attribute_checks.get((name, dim), []):
+                facts.add((exp, G.testedBy, G[f"check/{check_id}"]))
+            for check_id in table_checks.get((info[name]["table"], dim), []):
+                facts.add((exp, G.tableCheck, Literal(check_id)))
+            if rule["id"] in data["program_checks"]:
+                facts.add((exp, G.testedBy, G[f"check/{rule['id']}"]))
     if area is not None:
         facts = area_facts(facts, G, kept, kept_props)
     return ontology, facts
@@ -489,6 +539,23 @@ QUERIES = {
         } ORDER BY ?check""",
     "incidents": """
         SELECT (COUNT(?i) AS ?incidents) WHERE { ?i a g:DQIncident }""",
+    "expectations": """
+        SELECT ?field ?dimension ?rule ?severity ?check WHERE {
+          ?e a g:QualityExpectation ; g:expectsOn ?f ; g:forDimension ?d ; g:statedBy ?r .
+          ?f rdfs:label ?field . ?d rdfs:label ?dimension . ?r rdfs:label ?rule .
+          OPTIONAL { ?e g:severity ?severity }
+          OPTIONAL { ?e g:testedBy ?c . ?c rdfs:label ?check }
+        } ORDER BY ?field ?dimension ?rule ?check""",
+    "attribute_checks": """
+        SELECT ?field ?dimension ?check WHERE {
+          ?c g:checksField ?f ; g:measures ?d ; rdfs:label ?check .
+          ?f rdfs:label ?field . ?d rdfs:label ?dimension
+        } ORDER BY ?field ?dimension ?check""",
+    "table_checks": """
+        SELECT ?table ?dimension ?check WHERE {
+          ?c g:onTable ?table ; g:measures ?d ; rdfs:label ?check .
+          ?d rdfs:label ?dimension
+        } ORDER BY ?table ?dimension ?check""",
 }
 
 
@@ -497,8 +564,97 @@ def run_query(graph, namespace, query):
     return [[None if v is None else str(v) for v in row] for row in graph.query(text)]
 
 
-def answers(graph, namespace):
+STATE_NAMES = {"tested": "asked and tested", "asked": "asked, not tested",
+               "extra": "tested, not asked", "none": "neither"}
+
+
+def quality_matrix(results, data):
+    """Per attribute and per dimension: what documents ask, and what tests it.
+
+    Computed from the query results, so it shows only what the graph holds.
+    """
+    alias = data["concepts"].get("dimension_aliases", {})
+    six = [d.lower() for d in data["concepts"]["dimensions"]]
+    fix = lambda d: alias.get(d.lower(), d.lower())
+    cells = {}
+    for field, dim, rule, severity, check in results["expectations"]:
+        cell = cells.setdefault((field, fix(dim)), {"rules": {}, "tests": set(), "table": set()})
+        cell["rules"][rule.split(":")[0]] = severity or ""
+        if check:
+            cell["tests"].add(check)
+    own = {}
+    for field, dim, check in results["attribute_checks"]:
+        own.setdefault((field, fix(dim)), set()).add(check)
+    tables = {}
+    for table_name, dim, check in results["table_checks"]:
+        tables.setdefault((table_name, fix(dim)), set()).add(check)
+    rows = []
+    for table_spec in data["contract"]["schema"]:
+        for field in table_spec["properties"]:
+            name = f"{table_spec['name']}.{field['name']}"
+            row = {"field": name, "table": table_spec["name"], "dims": {}}
+            for dim in six:
+                cell = cells.get((name, dim), {"rules": {}, "tests": set()})
+                tests = sorted(cell["tests"] | own.get((name, dim), set()))
+                asked = bool(cell["rules"])
+                state = ("tested" if asked and tests else "asked" if asked
+                         else "extra" if tests else "none")
+                row["dims"][dim] = {"state": state, "rules": cell["rules"], "tests": tests,
+                                    "table": sorted(tables.get((table_spec["name"], dim), []))}
+            rows.append(row)
+    # every dimension used by a check, one of the six or not
+    unknown = sorted({x[1].lower() for x in results["attribute_checks"] + results["table_checks"]}
+                     - set(six))
+    product = [[r["id"], r["quality"]["dimension"], r["quality"].get("severity", ""),
+                r["today"]["state"]]
+               for r, *_ in all_rules(data)
+               if r.get("quality", {}).get("scope", {}).get("product")]
+    return {"dimensions": six, "rows": rows, "unknown": unknown, "product": product}
+
+
+def matrix_questions(r):
+    """The attribute-level quality questions, from the quality matrix."""
+    m = r["matrix"]
+    rows = m["rows"]
+    count = lambda state, dim: sum(1 for x in rows if x["dims"][dim]["state"] == state)
+    none_at_all = [[x["field"]] for x in rows
+                   if all(c["state"] in ("none", "extra") for c in x["dims"].values())
+                   and not any(c["state"] == "extra" for c in x["dims"].values())]
+    asked_not_tested = [[x["field"], dim, ", ".join(sorted(c["rules"])),
+                         ", ".join(sorted(set(v for v in c["rules"].values() if v))) or "none stated",
+                         ", ".join(c["table"]) or "none"]
+                        for x in rows for dim, c in x["dims"].items() if c["state"] == "asked"]
+    extra = [[x["field"], dim, ", ".join(c["tests"])]
+             for x in rows for dim, c in x["dims"].items() if c["state"] == "extra"]
+    per_dim = [[dim.capitalize(), str(count("tested", dim) + count("asked", dim)),
+                str(count("tested", dim)), str(count("extra", dim))] for dim in m["dimensions"]]
+    asked = sum(count("tested", d) + count("asked", d) for d in m["dimensions"])
+    tested = sum(count("tested", d) for d in m["dimensions"])
+    return [
+        ("Which attributes have no quality expectation from any document?",
+         f"{plural(len(none_at_all), 'attribute has', 'attributes have')} none, of {len(rows)}."
+         " The documents ask for quality on critical data elements, required fields and a few named fields only.",
+         ["Attribute"], none_at_all),
+        ("For each dimension, how many attributes are asked about, and how many are tested?",
+         f"{asked} expectations on attributes; {tested} have a check that tests them.",
+         ["Dimension", "Attributes asked about", "Asked and tested", "Tested but not asked"], per_dim),
+        ("Which expectations have no check that tests them?",
+         f"{plural(len(asked_not_tested), 'expectation has', 'expectations have')} no check."
+         " A check on the whole table may exist but does not look at this attribute.",
+         ["Attribute", "Dimension", "Rules", "Severity", "Table-level check"], asked_not_tested),
+        ("Which attribute checks does no document ask for?",
+         "These checks are in the contract but no drafted rule asks for them.",
+         ["Attribute", "Dimension", "Checks"], extra),
+        ("Which rules ask for quality of the whole product, not one attribute?",
+         "These are product gates; the matrix does not count them against attributes.",
+         ["Rule", "Dimension", "Severity", "Where we are"], m["product"]),
+    ]
+
+
+def answers(graph, namespace, data=None):
     found = {n: run_query(graph, namespace, q) for n, q in QUERIES.items()}
+    if data is not None:
+        found["matrix"] = quality_matrix(found, data)
     # GROUP_CONCAT has no order; sort it so the page is the same every run
     for row in found["domains"]:
         row[4] = ", ".join(sorted(row[4].split(", ")))
@@ -618,6 +774,7 @@ def sections(results):
             ("Which checks measure no dimension?",
              "The checks program does not say which dimension each check measures, so no score can be built.",
              ["Check"], r["checks_no_dimension"]),
+        ] + (matrix_questions(r) if "matrix" in r else []) + [
             ("How many quality incidents are held?",
              f"{incidents}. The procedure defines severities and service times, but nothing records an incident yet.",
              ["Incidents"], r["incidents"]),
@@ -751,6 +908,9 @@ def page(data, results, held, area):
                 f'<p class="answer">{html.escape(summary)}</p>']
         if rows and any(any(v for v in row) for row in rows):
             out += table(headers, rows)
+    if area == "quality":
+        out.append('<p><b><a href="quality-matrix.html">Quality at attribute level</a></b>:'
+                   " every attribute against the six dimensions.</p>")
     if area == "lineage":
         out.append('<p><b><a href="lineage-trace.html">Trace a field</a></b>: pick any published'
                    " field and see where it comes from.</p>")
@@ -844,7 +1004,7 @@ def verdicts(trace, consumers):
     ]
 
 
-def trace_page(data, graph):
+def trace_page(data, graph, matrix):
     concepts = data["concepts"]
     found, consumers = traces(graph, concepts["namespace"])
     order = sorted(found, key=lambda f: (not found[f]["mappings"], f))
@@ -882,11 +1042,76 @@ def trace_page(data, graph):
         out.append("<h3>Rules that name this field</h3>")
         out += (table(["Rule", "Checked by", "Where we are"], t["rules"]) if t["rules"]
                 else ["<p>No drafted rule names this field.</p>"])
+        out.append("<h3>Quality expected of this attribute</h3>")
+        qrow = next(x for x in matrix["rows"] if x["field"] == field)
+        out += table(["Dimension", "What the documents ask", "Tested by", "Table-level check"],
+                     [[d.capitalize(),
+                       ", ".join(f"{r} ({v})" if v else r for r, v in sorted(c["rules"].items())) or "nothing",
+                       ", ".join(c["tests"]) or ("NOT TESTED" if c["rules"] else ""),
+                       ", ".join(c["table"])]
+                      for d, c in qrow["dims"].items()])
         out.append("</section>")
     out.append("<script>const pick = document.getElementById('pick');"
                "function show() { document.querySelectorAll('.trace').forEach(s => "
                "s.hidden = s.dataset.field !== pick.value); }"
                "pick.addEventListener('change', show); show();</script>")
+    out.append("</body></html>")
+    return "\n".join(out) + "\n"
+
+
+MATRIX_STYLE = """
+.matrix td, .matrix th { font-size: 13px; vertical-align: top; }
+.tested, .asked, .extra { color: #111; }
+.tested { background: #bfe5c5; } .asked { background: #f6d58f; }
+.extra { background: #bcd4f2; } .none { color: #888; }
+.key span { color: #111; padding: 2px 8px; margin-right: 8px; border-radius: 3px; }
+"""
+
+
+def cell_html(cell):
+    words = {"tested": "asked, tested", "asked": "asked, NOT tested",
+             "extra": "tested, not asked", "none": "-"}
+    lines = [words[cell["state"]]]
+    if cell["rules"]:
+        lines.append(", ".join(f"{r} ({v})" if v else r for r, v in sorted(cell["rules"].items())))
+    if cell["tests"]:
+        lines.append("by " + ", ".join(cell["tests"]))
+    elif cell["state"] == "asked" and cell["table"]:
+        lines.append("table-level only: " + ", ".join(cell["table"]))
+    return f'<td class="{cell["state"]}">' + "<br>".join(html.escape(x) for x in lines) + "</td>"
+
+
+def quality_page(data, results):
+    """Every attribute of every table against the six dimensions."""
+    concepts = data["concepts"]
+    m = results["matrix"]
+    out = head("Quality at attribute level", concepts, "quality")
+    out.append(f"<style>{MATRIX_STYLE}</style>")
+    out.append("<p>Each row is a published attribute; each column is one of the six dimensions"
+               " from SOP-002 section 3. A cell says what the supplied documents ask of the"
+               " attribute (rule and severity) and which check tests it. Severity shown as"
+               " (none) is not stated by the document.</p>")
+    out.append('<p class="key"><span class="tested">asked, tested</span>'
+               '<span class="asked">asked, not tested</span>'
+               '<span class="extra">tested, not asked</span> - neither</p>')
+    if m["unknown"]:
+        names = [f"{u} (read as {data['concepts']['dimension_aliases'].get(u, 'no dimension')})"
+                 for u in m["unknown"]]
+        out.append(f"<p>Checks also use {', '.join(names)}, which is not one of the six."
+                   " The reading is a proposal in the concept file; nobody has confirmed it.</p>")
+    for table_spec in data["contract"]["schema"]:
+        out.append(f"<h2>{html.escape(table_spec['name'])}</h2>")
+        out.append('<table class="matrix"><tr><th>Attribute</th>'
+                   + "".join(f"<th>{d.capitalize()}</th>" for d in m["dimensions"]) + "</tr>")
+        for row in m["rows"]:
+            if row["table"] != table_spec["name"]:
+                continue
+            out.append(f"<tr><td>{html.escape(row['field'].split('.', 1)[1])}</td>"
+                       + "".join(cell_html(row["dims"][d]) for d in m["dimensions"]) + "</tr>")
+        out.append("</table>")
+    if m["product"]:
+        out.append("<h2>Product-level rules</h2>")
+        out += table(["Rule", "Dimension", "Severity", "Where we are"], m["product"])
     out.append("</body></html>")
     return "\n".join(out) + "\n"
 
@@ -909,7 +1134,7 @@ def index(data):
 def outputs(data):
     namespace = data["concepts"]["namespace"]
     ontology, facts = build_graphs(data)
-    results = answers(ontology + facts, namespace)
+    results = answers(ontology + facts, namespace, data)
     held = held_concepts(facts, namespace)
     files = {}
     for a in data["concepts"]["areas"]:
@@ -917,7 +1142,8 @@ def outputs(data):
         files[f"{a['id']}-ontology.ttl"] = part_ontology.serialize(format="turtle")
         files[f"{a['id']}-graph.ttl"] = part_facts.serialize(format="turtle")
         files[f"{a['id']}.html"] = page(data, results, held, a["id"])
-    files["lineage-trace.html"] = trace_page(data, ontology + facts)
+    files["lineage-trace.html"] = trace_page(data, ontology + facts, results["matrix"])
+    files["quality-matrix.html"] = quality_page(data, results)
     files["governance.html"] = index(data)
     return files, results
 

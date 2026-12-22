@@ -8,25 +8,295 @@
     g:kind "contract" ;
     g:measures <https://example.org/governance#dimension/consistency> .
 
-<https://example.org/governance#dimension/validity> a g:QualityDimension ;
-    rdfs:label "Validity" ;
-    g:inProcedure true .
+<https://example.org/governance#expectation/ART-01.client_360.exposure_total.completeness> a g:QualityExpectation ;
+    rdfs:label "ART-01: client_360.exposure_total, completeness" ;
+    g:expectsOn <https://example.org/governance#field/client_360.exposure_total> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:severity "BLOCKER" ;
+    g:statedBy <https://example.org/governance#rule/ART-01> .
 
-<https://example.org/governance#field/client_360.deposit_as_of_date> a g:Field ;
-    rdfs:label "client_360.deposit_as_of_date" ;
-    g:description "The date the deposit figures describe. Empty where there are no deposits." ;
-    g:logicalType "date" ;
-    g:physicalType "date" ;
-    g:primaryKey false ;
-    g:required false .
+<https://example.org/governance#expectation/ART-01.golden_client.golden_id.completeness> a g:QualityExpectation ;
+    rdfs:label "ART-01: golden_client.golden_id, completeness" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.golden_id> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:severity "BLOCKER" ;
+    g:statedBy <https://example.org/governance#rule/ART-01> .
 
-<https://example.org/governance#field/client_360.deposit_total> a g:Field ;
-    rdfs:label "client_360.deposit_total" ;
-    g:description "Total deposit balances. Whether term deposits and accrued interest count is not yet defined." ;
-    g:logicalType "integer" ;
-    g:physicalType "bigint" ;
-    g:primaryKey false ;
-    g:required true .
+<https://example.org/governance#expectation/ART-01.golden_client.legal_name.completeness> a g:QualityExpectation ;
+    rdfs:label "ART-01: golden_client.legal_name, completeness" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.legal_name> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:severity "BLOCKER" ;
+    g:statedBy <https://example.org/governance#rule/ART-01> .
+
+<https://example.org/governance#expectation/ART-03.client_360.currency.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: client_360.currency, validity" ;
+    g:expectsOn <https://example.org/governance#field/client_360.currency> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> .
+
+<https://example.org/governance#expectation/ART-03.client_360.deposit_as_of_date.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: client_360.deposit_as_of_date, validity" ;
+    g:expectsOn <https://example.org/governance#field/client_360.deposit_as_of_date> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> .
+
+<https://example.org/governance#expectation/ART-03.client_360.deposit_total.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: client_360.deposit_total, validity" ;
+    g:expectsOn <https://example.org/governance#field/client_360.deposit_total> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> .
+
+<https://example.org/governance#expectation/ART-03.client_360.exposure_as_of_date.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: client_360.exposure_as_of_date, validity" ;
+    g:expectsOn <https://example.org/governance#field/client_360.exposure_as_of_date> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> .
+
+<https://example.org/governance#expectation/ART-03.client_360.exposure_total.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: client_360.exposure_total, validity" ;
+    g:expectsOn <https://example.org/governance#field/client_360.exposure_total> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> .
+
+<https://example.org/governance#expectation/ART-03.client_360.load_time.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: client_360.load_time, validity" ;
+    g:expectsOn <https://example.org/governance#field/client_360.load_time> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> .
+
+<https://example.org/governance#expectation/ART-03.client_crosswalk.golden_id.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: client_crosswalk.golden_id, validity" ;
+    g:expectsOn <https://example.org/governance#field/client_crosswalk.golden_id> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> .
+
+<https://example.org/governance#expectation/ART-03.golden_client.country.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: golden_client.country, validity" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.country> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> ;
+    g:tableCheck "CUS-VAL-01" .
+
+<https://example.org/governance#expectation/ART-03.golden_client.golden_id.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: golden_client.golden_id, validity" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.golden_id> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> ;
+    g:tableCheck "CUS-VAL-01" .
+
+<https://example.org/governance#expectation/ART-03.golden_client.legal_name.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: golden_client.legal_name, validity" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.legal_name> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> ;
+    g:tableCheck "CUS-VAL-01" .
+
+<https://example.org/governance#expectation/ART-03.golden_client.lei.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: golden_client.lei, validity" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.lei> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> ;
+    g:tableCheck "CUS-VAL-01" .
+
+<https://example.org/governance#expectation/ART-03.golden_client.registration_number.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: golden_client.registration_number, validity" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.registration_number> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> ;
+    g:tableCheck "CUS-VAL-01" .
+
+<https://example.org/governance#expectation/ART-03.golden_client.status.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: golden_client.status, validity" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.status> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> ;
+    g:tableCheck "CUS-VAL-01" .
+
+<https://example.org/governance#expectation/ART-03.golden_client.tax_id.validity> a g:QualityExpectation ;
+    rdfs:label "ART-03: golden_client.tax_id, validity" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.tax_id> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-03> ;
+    g:tableCheck "CUS-VAL-01" .
+
+<https://example.org/governance#expectation/ART-04.golden_client.lei.validity> a g:QualityExpectation ;
+    rdfs:label "ART-04: golden_client.lei, validity" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.lei> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-04> ;
+    g:tableCheck "CUS-VAL-01" .
+
+<https://example.org/governance#expectation/ART-05.golden_client.golden_id.uniqueness> a g:QualityExpectation ;
+    rdfs:label "ART-05: golden_client.golden_id, uniqueness" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.golden_id> ;
+    g:forDimension <https://example.org/governance#dimension/uniqueness> ;
+    g:statedBy <https://example.org/governance#rule/ART-05> ;
+    g:tableCheck "CUS-UNQ-01" .
+
+<https://example.org/governance#expectation/ART-06.golden_client.tax_id.validity> a g:QualityExpectation ;
+    rdfs:label "ART-06: golden_client.tax_id, validity" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.tax_id> ;
+    g:forDimension <https://example.org/governance#dimension/validity> ;
+    g:statedBy <https://example.org/governance#rule/ART-06> ;
+    g:tableCheck "CUS-VAL-01" .
+
+<https://example.org/governance#expectation/B239-02.golden_client.country.accuracy> a g:QualityExpectation ;
+    rdfs:label "B239-02: golden_client.country, accuracy" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.country> ;
+    g:forDimension <https://example.org/governance#dimension/accuracy> ;
+    g:statedBy <https://example.org/governance#rule/B239-02> .
+
+<https://example.org/governance#expectation/B239-02.golden_client.legal_name.accuracy> a g:QualityExpectation ;
+    rdfs:label "B239-02: golden_client.legal_name, accuracy" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.legal_name> ;
+    g:forDimension <https://example.org/governance#dimension/accuracy> ;
+    g:statedBy <https://example.org/governance#rule/B239-02> .
+
+<https://example.org/governance#expectation/B239-02.golden_client.tax_id.accuracy> a g:QualityExpectation ;
+    rdfs:label "B239-02: golden_client.tax_id, accuracy" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.tax_id> ;
+    g:forDimension <https://example.org/governance#dimension/accuracy> ;
+    g:statedBy <https://example.org/governance#rule/B239-02> .
+
+<https://example.org/governance#expectation/B239-04.golden_client.golden_id.uniqueness> a g:QualityExpectation ;
+    rdfs:label "B239-04: golden_client.golden_id, uniqueness" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.golden_id> ;
+    g:forDimension <https://example.org/governance#dimension/uniqueness> ;
+    g:statedBy <https://example.org/governance#rule/B239-04> ;
+    g:tableCheck "CUS-UNQ-01" .
+
+<https://example.org/governance#expectation/B239-05.client_360.currency.accuracy> a g:QualityExpectation ;
+    rdfs:label "B239-05: client_360.currency, accuracy" ;
+    g:expectsOn <https://example.org/governance#field/client_360.currency> ;
+    g:forDimension <https://example.org/governance#dimension/accuracy> ;
+    g:statedBy <https://example.org/governance#rule/B239-05> ;
+    g:testedBy <https://example.org/governance#check/B239-05> .
+
+<https://example.org/governance#expectation/B239-05.client_360.exposure_total.accuracy> a g:QualityExpectation ;
+    rdfs:label "B239-05: client_360.exposure_total, accuracy" ;
+    g:expectsOn <https://example.org/governance#field/client_360.exposure_total> ;
+    g:forDimension <https://example.org/governance#dimension/accuracy> ;
+    g:statedBy <https://example.org/governance#rule/B239-05> ;
+    g:testedBy <https://example.org/governance#check/B239-05>,
+        <https://example.org/governance#check/CUS-REC-01> .
+
+<https://example.org/governance#expectation/B239-09.client_360.exposure_total.completeness> a g:QualityExpectation ;
+    rdfs:label "B239-09: client_360.exposure_total, completeness" ;
+    g:expectsOn <https://example.org/governance#field/client_360.exposure_total> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:statedBy <https://example.org/governance#rule/B239-09> ;
+    g:testedBy <https://example.org/governance#check/B239-09> .
+
+<https://example.org/governance#expectation/B239-09.golden_client.tax_id.completeness> a g:QualityExpectation ;
+    rdfs:label "B239-09: golden_client.tax_id, completeness" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.tax_id> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:statedBy <https://example.org/governance#rule/B239-09> ;
+    g:testedBy <https://example.org/governance#check/B239-09>,
+        <https://example.org/governance#check/CUS-CMP-01> .
+
+<https://example.org/governance#expectation/B239-12.client_360.exposure_as_of_date.timeliness> a g:QualityExpectation ;
+    rdfs:label "B239-12: client_360.exposure_as_of_date, timeliness" ;
+    g:expectsOn <https://example.org/governance#field/client_360.exposure_as_of_date> ;
+    g:forDimension <https://example.org/governance#dimension/timeliness> ;
+    g:statedBy <https://example.org/governance#rule/B239-12> ;
+    g:tableCheck "CUS-TIM-01" ;
+    g:testedBy <https://example.org/governance#check/B239-12> .
+
+<https://example.org/governance#expectation/B239-12.client_360.exposure_total.timeliness> a g:QualityExpectation ;
+    rdfs:label "B239-12: client_360.exposure_total, timeliness" ;
+    g:expectsOn <https://example.org/governance#field/client_360.exposure_total> ;
+    g:forDimension <https://example.org/governance#dimension/timeliness> ;
+    g:statedBy <https://example.org/governance#rule/B239-12> ;
+    g:tableCheck "CUS-TIM-01" ;
+    g:testedBy <https://example.org/governance#check/B239-12> .
+
+<https://example.org/governance#expectation/B239-14.match_decision.decided_at.completeness> a g:QualityExpectation ;
+    rdfs:label "B239-14: match_decision.decided_at, completeness" ;
+    g:expectsOn <https://example.org/governance#field/match_decision.decided_at> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:statedBy <https://example.org/governance#rule/B239-14> ;
+    g:testedBy <https://example.org/governance#check/B239-14> .
+
+<https://example.org/governance#expectation/B239-14.match_decision.decided_by.completeness> a g:QualityExpectation ;
+    rdfs:label "B239-14: match_decision.decided_by, completeness" ;
+    g:expectsOn <https://example.org/governance#field/match_decision.decided_by> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:statedBy <https://example.org/governance#rule/B239-14> ;
+    g:testedBy <https://example.org/governance#check/B239-14> .
+
+<https://example.org/governance#expectation/B239-14.match_decision.rule_used.completeness> a g:QualityExpectation ;
+    rdfs:label "B239-14: match_decision.rule_used, completeness" ;
+    g:expectsOn <https://example.org/governance#field/match_decision.rule_used> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:statedBy <https://example.org/governance#rule/B239-14> ;
+    g:testedBy <https://example.org/governance#check/B239-14> .
+
+<https://example.org/governance#expectation/SOP-21.client_360.exposure_total.completeness> a g:QualityExpectation ;
+    rdfs:label "SOP-21: client_360.exposure_total, completeness" ;
+    g:expectsOn <https://example.org/governance#field/client_360.exposure_total> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:severity "P1" ;
+    g:statedBy <https://example.org/governance#rule/SOP-21> .
+
+<https://example.org/governance#expectation/SOP-21.golden_client.golden_id.completeness> a g:QualityExpectation ;
+    rdfs:label "SOP-21: golden_client.golden_id, completeness" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.golden_id> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:severity "P1" ;
+    g:statedBy <https://example.org/governance#rule/SOP-21> .
+
+<https://example.org/governance#expectation/SOP-21.golden_client.legal_name.completeness> a g:QualityExpectation ;
+    rdfs:label "SOP-21: golden_client.legal_name, completeness" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.legal_name> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:severity "P1" ;
+    g:statedBy <https://example.org/governance#rule/SOP-21> .
+
+<https://example.org/governance#expectation/SOP-21.golden_client.lei.completeness> a g:QualityExpectation ;
+    rdfs:label "SOP-21: golden_client.lei, completeness" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.lei> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:severity "P1" ;
+    g:statedBy <https://example.org/governance#rule/SOP-21> .
+
+<https://example.org/governance#expectation/SOP-21.golden_client.tax_id.completeness> a g:QualityExpectation ;
+    rdfs:label "SOP-21: golden_client.tax_id, completeness" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.tax_id> ;
+    g:forDimension <https://example.org/governance#dimension/completeness> ;
+    g:severity "P1" ;
+    g:statedBy <https://example.org/governance#rule/SOP-21> ;
+    g:testedBy <https://example.org/governance#check/CUS-CMP-01> .
+
+<https://example.org/governance#expectation/SOP-22.client_360.load_time.timeliness> a g:QualityExpectation ;
+    rdfs:label "SOP-22: client_360.load_time, timeliness" ;
+    g:expectsOn <https://example.org/governance#field/client_360.load_time> ;
+    g:forDimension <https://example.org/governance#dimension/timeliness> ;
+    g:severity "P2" ;
+    g:statedBy <https://example.org/governance#rule/SOP-22> ;
+    g:tableCheck "CUS-TIM-01" .
+
+<https://example.org/governance#expectation/SOP-22.client_crosswalk.load_time.timeliness> a g:QualityExpectation ;
+    rdfs:label "SOP-22: client_crosswalk.load_time, timeliness" ;
+    g:expectsOn <https://example.org/governance#field/client_crosswalk.load_time> ;
+    g:forDimension <https://example.org/governance#dimension/timeliness> ;
+    g:severity "P2" ;
+    g:statedBy <https://example.org/governance#rule/SOP-22> .
+
+<https://example.org/governance#expectation/SOP-22.golden_client.load_time.timeliness> a g:QualityExpectation ;
+    rdfs:label "SOP-22: golden_client.load_time, timeliness" ;
+    g:expectsOn <https://example.org/governance#field/golden_client.load_time> ;
+    g:forDimension <https://example.org/governance#dimension/timeliness> ;
+    g:severity "P2" ;
+    g:statedBy <https://example.org/governance#rule/SOP-22> .
+
+<https://example.org/governance#expectation/SOP-22.match_decision.load_time.timeliness> a g:QualityExpectation ;
+    rdfs:label "SOP-22: match_decision.load_time, timeliness" ;
+    g:expectsOn <https://example.org/governance#field/match_decision.load_time> ;
+    g:forDimension <https://example.org/governance#dimension/timeliness> ;
+    g:severity "P2" ;
+    g:statedBy <https://example.org/governance#rule/SOP-22> .
 
 <https://example.org/governance#field/client_360.golden_id> a g:Field ;
     rdfs:label "client_360.golden_id" ;
@@ -44,11 +314,11 @@
     g:primaryKey true ;
     g:required true .
 
-<https://example.org/governance#field/client_360.load_time> a g:Field ;
-    rdfs:label "client_360.load_time" ;
-    g:description "When the published profile was last refreshed." ;
-    g:logicalType "timestamp" ;
-    g:physicalType "timestamptz" ;
+<https://example.org/governance#field/client_360.personal_exposure_total> a g:Field ;
+    rdfs:label "client_360.personal_exposure_total" ;
+    g:description "The part of exposure_total that comes from loans marked personal." ;
+    g:logicalType "integer" ;
+    g:physicalType "bigint" ;
     g:primaryKey false ;
     g:required true .
 
@@ -60,27 +330,11 @@
     g:primaryKey false ;
     g:required true .
 
-<https://example.org/governance#field/client_crosswalk.golden_id> a g:Field ;
-    rdfs:label "client_crosswalk.golden_id" ;
-    g:description "The client the record belongs to, including the trade counterparty link. Empty while unmatched." ;
-    g:logicalType "string" ;
-    g:physicalType "text" ;
-    g:primaryKey false ;
-    g:required false .
-
 <https://example.org/governance#field/client_crosswalk.load_id> a g:Field ;
     rdfs:label "client_crosswalk.load_id" ;
     g:description "The load that produced this row." ;
     g:logicalType "string" ;
     g:physicalType "text" ;
-    g:primaryKey false ;
-    g:required true .
-
-<https://example.org/governance#field/client_crosswalk.load_time> a g:Field ;
-    rdfs:label "client_crosswalk.load_time" ;
-    g:description "When that load wrote this row." ;
-    g:logicalType "timestamp" ;
-    g:physicalType "timestamptz" ;
     g:primaryKey false ;
     g:required true .
 
@@ -124,30 +378,6 @@
     g:primaryKey false ;
     g:required true .
 
-<https://example.org/governance#field/golden_client.load_time> a g:Field ;
-    rdfs:label "golden_client.load_time" ;
-    g:description "When that load wrote this row." ;
-    g:logicalType "timestamp" ;
-    g:physicalType "timestamptz" ;
-    g:primaryKey false ;
-    g:required true .
-
-<https://example.org/governance#field/golden_client.registration_number> a g:Field ;
-    rdfs:label "golden_client.registration_number" ;
-    g:description "The official company registry number." ;
-    g:logicalType "string" ;
-    g:physicalType "text" ;
-    g:primaryKey false ;
-    g:required false .
-
-<https://example.org/governance#field/golden_client.status> a g:Field ;
-    rdfs:label "golden_client.status" ;
-    g:description "Whether the client record is active, merged or closed." ;
-    g:logicalType "string" ;
-    g:physicalType "text" ;
-    g:primaryKey false ;
-    g:required true .
-
 <https://example.org/governance#field/golden_client.surviving_golden_id> a g:Field ;
     rdfs:label "golden_client.surviving_golden_id" ;
     g:description "For a merged client, the ID that replaces it. Empty otherwise." ;
@@ -155,6 +385,14 @@
     g:physicalType "text" ;
     g:primaryKey false ;
     g:required false .
+
+<https://example.org/governance#field/match_decision.decision> a g:Field ;
+    rdfs:label "match_decision.decision" ;
+    g:description "One of auto_match, steward_match, steward_reject or no_match." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
 
 <https://example.org/governance#field/match_decision.decision_id> a g:Field ;
     rdfs:label "match_decision.decision_id" ;
@@ -188,14 +426,6 @@
     g:primaryKey false ;
     g:required true .
 
-<https://example.org/governance#field/match_decision.load_time> a g:Field ;
-    rdfs:label "match_decision.load_time" ;
-    g:description "When that load wrote this row." ;
-    g:logicalType "timestamp" ;
-    g:physicalType "timestamptz" ;
-    g:primaryKey false ;
-    g:required true .
-
 <https://example.org/governance#field/match_decision.right_local_client_id> a g:Field ;
     rdfs:label "match_decision.right_local_client_id" ;
     g:description "The second client's own number in that system." ;
@@ -223,18 +453,14 @@
 <https://example.org/governance#product/customer-product> a g:DataProduct ;
     rdfs:label "Customer product" .
 
+<https://example.org/governance#rule/ART-02> a g:QualityRule ;
+    rdfs:label "ART-02: A product has at least one completeness or validity check at severity BLOCKER before it can be certified." ;
+    g:check "automatic" ;
+    g:today "not yet" .
+
 <https://example.org/governance#rule/B239-01> a g:QualityRule ;
     rdfs:label "B239-01: Every published field has a business owner role and an IT owner role." ;
     g:check "partly" ;
-    g:today "partly" .
-
-<https://example.org/governance#rule/B239-02> a g:QualityRule ;
-    rdfs:label "B239-02: Each source value is current and matches the definition of its term." ;
-    g:appliesTo <https://example.org/governance#field/golden_client.country>,
-        <https://example.org/governance#field/golden_client.legal_name>,
-        <https://example.org/governance#field/golden_client.tax_id> ;
-    g:check "partly" ;
-    g:implementedBy <https://example.org/governance#check/CUS-VAL-01> ;
     g:today "partly" .
 
 <https://example.org/governance#rule/B239-03> a g:QualityRule ;
@@ -243,36 +469,13 @@
     g:implementedBy <https://example.org/governance#check/B239-03> ;
     g:today "not yet" .
 
-<https://example.org/governance#rule/B239-04> a g:QualityRule ;
-    rdfs:label "B239-04: Each real-world client has exactly one active Golden Customer ID, and it does not change between loads." ;
-    g:appliesTo <https://example.org/governance#field/golden_client.country>,
-        <https://example.org/governance#field/golden_client.golden_id>,
-        <https://example.org/governance#field/golden_client.tax_id> ;
-    g:check "partly" ;
-    g:implementedBy <https://example.org/governance#check/CUS-UNQ-01> ;
-    g:today "partly" .
-
-<https://example.org/governance#rule/B239-05> a g:QualityRule ;
-    rdfs:label "B239-05: Each load's exposure equals the source total per currency, and every difference is listed with a reason." ;
-    g:appliesTo <https://example.org/governance#field/client_360.currency>,
-        <https://example.org/governance#field/client_360.exposure_total> ;
-    g:check "automatic" ;
-    g:implementedBy <https://example.org/governance#check/B239-05>,
-        <https://example.org/governance#check/CUS-REC-01> ;
-    g:today "partly" .
-
 <https://example.org/governance#rule/B239-06> a g:QualityRule ;
     rdfs:label "B239-06: Each published field names the one source it is taken from." ;
-    g:appliesTo <https://example.org/governance#field/golden_client.country>,
-        <https://example.org/governance#field/golden_client.legal_name>,
-        <https://example.org/governance#field/golden_client.lei> ;
     g:check "partly" ;
     g:today "partly" .
 
 <https://example.org/governance#rule/B239-07> a g:QualityRule ;
     rdfs:label "B239-07: Every manual step that changes risk data is recorded and controlled." ;
-    g:appliesTo <https://example.org/governance#field/match_decision.decided_by>,
-        <https://example.org/governance#field/match_decision.decision> ;
     g:check "person" ;
     g:today "partly" .
 
@@ -281,54 +484,21 @@
     g:check "partly" ;
     g:today "not yet" .
 
-<https://example.org/governance#rule/B239-09> a g:QualityRule ;
-    rdfs:label "B239-09: Each load records how much data is missing or unmatched, by source, and explains it." ;
-    g:appliesTo <https://example.org/governance#field/client_360.exposure_total>,
-        <https://example.org/governance#field/golden_client.tax_id> ;
-    g:check "automatic" ;
-    g:implementedBy <https://example.org/governance#check/B239-09>,
-        <https://example.org/governance#check/CUS-CMP-01> ;
-    g:today "partly" .
-
 <https://example.org/governance#rule/B239-10> a g:QualityRule ;
     rdfs:label "B239-10: Client exposure includes material off-balance-sheet items, such as guarantees and trade instruments." ;
-    g:appliesTo <https://example.org/governance#field/client_360.exposure_total> ;
     g:check "partly" ;
     g:implementedBy <https://example.org/governance#check/CUS-REC-01> ;
     g:today "not yet" .
 
 <https://example.org/governance#rule/B239-11> a g:QualityRule ;
     rdfs:label "B239-11: The published product states how exposure is calculated." ;
-    g:appliesTo <https://example.org/governance#field/client_360.exposure_total>,
-        <https://example.org/governance#field/client_360.personal_exposure_total> ;
     g:check "person" ;
     g:today "not yet" .
 
-<https://example.org/governance#rule/B239-12> a g:QualityRule ;
-    rdfs:label "B239-12: Exposure per client is published by an agreed time and shows its as-of date." ;
-    g:appliesTo <https://example.org/governance#field/client_360.exposure_as_of_date>,
-        <https://example.org/governance#field/client_360.exposure_total> ;
-    g:check "automatic" ;
-    g:implementedBy <https://example.org/governance#check/B239-12>,
-        <https://example.org/governance#check/CUS-TIM-01> ;
-    g:today "partly" .
-
 <https://example.org/governance#rule/B239-13> a g:QualityRule ;
     rdfs:label "B239-13: Exposure can be totalled by country and by industry as of a chosen date." ;
-    g:appliesTo <https://example.org/governance#field/client_360.exposure_as_of_date>,
-        <https://example.org/governance#field/client_360.exposure_total>,
-        <https://example.org/governance#field/golden_client.country> ;
     g:check "automatic" ;
     g:implementedBy <https://example.org/governance#check/B239-13> ;
-    g:today "not yet" .
-
-<https://example.org/governance#rule/B239-14> a g:QualityRule ;
-    rdfs:label "B239-14: Every manual match decision records who, when, the criteria used and the reason." ;
-    g:appliesTo <https://example.org/governance#field/match_decision.decided_at>,
-        <https://example.org/governance#field/match_decision.decided_by>,
-        <https://example.org/governance#field/match_decision.rule_used> ;
-    g:check "automatic" ;
-    g:implementedBy <https://example.org/governance#check/B239-14> ;
     g:today "not yet" .
 
 <https://example.org/governance#rule/B239-15> a g:QualityRule ;
@@ -354,7 +524,6 @@
 
 <https://example.org/governance#rule/B239-19> a g:QualityRule ;
     rdfs:label "B239-19: The product states what it does not cover." ;
-    g:appliesTo <https://example.org/governance#field/client_360.exposure_total> ;
     g:check "person" ;
     g:today "partly" .
 
@@ -365,7 +534,6 @@
 
 <https://example.org/governance#rule/B239-21> a g:QualityRule ;
     rdfs:label "B239-21: Tax ID and `RESTRICTED-PRIVATE-VIP` fields are masked for everyone without a role that may see them." ;
-    g:appliesTo <https://example.org/governance#field/golden_client.tax_id> ;
     g:check "automatic" ;
     g:implementedBy <https://example.org/governance#check/B239-21> ;
     g:today "not yet" .
@@ -559,24 +727,8 @@
     rdfs:label "B239-03 (program)" ;
     g:kind "program" .
 
-<https://example.org/governance#check/B239-05> a g:QualityCheck ;
-    rdfs:label "B239-05 (program)" ;
-    g:kind "program" .
-
-<https://example.org/governance#check/B239-09> a g:QualityCheck ;
-    rdfs:label "B239-09 (program)" ;
-    g:kind "program" .
-
-<https://example.org/governance#check/B239-12> a g:QualityCheck ;
-    rdfs:label "B239-12 (program)" ;
-    g:kind "program" .
-
 <https://example.org/governance#check/B239-13> a g:QualityCheck ;
     rdfs:label "B239-13 (program)" ;
-    g:kind "program" .
-
-<https://example.org/governance#check/B239-14> a g:QualityCheck ;
-    rdfs:label "B239-14 (program)" ;
     g:kind "program" .
 
 <https://example.org/governance#check/B239-18> a g:QualityCheck ;
@@ -586,12 +738,6 @@
 <https://example.org/governance#check/B239-21> a g:QualityCheck ;
     rdfs:label "B239-21 (program)" ;
     g:kind "program" .
-
-<https://example.org/governance#check/CUS-CMP-01> a g:QualityCheck ;
-    rdfs:label "CUS-CMP-01" ;
-    g:checksField <https://example.org/governance#field/golden_client.tax_id> ;
-    g:kind "contract" ;
-    g:measures <https://example.org/governance#dimension/completeness> .
 
 <https://example.org/governance#check/CUS-TIM-01> a g:QualityCheck ;
     rdfs:label "CUS-TIM-01" ;
@@ -611,14 +757,6 @@
     g:measures <https://example.org/governance#dimension/conformity> ;
     g:onTable "golden_client" .
 
-<https://example.org/governance#dimension/accuracy> a g:QualityDimension ;
-    rdfs:label "Accuracy" ;
-    g:inProcedure true .
-
-<https://example.org/governance#dimension/completeness> a g:QualityDimension ;
-    rdfs:label "Completeness" ;
-    g:inProcedure true .
-
 <https://example.org/governance#dimension/conformity> a g:QualityDimension ;
     rdfs:label "Conformity" ;
     g:inProcedure false .
@@ -627,89 +765,67 @@
     rdfs:label "Consistency" ;
     g:inProcedure true .
 
-<https://example.org/governance#dimension/timeliness> a g:QualityDimension ;
-    rdfs:label "Timeliness" ;
-    g:inProcedure true .
+<https://example.org/governance#field/client_360.deposit_as_of_date> a g:Field ;
+    rdfs:label "client_360.deposit_as_of_date" ;
+    g:description "The date the deposit figures describe. Empty where there are no deposits." ;
+    g:logicalType "date" ;
+    g:physicalType "date" ;
+    g:primaryKey false ;
+    g:required false .
 
-<https://example.org/governance#dimension/uniqueness> a g:QualityDimension ;
-    rdfs:label "Uniqueness" ;
-    g:inProcedure true .
-
-<https://example.org/governance#field/client_360.currency> a g:Field ;
-    rdfs:label "client_360.currency" ;
-    g:description "ISO currency code of the amounts in this row." ;
-    g:logicalType "string" ;
-    g:physicalType "text" ;
-    g:primaryKey true ;
-    g:required true .
-
-<https://example.org/governance#field/client_360.personal_exposure_total> a g:Field ;
-    rdfs:label "client_360.personal_exposure_total" ;
-    g:description "The part of exposure_total that comes from loans marked personal." ;
+<https://example.org/governance#field/client_360.deposit_total> a g:Field ;
+    rdfs:label "client_360.deposit_total" ;
+    g:description "Total deposit balances. Whether term deposits and accrued interest count is not yet defined." ;
     g:logicalType "integer" ;
     g:physicalType "bigint" ;
     g:primaryKey false ;
     g:required true .
 
-<https://example.org/governance#field/golden_client.golden_id> a g:Field ;
-    rdfs:label "golden_client.golden_id" ;
-    g:description "The one ID for this client across all systems." ;
-    g:logicalType "string" ;
-    g:physicalType "text" ;
-    g:primaryKey true ;
-    g:required true .
-
-<https://example.org/governance#field/golden_client.lei> a g:Field ;
-    rdfs:label "golden_client.lei" ;
-    g:description "The 20-character global company code, where the client holds one." ;
+<https://example.org/governance#field/client_crosswalk.golden_id> a g:Field ;
+    rdfs:label "client_crosswalk.golden_id" ;
+    g:description "The client the record belongs to, including the trade counterparty link. Empty while unmatched." ;
     g:logicalType "string" ;
     g:physicalType "text" ;
     g:primaryKey false ;
     g:required false .
+
+<https://example.org/governance#field/client_crosswalk.load_time> a g:Field ;
+    rdfs:label "client_crosswalk.load_time" ;
+    g:description "When that load wrote this row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.load_time> a g:Field ;
+    rdfs:label "golden_client.load_time" ;
+    g:description "When that load wrote this row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/golden_client.registration_number> a g:Field ;
+    rdfs:label "golden_client.registration_number" ;
+    g:description "The official company registry number." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/golden_client.status> a g:Field ;
+    rdfs:label "golden_client.status" ;
+    g:description "Whether the client record is active, merged or closed." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
 
 <https://example.org/governance#field/match_decision.decided_at> a g:Field ;
     rdfs:label "match_decision.decided_at" ;
     g:description "When the decision was made." ;
     g:logicalType "timestamp" ;
     g:physicalType "timestamptz" ;
-    g:primaryKey false ;
-    g:required true .
-
-<https://example.org/governance#field/match_decision.decision> a g:Field ;
-    rdfs:label "match_decision.decision" ;
-    g:description "One of auto_match, steward_match, steward_reject or no_match." ;
-    g:logicalType "string" ;
-    g:physicalType "text" ;
-    g:primaryKey false ;
-    g:required true .
-
-<https://example.org/governance#field/match_decision.rule_used> a g:Field ;
-    rdfs:label "match_decision.rule_used" ;
-    g:description "The matching pass that decided." ;
-    g:logicalType "string" ;
-    g:physicalType "text" ;
-    g:primaryKey false ;
-    g:required true .
-
-<https://example.org/governance#check/CUS-REC-01> a g:QualityCheck ;
-    rdfs:label "CUS-REC-01" ;
-    g:checksField <https://example.org/governance#field/client_360.exposure_total> ;
-    g:kind "contract" ;
-    g:measures <https://example.org/governance#dimension/accuracy> .
-
-<https://example.org/governance#field/client_360.exposure_as_of_date> a g:Field ;
-    rdfs:label "client_360.exposure_as_of_date" ;
-    g:description "The date the lending figures describe. Empty where there is no lending." ;
-    g:logicalType "date" ;
-    g:physicalType "date" ;
-    g:primaryKey false ;
-    g:required false .
-
-<https://example.org/governance#field/golden_client.legal_name> a g:Field ;
-    rdfs:label "golden_client.legal_name" ;
-    g:description "The registered name of the client, chosen by the source priority order." ;
-    g:logicalType "string" ;
-    g:physicalType "text" ;
     g:primaryKey false ;
     g:required true .
 
@@ -721,6 +837,116 @@
     g:primaryKey false ;
     g:required true .
 
+<https://example.org/governance#field/match_decision.load_time> a g:Field ;
+    rdfs:label "match_decision.load_time" ;
+    g:description "When that load wrote this row." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#field/match_decision.rule_used> a g:Field ;
+    rdfs:label "match_decision.rule_used" ;
+    g:description "The matching pass that decided." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#rule/ART-04> a g:QualityRule ;
+    rdfs:label "ART-04: A legal entity identifier is 20 characters and follows ISO 17442." ;
+    g:check "automatic" ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/ART-05> a g:QualityRule ;
+    rdfs:label "ART-05: A Golden Party ID identifies one client and is not shared with another." ;
+    g:check "automatic" ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/ART-06> a g:QualityRule ;
+    rdfs:label "ART-06: A tax ID follows a government-issued format (EIN, PAN or TIN)." ;
+    g:check "partly" ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-04> a g:QualityRule ;
+    rdfs:label "B239-04: Each real-world client has exactly one active Golden Customer ID, and it does not change between loads." ;
+    g:check "partly" ;
+    g:implementedBy <https://example.org/governance#check/CUS-UNQ-01> ;
+    g:today "partly" .
+
+<https://example.org/governance#field/client_360.currency> a g:Field ;
+    rdfs:label "client_360.currency" ;
+    g:description "ISO currency code of the amounts in this row." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#field/client_360.exposure_as_of_date> a g:Field ;
+    rdfs:label "client_360.exposure_as_of_date" ;
+    g:description "The date the lending figures describe. Empty where there is no lending." ;
+    g:logicalType "date" ;
+    g:physicalType "date" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#field/client_360.load_time> a g:Field ;
+    rdfs:label "client_360.load_time" ;
+    g:description "When the published profile was last refreshed." ;
+    g:logicalType "timestamp" ;
+    g:physicalType "timestamptz" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#rule/B239-05> a g:QualityRule ;
+    rdfs:label "B239-05: Each load's exposure equals the source total per currency, and every difference is listed with a reason." ;
+    g:check "automatic" ;
+    g:implementedBy <https://example.org/governance#check/B239-05>,
+        <https://example.org/governance#check/CUS-REC-01> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-09> a g:QualityRule ;
+    rdfs:label "B239-09: Each load records how much data is missing or unmatched, by source, and explains it." ;
+    g:check "automatic" ;
+    g:implementedBy <https://example.org/governance#check/B239-09>,
+        <https://example.org/governance#check/CUS-CMP-01> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-12> a g:QualityRule ;
+    rdfs:label "B239-12: Exposure per client is published by an agreed time and shows its as-of date." ;
+    g:check "automatic" ;
+    g:implementedBy <https://example.org/governance#check/B239-12>,
+        <https://example.org/governance#check/CUS-TIM-01> ;
+    g:today "partly" .
+
+<https://example.org/governance#check/B239-05> a g:QualityCheck ;
+    rdfs:label "B239-05 (program)" ;
+    g:kind "program" .
+
+<https://example.org/governance#check/B239-09> a g:QualityCheck ;
+    rdfs:label "B239-09 (program)" ;
+    g:kind "program" .
+
+<https://example.org/governance#check/B239-12> a g:QualityCheck ;
+    rdfs:label "B239-12 (program)" ;
+    g:kind "program" .
+
+<https://example.org/governance#check/CUS-CMP-01> a g:QualityCheck ;
+    rdfs:label "CUS-CMP-01" ;
+    g:checksField <https://example.org/governance#field/golden_client.tax_id> ;
+    g:kind "contract" ;
+    g:measures <https://example.org/governance#dimension/completeness> .
+
+<https://example.org/governance#check/CUS-REC-01> a g:QualityCheck ;
+    rdfs:label "CUS-REC-01" ;
+    g:checksField <https://example.org/governance#field/client_360.exposure_total> ;
+    g:kind "contract" ;
+    g:measures <https://example.org/governance#dimension/accuracy> .
+
+<https://example.org/governance#dimension/uniqueness> a g:QualityDimension ;
+    rdfs:label "Uniqueness" ;
+    g:inProcedure true .
+
 <https://example.org/governance#field/golden_client.country> a g:Field ;
     rdfs:label "golden_client.country" ;
     g:description "Country of incorporation, as a two-letter ISO code." ;
@@ -728,6 +954,65 @@
     g:physicalType "text" ;
     g:primaryKey false ;
     g:required true .
+
+<https://example.org/governance#field/golden_client.lei> a g:Field ;
+    rdfs:label "golden_client.lei" ;
+    g:description "The 20-character global company code, where the client holds one." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required false .
+
+<https://example.org/governance#rule/ART-01> a g:QualityRule ;
+    rdfs:label "ART-01: A required attribute that carries a register CDE has a not-null completeness check at severity BLOCKER." ;
+    g:check "automatic" ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/B239-02> a g:QualityRule ;
+    rdfs:label "B239-02: Each source value is current and matches the definition of its term." ;
+    g:check "partly" ;
+    g:implementedBy <https://example.org/governance#check/CUS-VAL-01> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/B239-14> a g:QualityRule ;
+    rdfs:label "B239-14: Every manual match decision records who, when, the criteria used and the reason." ;
+    g:check "automatic" ;
+    g:implementedBy <https://example.org/governance#check/B239-14> ;
+    g:today "not yet" .
+
+<https://example.org/governance#check/B239-14> a g:QualityCheck ;
+    rdfs:label "B239-14 (program)" ;
+    g:kind "program" .
+
+<https://example.org/governance#field/golden_client.legal_name> a g:Field ;
+    rdfs:label "golden_client.legal_name" ;
+    g:description "The registered name of the client, chosen by the source priority order." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey false ;
+    g:required true .
+
+<https://example.org/governance#rule/SOP-22> a g:QualityRule ;
+    rdfs:label "SOP-22: Each table is loaded by the next day; a missed load opens a P2 incident. The load time attribute carries the check." ;
+    g:check "automatic" ;
+    g:today "partly" .
+
+<https://example.org/governance#field/golden_client.golden_id> a g:Field ;
+    rdfs:label "golden_client.golden_id" ;
+    g:description "The one ID for this client across all systems." ;
+    g:logicalType "string" ;
+    g:physicalType "text" ;
+    g:primaryKey true ;
+    g:required true .
+
+<https://example.org/governance#rule/SOP-21> a g:QualityRule ;
+    rdfs:label "SOP-21: The null rate of every register CDE attribute is watched; a rise of more than 2% opens a P1 incident." ;
+    g:check "automatic" ;
+    g:today "not yet" .
+
+<https://example.org/governance#dimension/accuracy> a g:QualityDimension ;
+    rdfs:label "Accuracy" ;
+    g:inProcedure true .
 
 <https://example.org/governance#field/golden_client.tax_id> a g:Field ;
     rdfs:label "golden_client.tax_id" ;
@@ -737,6 +1022,10 @@
     g:primaryKey false ;
     g:required false .
 
+<https://example.org/governance#dimension/timeliness> a g:QualityDimension ;
+    rdfs:label "Timeliness" ;
+    g:inProcedure true .
+
 <https://example.org/governance#field/client_360.exposure_total> a g:Field ;
     rdfs:label "client_360.exposure_total" ;
     g:description "Total lending exposure, personal loans included. Whether this is gross, net of provisions or includes undrawn limit is not yet defined (SM-6). Tagged CDE-014 (utilized credit balance), which does not mention personal loans." ;
@@ -744,4 +1033,17 @@
     g:physicalType "bigint" ;
     g:primaryKey false ;
     g:required true .
+
+<https://example.org/governance#dimension/completeness> a g:QualityDimension ;
+    rdfs:label "Completeness" ;
+    g:inProcedure true .
+
+<https://example.org/governance#rule/ART-03> a g:QualityRule ;
+    rdfs:label "ART-03: Every attribute that carries a CDE ID has a classification tag that is one of the five." ;
+    g:check "automatic" ;
+    g:today "partly" .
+
+<https://example.org/governance#dimension/validity> a g:QualityDimension ;
+    rdfs:label "Validity" ;
+    g:inProcedure true .
 

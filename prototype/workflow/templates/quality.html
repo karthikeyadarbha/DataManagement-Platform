@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Quality{% endblock %}
+{% block body %}
+<h1>Quality, attribute by attribute</h1>
+<p>Each published attribute against the six dimensions of the procedure. A cell says what the supplied documents ask of the attribute (the drafted rule and its severity) and which check tests it. A check on the whole table is shown but does not count as testing the attribute. Pass or fail comes only from a check. Every rule shown here is a draft until its owner approves it in <a href="{{ url_for('review', kind='quality rule') }}">Review</a>; the rule's status is shown beside its ID.</p>
+<p><span class="status cov tested">asked, tested</span> <span class="status cov asked">asked, not tested</span> <span class="status cov extra">tested, not asked</span> and a dash where neither applies.</p>
+
+<h2>Totals</h2>
+<table>
+  <tr><th>Dimension</th><th>Attributes asked about</th><th>Asked and tested</th><th>Tested, not asked</th></tr>
+  {% for d in coverage.dimensions %}
+  <tr><td>{{ d | capitalize }}</td><td>{{ coverage.counts[d].asked }}</td><td>{{ coverage.counts[d].tested }}</td><td>{{ coverage.counts[d].extra }}</td></tr>
+  {% endfor %}
+</table>
+
+{% for t in coverage.tables %}
+<h2>{{ t.name }}</h2>
+<table>
+  <tr><th>Attribute</th>{% for d in coverage.dimensions %}<th>{{ d | capitalize }}</th>{% endfor %}</tr>
+  {% for row in t.rows %}
+  <tr><td><code>{{ row.attribute }}</code></td>
+    {% for d in coverage.dimensions %}{% set c = row.cells[d] %}
+    <td class="cov {{ c.state }}">
+      {% if c.state == 'none' %}-{% else %}
+        {% if c.state == 'tested' %}asked, tested{% elif c.state == 'asked' %}asked, <b>not tested</b>{% else %}tested, not asked{% endif %}
+        {% for rule, severity in c.rules.items() %}<small><a href="{{ url_for('show_item', item_id='rule:' ~ rule) }}">{{ rule }}</a>{% if severity %} ({{ severity }}){% endif %}{% if states.get(rule) %}: {{ states[rule] }}{% endif %}</small>{% endfor %}
+        {% if c.tests %}<small>by {{ c.tests | join(', ') }}</small>
+        {% elif c.state == 'asked' and c.table %}<small>table-level only: {{ c.table | join(', ') }}</small>{% endif %}
+      {% endif %}
+    </td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+</table>
+{% endfor %}
+
+{% if coverage.product %}
+<h2>Rules about the whole product</h2>
+<p>These are gates on the product, not on one attribute, so the table above does not count them.</p>
+<table>
+  <tr><th>Rule</th><th>Dimension</th><th>Severity</th><th>Where we are</th></tr>
+  {% for p in coverage.product %}
+  <tr><td><a href="{{ url_for('show_item', item_id='rule:' ~ p.rule) }}">{{ p.rule }}</a></td><td>{{ p.dimension | capitalize }}</td><td>{{ p.severity or 'not stated' }}</td><td>{{ p.state }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

@@ -17,6 +17,7 @@
     <a href="{{ url_for('sources') }}">Sources</a>
     <a href="{{ url_for('gaps') }}">Gap report</a>
     <a href="{{ url_for('show_lineage') }}">Lineage</a>
+    <a href="{{ url_for('show_quality') }}">Quality</a>
     <a href="{{ url_for('queue') }}">My queue</a>
     <a href="{{ url_for('model') }}">Model and contract</a>
     {% if g.user.role != 'viewer' %}<a href="{{ url_for('log') }}">Log</a>{% endif %}

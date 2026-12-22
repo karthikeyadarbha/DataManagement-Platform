@@ -45,6 +45,48 @@
         <https://example.org/governance#field/match_decision.score> ;
     g:productOwnedBy <https://example.org/governance#role/head-of-commercial-client-data> .
 
+<https://example.org/governance#rule/ART-01> a g:QualityRule ;
+    rdfs:label "ART-01: A required attribute that carries a register CDE has a not-null completeness check at severity BLOCKER." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/ART-003/section-2> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/ART-02> a g:QualityRule ;
+    rdfs:label "ART-02: A product has at least one completeness or validity check at severity BLOCKER before it can be certified." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/ART-003/section-3> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/ART-03> a g:QualityRule ;
+    rdfs:label "ART-03: Every attribute that carries a CDE ID has a classification tag that is one of the five." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/ART-003/section-3> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/ART-04> a g:QualityRule ;
+    rdfs:label "ART-04: A legal entity identifier is 20 characters and follows ISO 17442." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/ART-003/section-1> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/ART-05> a g:QualityRule ;
+    rdfs:label "ART-05: A Golden Party ID identifies one client and is not shared with another." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/ART-003/section-1> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
+<https://example.org/governance#rule/ART-06> a g:QualityRule ;
+    rdfs:label "ART-06: A tax ID follows a government-issued format (EIN, PAN or TIN)." ;
+    g:check "partly" ;
+    g:citesClause <https://example.org/governance#clause/ART-003/section-1> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
 <https://example.org/governance#rule/B239-01> a g:QualityRule ;
     rdfs:label "B239-01: Every published field has a business owner role and an IT owner role." ;
     g:check "partly" ;
@@ -369,6 +411,20 @@
     g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
     g:today "not yet" .
 
+<https://example.org/governance#rule/SOP-21> a g:QualityRule ;
+    rdfs:label "SOP-21: The null rate of every register CDE attribute is watched; a rise of more than 2% opens a P1 incident." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-3> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "not yet" .
+
+<https://example.org/governance#rule/SOP-22> a g:QualityRule ;
+    rdfs:label "SOP-22: Each table is loaded by the next day; a missed load opens a P2 incident. The load time attribute carries the check." ;
+    g:check "automatic" ;
+    g:citesClause <https://example.org/governance#clause/SOP-002/section-3> ;
+    g:ruleOwnedBy <https://example.org/governance#role/data-management-lead> ;
+    g:today "partly" .
+
 <https://example.org/governance#rule/STD-01> a g:QualityRule ;
     rdfs:label "STD-01: Every data product and critical data element carries one of the five classification tags (PUBLIC, INTERNAL, CONFIDENTIAL-COMM, RESTRICTED-PRIVATE-VIP, MNPI-WALLED) before it is certified." ;
     g:check "automatic" ;
@@ -634,6 +690,10 @@
     rdfs:label "Ultimate Beneficial Owner (UBO)" ;
     g:status "proposed" ;
     g:termOwnedBy <https://example.org/governance#role/head-of-financial-crime-kyc> .
+
+<https://example.org/governance#clause/ART-003/section-2> a g:Clause ;
+    rdfs:label "ART-003/section-2" ;
+    g:inDocument <https://example.org/governance#document/ART-003> .
 
 <https://example.org/governance#clause/BCBS239/footnote-17> a g:Clause ;
     rdfs:label "BCBS239/footnote-17" ;
@@ -1054,6 +1114,10 @@
     g:status "proposed" ;
     g:termOwnedBy <https://example.org/governance#role/head-of-client-operations> .
 
+<https://example.org/governance#clause/ART-003/section-3> a g:Clause ;
+    rdfs:label "ART-003/section-3" ;
+    g:inDocument <https://example.org/governance#document/ART-003> .
+
 <https://example.org/governance#clause/BCBS239/paragraph-34> a g:Clause ;
     rdfs:label "BCBS239/paragraph-34" ;
     g:inDocument <https://example.org/governance#document/BCBS239> .
@@ -1162,6 +1226,10 @@
     g:status "proposed" ;
     g:termOwnedBy <https://example.org/governance#role/head-of-commercial-lending> .
 
+<https://example.org/governance#clause/ART-003/section-1> a g:Clause ;
+    rdfs:label "ART-003/section-1" ;
+    g:inDocument <https://example.org/governance#document/ART-003> .
+
 <https://example.org/governance#clause/BCBS239/paragraph-36> a g:Clause ;
     rdfs:label "BCBS239/paragraph-36" ;
     g:inDocument <https://example.org/governance#document/BCBS239> .
@@ -1173,6 +1241,9 @@
 <https://example.org/governance#clause/STD-001/section-4> a g:Clause ;
     rdfs:label "STD-001/section-4" ;
     g:inDocument <https://example.org/governance#document/STD-001> .
+
+<https://example.org/governance#document/ART-003> a g:SourceDocument ;
+    rdfs:label "CPB-DG-ART-003: CDE Register, BIAN Glossary & ODCS Contract Pack" .
 
 <https://example.org/governance#field/client_360.exposure_as_of_date> a g:Field ;
     rdfs:label "client_360.exposure_as_of_date" ;
@@ -1211,10 +1282,6 @@
 
 <https://example.org/governance#clause/SOP-002/section-1> a g:Clause ;
     rdfs:label "SOP-002/section-1" ;
-    g:inDocument <https://example.org/governance#document/SOP-002> .
-
-<https://example.org/governance#clause/SOP-002/section-3> a g:Clause ;
-    rdfs:label "SOP-002/section-3" ;
     g:inDocument <https://example.org/governance#document/SOP-002> .
 
 <https://example.org/governance#clause/SOP-002/section-4> a g:Clause ;
@@ -1257,6 +1324,10 @@
 
 <https://example.org/governance#document/STD-001> a g:SourceDocument ;
     rdfs:label "CPB-DG-STD-001: Data Governance Charter & Standards Addendum" .
+
+<https://example.org/governance#clause/SOP-002/section-3> a g:Clause ;
+    rdfs:label "SOP-002/section-3" ;
+    g:inDocument <https://example.org/governance#document/SOP-002> .
 
 <https://example.org/governance#role/head-of-commercial-client-data> a g:OwnerRole ;
     rdfs:label "Head of commercial client data" .

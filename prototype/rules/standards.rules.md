@@ -2,11 +2,11 @@
 
 **Proposed. No person has reviewed these rules.** A model drafted them; a script confirmed that each quote is in the section cited, not that the rule reads it correctly.
 
-Sources: CPB-DG-STD-001: Data Governance Charter & Standards Addendum, version 1.1 (draft); CPB-DG-SOP-002: BAU Data Stewardship Playbook & DQ Incident SOP, version 1.1 (draft).
+Sources: CPB-DG-STD-001: Data Governance Charter & Standards Addendum, version 1.1 (draft); CPB-DG-SOP-002: BAU Data Stewardship Playbook & DQ Incident SOP, version 1.1 (draft); CPB-DG-ART-003: CDE Register, BIAN Glossary & ODCS Contract Pack, version 1.1 (draft).
 
 Both documents are drafts, and the changes they propose are not approved. A rule built on a changed line says so.
 
-36 rules. Today: met 1, partly 12, not yet 23.
+44 rules. Today: met 1, partly 16, not yet 27.
 
 | Rule | What it requires | Check | Today |
 | --- | --- | --- | --- |
@@ -46,6 +46,14 @@ Both documents are drafts, and the changes they propose are not approved. A rule
 | SOP-18 | An exception request shows its blast radius: the fields, flows and downstream consumers the waived rule protects. | partly | not yet |
 | SOP-19 | The lineage map for a metric can be shown as it stood on a past date, with the flows and column mappings then in force. | partly | not yet |
 | SOP-20 | A quality incident on a field points, through lineage, to the upstream system where the fault lies and its custodian. | partly | not yet |
+| ART-01 | A required attribute that carries a register CDE has a not-null completeness check at severity BLOCKER. | automatic | not yet |
+| ART-02 | A product has at least one completeness or validity check at severity BLOCKER before it can be certified. | automatic | not yet |
+| ART-03 | Every attribute that carries a CDE ID has a classification tag that is one of the five. | automatic | partly |
+| ART-04 | A legal entity identifier is 20 characters and follows ISO 17442. | automatic | not yet |
+| ART-05 | A Golden Party ID identifies one client and is not shared with another. | automatic | partly |
+| ART-06 | A tax ID follows a government-issued format (EIN, PAN or TIN). | partly | partly |
+| SOP-21 | The null rate of every register CDE attribute is watched; a rise of more than 2% opens a P1 incident. | automatic | not yet |
+| SOP-22 | Each table is loaded by the next day; a missed load opens a P2 incident. The load time attribute carries the check. | automatic | partly |
 
 ## STD-01. Every data product and critical data element carries one of the five classification tags (PUBLIC, INTERNAL, CONFIDENTIAL-COMM, RESTRICTED-PRIVATE-VIP, MNPI-WALLED) before it is certified.
 
@@ -485,6 +493,102 @@ Both documents are drafts, and the changes they propose are not approved. A rule
 - **Fails:** An incident with no upstream system when lineage exists for the field.
 - **Today (not yet):** No incident record exists, and the source register names an owner role per system but no custodian.
 - **To settle:** Is the Technical Custodian the system owner, or a different role?
+- **Steward:** agree / change / reject:
+
+## ART-01. A required attribute that carries a register CDE has a not-null completeness check at severity BLOCKER.
+
+> golden-party-id-not-null ... metric: nullValues mustBe: 0 dimension: completeness severity: BLOCKER (ART-003 section 2)
+
+- **Applies to:** every required attribute that carries a register CDE ID
+- **Check:** automatic
+- **Passes:** golden_client.golden_id has a check that nullValues must be 0, at severity BLOCKER.
+- **Fails:** A required CDE attribute with no not-null check, or with a check that has no severity.
+- **Today (not yet):** The contract's checks carry no severity. The only attribute-level completeness check is on tax_id, which is not required.
+- **To settle:** The template shows the check on one attribute and marks it proposed. The register does not say it applies to every CDE attribute.
+- **Steward:** agree / change / reject:
+
+## ART-02. A product has at least one completeness or validity check at severity BLOCKER before it can be certified.
+
+> At least one completeness or validity rule with severity BLOCKER is registered under (ART-003 section 3)
+
+- **Applies to:** every product submitted for certification
+- **Check:** automatic
+- **Passes:** The contract lists one completeness check marked BLOCKER.
+- **Fails:** A contract whose checks name no severity.
+- **Today (not yet):** The contract has six checks and none carries a severity.
+- **To settle:** Is a validity check enough on its own, or must a completeness check exist for every table?
+- **Steward:** agree / change / reject:
+
+## ART-03. Every attribute that carries a CDE ID has a classification tag that is one of the five.
+
+> Every column mapped to a CDE ( customProperties cdeId ) carries a valid classification (ART-003 section 3)
+
+- **Applies to:** every attribute that carries a CDE ID
+- **Check:** automatic
+- **Passes:** client_360.exposure_total carries CDE-014 and the tag CONFIDENTIAL-COMM.
+- **Fails:** A CDE attribute with no tag, or a tag outside the five.
+- **Today (partly):** Every published attribute carries one of the five tags. No gate runs the check.
+- **To settle:** The register and the contract may disagree on a tag. Which wins (see STD-001 change C3)?
+- **Steward:** agree / change / reject:
+
+## ART-04. A legal entity identifier is 20 characters and follows ISO 17442.
+
+> Global 20-character ISO 17442 code (ART-003 section 1)
+
+- **Applies to:** attributes that carry CDE-002
+- **Check:** automatic
+- **Passes:** A lei value of 20 letters and digits that passes the ISO 17442 format.
+- **Fails:** A lei of 19 characters, or with a character the standard does not allow.
+- **Today (not yet):** No check tests golden_client.lei. The conformity check CUS-VAL-01 is on the table, not the attribute.
+- **To settle:** The register gives length and the standard's name only. Are the check digits tested too?
+- **Steward:** agree / change / reject:
+
+## ART-05. A Golden Party ID identifies one client and is not shared with another.
+
+> Unique bank-wide identifier linking a (ART-003 section 1)
+
+- **Applies to:** attributes that carry CDE-001
+- **Check:** automatic
+- **Passes:** Each golden_id value appears for one client only.
+- **Fails:** One golden_id on two clients.
+- **Today (partly):** The uniqueness check CUS-UNQ-01 is on the golden_client table. It is not tied to the attribute.
+- **To settle:** Is a surviving ID after a merge still unique to one client?
+- **Steward:** agree / change / reject:
+
+## ART-06. A tax ID follows a government-issued format (EIN, PAN or TIN).
+
+> Government-issued tax ID ... (EIN/PAN/TIN) (ART-003 section 1)
+
+- **Applies to:** attributes that carry CDE-004
+- **Check:** partly
+- **Passes:** A United States value in the EIN format.
+- **Fails:** A value in none of the formats, such as a company registration number.
+- **Today (partly):** CUS-VAL-01 tests format on the golden_client table. Which formats it accepts is not written in the contract.
+- **To settle:** Which countries' formats are accepted? Change C1 already removed CIN.
+- **Steward:** agree / change / reject:
+
+## SOP-21. The null rate of every register CDE attribute is watched; a rise of more than 2% opens a P1 incident.
+
+> CDE null ... spike > 2%, or regulatory/MNPI (SOP-002 section 3)
+
+- **Applies to:** attributes that carry a register CDE ID
+- **Check:** automatic
+- **Passes:** Null rate of tax_id goes from 3% to 4%: no incident.
+- **Fails:** Null rate goes from 3% to 6% with no P1 opened.
+- **Today (not yet):** B239-09 records missing and unmatched data by source for each load. Nothing tracks a null rate per attribute or opens an incident.
+- **To settle:** 2% of what: a rise in percentage points, or a relative rise? Over which period?
+- **Steward:** agree / change / reject:
+
+## SOP-22. Each table is loaded by the next day; a missed load opens a P2 incident. The load time attribute carries the check.
+
+> or T+1 freshness SLA ... missed (SOP-002 section 3)
+
+- **Applies to:** the load time attribute of every published table
+- **Check:** automatic
+- **Passes:** golden_client.load_time is within one day of the source date.
+- **Fails:** A table whose newest load_time is two days old, with no P2 opened.
+- **Today (partly):** The contract has a timeliness check CUS-TIM-01 on client_360 only. The other three tables have none.
+- **To settle:** Does T+1 mean the next calendar day or the next business day?
 - **Steward:** agree / change / reject:
 
 ## Sections with no rule

@@ -3,11 +3,6 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-g:appliesTo a owl:ObjectProperty ;
-    rdfs:label "applies to"@en ;
-    rdfs:domain g:QualityRule ;
-    rdfs:range g:Field .
-
 g:checksField a owl:ObjectProperty ;
     rdfs:label "checks"@en ;
     rdfs:domain g:QualityCheck ;
@@ -34,6 +29,16 @@ g:PolicyException a owl:Class ;
             g:draftedFromRule "SOP-11" ] ;
     g:damaKnowledgeArea "Data Governance" .
 
+g:expectsOn a owl:ObjectProperty ;
+    rdfs:label "expects on"@en ;
+    rdfs:domain g:QualityExpectation ;
+    rdfs:range g:Field .
+
+g:forDimension a owl:ObjectProperty ;
+    rdfs:label "for dimension"@en ;
+    rdfs:domain g:QualityExpectation ;
+    rdfs:range g:QualityDimension .
+
 g:measures a owl:ObjectProperty ;
     rdfs:label "measures"@en ;
     rdfs:domain g:QualityCheck ;
@@ -43,6 +48,16 @@ g:raisedOn a owl:ObjectProperty ;
     rdfs:label "on"@en ;
     rdfs:domain g:DQIncident ;
     rdfs:range g:DataProduct .
+
+g:statedBy a owl:ObjectProperty ;
+    rdfs:label "stated by"@en ;
+    rdfs:domain g:QualityExpectation ;
+    rdfs:range g:QualityRule .
+
+g:testedBy a owl:ObjectProperty ;
+    rdfs:label "tested by"@en ;
+    rdfs:domain g:QualityExpectation ;
+    rdfs:range g:QualityCheck .
 
 g:waives a owl:ObjectProperty ;
     rdfs:label "waives"@en ;
@@ -75,6 +90,38 @@ g:QualityDimension a owl:Class ;
     rdfs:comment "One of the six DAMA quality dimensions the procedure scores."@en ;
     g:damaKnowledgeArea "Data Quality" .
 
+g:QualityExpectation a owl:Class ;
+    rdfs:label "Quality expectation"@en ;
+    rdfs:comment "What a rule asks of one attribute for one quality dimension"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            rdfs:comment "Every quality expectation is about exactly one attribute."@en ;
+            owl:onClass g:Field ;
+            owl:onProperty g:expectsOn ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            rdfs:comment "Every quality expectation is for exactly one of the six quality dimensions."@en ;
+            owl:onClass g:QualityDimension ;
+            owl:onProperty g:forDimension ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            rdfs:comment "Every quality expectation is stated by at least one rule drafted from a document."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:QualityRule ;
+            owl:onProperty g:statedBy ],
+        [ a owl:Restriction ;
+            rdfs:comment "Every quality expectation is tested by at least one check on that attribute."@en ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass g:QualityCheck ;
+            owl:onProperty g:testedBy ;
+            g:draftedFromRule "ART-01",
+                "SOP-21" ] ;
+    g:damaKnowledgeArea "Data Quality" .
+
+g:QualityRule a owl:Class ;
+    rdfs:label "Rule"@en ;
+    rdfs:comment "A proposed rule drafted from a clause"@en ;
+    g:damaKnowledgeArea "Data Governance" .
+
 g:QualityCheck a owl:Class ;
     rdfs:label "Quality check"@en ;
     rdfs:comment "A check that a program runs"@en ;
@@ -85,9 +132,4 @@ g:QualityCheck a owl:Class ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
             g:draftedFromRule "SOP-07" ] ;
     g:damaKnowledgeArea "Data Quality" .
-
-g:QualityRule a owl:Class ;
-    rdfs:label "Rule"@en ;
-    rdfs:comment "A proposed rule drafted from a clause"@en ;
-    g:damaKnowledgeArea "Data Governance" .
 

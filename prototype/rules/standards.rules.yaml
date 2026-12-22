@@ -2,7 +2,7 @@
 # DRAFT: proposed, no person has reviewed them.
 # Every quote is checked against the cited section by standards_tool.py.
 #
-# Both documents are version 1.1 drafts. Their changes C1 to C5 (STD-001) and C1 to C3
+# The three documents are version 1.1 drafts. Their changes C1 to C5 (STD-001) and C1 to C3
 # (SOP-002) are proposed, not approved, so a rule built on a changed line says so.
 #
 # Quotes: "..." marks words left out. Table rows read across the page, so a table cell
@@ -10,7 +10,14 @@
 # check:  automatic (a program can pass or fail it), partly (a program finds
 #         candidates, a person decides) or person.
 # today:  met, partly or not yet, with what the prototype has.
-# Basis: the text of the two documents and the prototype's own files. No outside
+# quality: on a data quality rule, the DAMA dimension, the severity if the documents give
+#   one, and the scope: the attributes of the published tables it asks for. A scope is
+#   resolved against the contract, so the quality map holds one expectation for each
+#   attribute and dimension the rule reaches. Scope keys: fields (named attributes),
+#   cde (register: attributes with a register CDE ID; any: attributes with any CDE ID),
+#   cde_ids (named CDE IDs), required (true: only attributes the contract requires),
+#   suffix (attributes whose name ends so), product (true: the whole product, no attribute).
+# Basis: the text of the three documents and the prototype's own files. No outside
 # baseline was used (see "Not drafted" below).
 
 sources:
@@ -22,6 +29,10 @@ sources:
     title: "CPB-DG-SOP-002: BAU Data Stewardship Playbook & DQ Incident SOP"
     version: "1.1 (draft)"
     pdf: ../sharepoint/procedures/CPB-DG-SOP-002-stewardship-and-dq-incident-sop.pdf
+  ART-003:
+    title: "CPB-DG-ART-003: CDE Register, BIAN Glossary & ODCS Contract Pack"
+    version: "1.1 (draft)"
+    pdf: ../sharepoint/standards/CPB-DG-ART-003-cde-register-and-contract-pack.pdf
 
 rules:
   # ---- Classification and access (STD-001 section 4 and 5)
@@ -433,6 +444,103 @@ rules:
     fail: "An incident with no upstream system when lineage exists for the field."
     today: {state: not yet, detail: "No incident record exists, and the source register names an owner role per system but no custodian."}
     unclear: "Is the Technical Custodian the system owner, or a different role?"
+
+  # ---- Data quality at attribute level (ART-003, SOP-002)
+  - id: ART-01
+    where: {doc: ART-003, section: 2}
+    quote: "golden-party-id-not-null ... metric: nullValues mustBe: 0 dimension: completeness severity: BLOCKER"
+    rule: "A required attribute that carries a register CDE has a not-null completeness check at severity BLOCKER."
+    applies_to: every required attribute that carries a register CDE ID
+    check: automatic
+    pass: "golden_client.golden_id has a check that nullValues must be 0, at severity BLOCKER."
+    fail: "A required CDE attribute with no not-null check, or with a check that has no severity."
+    quality: {dimension: completeness, severity: BLOCKER, scope: {cde: register, required: true}}
+    today: {state: not yet, detail: "The contract's checks carry no severity. The only attribute-level completeness check is on tax_id, which is not required."}
+    unclear: "The template shows the check on one attribute and marks it proposed. The register does not say it applies to every CDE attribute."
+
+  - id: ART-02
+    where: {doc: ART-003, section: 3}
+    quote: "At least one completeness or validity rule with severity BLOCKER is registered under"
+    rule: "A product has at least one completeness or validity check at severity BLOCKER before it can be certified."
+    applies_to: every product submitted for certification
+    check: automatic
+    pass: "The contract lists one completeness check marked BLOCKER."
+    fail: "A contract whose checks name no severity."
+    quality: {dimension: completeness, severity: BLOCKER, scope: {product: true}}
+    today: {state: not yet, detail: "The contract has six checks and none carries a severity."}
+    unclear: "Is a validity check enough on its own, or must a completeness check exist for every table?"
+
+  - id: ART-03
+    where: {doc: ART-003, section: 3}
+    quote: "Every column mapped to a CDE ( customProperties cdeId ) carries a valid classification"
+    rule: "Every attribute that carries a CDE ID has a classification tag that is one of the five."
+    applies_to: every attribute that carries a CDE ID
+    check: automatic
+    pass: "client_360.exposure_total carries CDE-014 and the tag CONFIDENTIAL-COMM."
+    fail: "A CDE attribute with no tag, or a tag outside the five."
+    quality: {dimension: validity, scope: {cde: any}}
+    today: {state: partly, detail: "Every published attribute carries one of the five tags. No gate runs the check."}
+    unclear: "The register and the contract may disagree on a tag. Which wins (see STD-001 change C3)?"
+
+  - id: ART-04
+    where: {doc: ART-003, section: 1}
+    quote: "Global 20-character ISO 17442 code"
+    rule: "A legal entity identifier is 20 characters and follows ISO 17442."
+    applies_to: attributes that carry CDE-002
+    check: automatic
+    pass: "A lei value of 20 letters and digits that passes the ISO 17442 format."
+    fail: "A lei of 19 characters, or with a character the standard does not allow."
+    quality: {dimension: validity, scope: {cde_ids: [CDE-002]}}
+    today: {state: not yet, detail: "No check tests golden_client.lei. The conformity check CUS-VAL-01 is on the table, not the attribute."}
+    unclear: "The register gives length and the standard's name only. Are the check digits tested too?"
+
+  - id: ART-05
+    where: {doc: ART-003, section: 1}
+    quote: "Unique bank-wide identifier linking a"
+    rule: "A Golden Party ID identifies one client and is not shared with another."
+    applies_to: attributes that carry CDE-001
+    check: automatic
+    pass: "Each golden_id value appears for one client only."
+    fail: "One golden_id on two clients."
+    quality: {dimension: uniqueness, scope: {cde_ids: [CDE-001]}}
+    today: {state: partly, detail: "The uniqueness check CUS-UNQ-01 is on the golden_client table. It is not tied to the attribute."}
+    unclear: "Is a surviving ID after a merge still unique to one client?"
+
+  - id: ART-06
+    where: {doc: ART-003, section: 1}
+    quote: "Government-issued tax ID ... (EIN/PAN/TIN)"
+    rule: "A tax ID follows a government-issued format (EIN, PAN or TIN)."
+    applies_to: attributes that carry CDE-004
+    check: partly
+    pass: "A United States value in the EIN format."
+    fail: "A value in none of the formats, such as a company registration number."
+    quality: {dimension: validity, scope: {cde_ids: [CDE-004]}}
+    today: {state: partly, detail: "CUS-VAL-01 tests format on the golden_client table. Which formats it accepts is not written in the contract."}
+    unclear: "Which countries' formats are accepted? Change C1 already removed CIN."
+
+  - id: SOP-21
+    where: {doc: SOP-002, section: 3}
+    quote: "CDE null ... spike > 2%, or regulatory/MNPI"
+    rule: "The null rate of every register CDE attribute is watched; a rise of more than 2% opens a P1 incident."
+    applies_to: attributes that carry a register CDE ID
+    check: automatic
+    pass: "Null rate of tax_id goes from 3% to 4%: no incident."
+    fail: "Null rate goes from 3% to 6% with no P1 opened."
+    quality: {dimension: completeness, severity: P1, scope: {cde: register}}
+    today: {state: not yet, detail: "B239-09 records missing and unmatched data by source for each load. Nothing tracks a null rate per attribute or opens an incident."}
+    unclear: "2% of what: a rise in percentage points, or a relative rise? Over which period?"
+
+  - id: SOP-22
+    where: {doc: SOP-002, section: 3}
+    quote: "or T+1 freshness SLA ... missed"
+    rule: "Each table is loaded by the next day; a missed load opens a P2 incident. The load time attribute carries the check."
+    applies_to: the load time attribute of every published table
+    check: automatic
+    pass: "golden_client.load_time is within one day of the source date."
+    fail: "A table whose newest load_time is two days old, with no P2 opened."
+    quality: {dimension: timeliness, severity: P2, scope: {suffix: [.load_time]}}
+    today: {state: partly, detail: "The contract has a timeliness check CUS-TIM-01 on client_360 only. The other three tables have none."}
+    unclear: "Does T+1 mean the next calendar day or the next business day?"
 
 not_drafted:
   - {section: "STD-001 1", why: "Purpose and scope: no data rule."}

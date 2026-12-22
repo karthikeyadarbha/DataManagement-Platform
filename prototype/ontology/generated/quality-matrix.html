@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Quality at attribute level</title>
+<style>
+:root { color-scheme: light dark; --line: #8886; --ink: #222; --bg: #fff; --open: #f59e0b; }
+@media (prefers-color-scheme: dark) { :root { --ink: #eee; --bg: #121212; } }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 1000px; margin: 0 auto; padding: 24px; color: var(--ink); background: var(--bg); }
+.note { background: #f59e0b26; padding: 8px 12px; border-radius: 6px; }
+svg { width: 100%; height: auto; margin: 12px 0; }
+polyline { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: .7; }
+.hollow { fill: var(--bg); stroke: var(--ink); } .solid { fill: var(--ink); }
+rect.box { fill: #2563eb1f; stroke: #2563eb; } rect.open { fill: #f59e0b26; stroke: var(--open); stroke-width: 2; }
+text { fill: var(--ink); } .name { text-anchor: middle; font-weight: 600; font-size: 15px; } .rel { font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; }
+th, td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
+.answer { font-size: 17px; }
+
+rect.empty { fill: none; stroke: #8888; stroke-width: 1.5; stroke-dasharray: 6 4; }
+rect.technical { fill: #16a34a1f; stroke: #16a34a; } rect.operational { fill: #9333ea1f; stroke: #9333ea; }
+rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; }
+.key span { display: inline-block; padding: 2px 10px; margin-right: 8px; border-radius: 6px; border: 1px solid; }
+.key .business { border-color: #2563eb; } .key .technical { border-color: #16a34a; } .key .operational { border-color: #9333ea; }
+.nav { font-size: 14px; }</style></head><body>
+<h1>Quality at attribute level</h1>
+<p class="nav"><a href="governance.html">All areas</a> | <a href="ownership.html">Ownership, classification and rules</a> | <a href="metadata.html">Business, technical and operational metadata</a> | <a href="lineage.html">Lineage</a> | <b>Data quality</b></p>
+<p class="note">Draft. Concepts and restrictions are proposals that no owner has approved. The restrictions are statements; the questions below are queries over what the contract, glossary, source register and rule registers hold today. A dashed box is a concept with nothing recorded yet. The DAMA-DMBOK area on each concept is the drafter's reading, not checked against the book.</p>
+<style>
+.matrix td, .matrix th { font-size: 13px; vertical-align: top; }
+.tested, .asked, .extra { color: #111; }
+.tested { background: #bfe5c5; } .asked { background: #f6d58f; }
+.extra { background: #bcd4f2; } .none { color: #888; }
+.key span { color: #111; padding: 2px 8px; margin-right: 8px; border-radius: 3px; }
+</style>
+<p>Each row is a published attribute; each column is one of the six dimensions from SOP-002 section 3. A cell says what the supplied documents ask of the attribute (rule and severity) and which check tests it. Severity shown as (none) is not stated by the document.</p>
+<p class="key"><span class="tested">asked, tested</span><span class="asked">asked, not tested</span><span class="extra">tested, not asked</span> - neither</p>
+<p>Checks also use conformity (read as validity), which is not one of the six. The reading is a proposal in the concept file; nobody has confirmed it.</p>
+<h2>golden_client</h2>
+<table class="matrix"><tr><th>Attribute</th><th>Completeness</th><th>Accuracy</th><th>Timeliness</th><th>Consistency</th><th>Validity</th><th>Uniqueness</th></tr>
+<tr><td>golden_id</td><td class="asked">asked, NOT tested<br>ART-01 (BLOCKER), SOP-21 (P1)</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03<br>table-level only: CUS-VAL-01</td><td class="asked">asked, NOT tested<br>ART-05, B239-04<br>table-level only: CUS-UNQ-01</td></tr>
+<tr><td>status</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03<br>table-level only: CUS-VAL-01</td><td class="none">-</td></tr>
+<tr><td>surviving_golden_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>legal_name</td><td class="asked">asked, NOT tested<br>ART-01 (BLOCKER), SOP-21 (P1)</td><td class="asked">asked, NOT tested<br>B239-02</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03<br>table-level only: CUS-VAL-01</td><td class="none">-</td></tr>
+<tr><td>country</td><td class="none">-</td><td class="asked">asked, NOT tested<br>B239-02</td><td class="none">-</td><td class="extra">tested, not asked<br>by CUS-CON-01</td><td class="asked">asked, NOT tested<br>ART-03<br>table-level only: CUS-VAL-01</td><td class="none">-</td></tr>
+<tr><td>tax_id</td><td class="tested">asked, tested<br>B239-09, SOP-21 (P1)<br>by B239-09 (program), CUS-CMP-01</td><td class="asked">asked, NOT tested<br>B239-02</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03, ART-06<br>table-level only: CUS-VAL-01</td><td class="none">-</td></tr>
+<tr><td>lei</td><td class="asked">asked, NOT tested<br>SOP-21 (P1)</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03, ART-04<br>table-level only: CUS-VAL-01</td><td class="none">-</td></tr>
+<tr><td>registration_number</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03<br>table-level only: CUS-VAL-01</td><td class="none">-</td></tr>
+<tr><td>load_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>load_time</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>SOP-22 (P2)</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+</table>
+<h2>client_crosswalk</h2>
+<table class="matrix"><tr><th>Attribute</th><th>Completeness</th><th>Accuracy</th><th>Timeliness</th><th>Consistency</th><th>Validity</th><th>Uniqueness</th></tr>
+<tr><td>source</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>local_client_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>valid_from</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>valid_to</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>golden_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03</td><td class="none">-</td></tr>
+<tr><td>load_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>load_time</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>SOP-22 (P2)</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+</table>
+<h2>match_decision</h2>
+<table class="matrix"><tr><th>Attribute</th><th>Completeness</th><th>Accuracy</th><th>Timeliness</th><th>Consistency</th><th>Validity</th><th>Uniqueness</th></tr>
+<tr><td>decision_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>left_source</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>left_local_client_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>right_source</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>right_local_client_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>decision</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>rule_used</td><td class="tested">asked, tested<br>B239-14<br>by B239-14 (program)</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>score</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>decided_by</td><td class="tested">asked, tested<br>B239-14<br>by B239-14 (program)</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>decided_at</td><td class="tested">asked, tested<br>B239-14<br>by B239-14 (program)</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>load_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>load_time</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>SOP-22 (P2)</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+</table>
+<h2>client_360</h2>
+<table class="matrix"><tr><th>Attribute</th><th>Completeness</th><th>Accuracy</th><th>Timeliness</th><th>Consistency</th><th>Validity</th><th>Uniqueness</th></tr>
+<tr><td>load_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>golden_id</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>currency</td><td class="none">-</td><td class="tested">asked, tested<br>B239-05<br>by B239-05 (program)</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03</td><td class="none">-</td></tr>
+<tr><td>exposure_total</td><td class="tested">asked, tested<br>ART-01 (BLOCKER), B239-09, SOP-21 (P1)<br>by B239-09 (program)</td><td class="tested">asked, tested<br>B239-05<br>by B239-05 (program), CUS-REC-01</td><td class="tested">asked, tested<br>B239-12<br>by B239-12 (program)</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03</td><td class="none">-</td></tr>
+<tr><td>personal_exposure_total</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>personal_loan_count</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td></tr>
+<tr><td>exposure_as_of_date</td><td class="none">-</td><td class="none">-</td><td class="tested">asked, tested<br>B239-12<br>by B239-12 (program)</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03</td><td class="none">-</td></tr>
+<tr><td>deposit_total</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03</td><td class="none">-</td></tr>
+<tr><td>deposit_as_of_date</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03</td><td class="none">-</td></tr>
+<tr><td>load_time</td><td class="none">-</td><td class="none">-</td><td class="asked">asked, NOT tested<br>SOP-22 (P2)<br>table-level only: CUS-TIM-01</td><td class="none">-</td><td class="asked">asked, NOT tested<br>ART-03</td><td class="none">-</td></tr>
+</table>
+<h2>Product-level rules</h2>
+<table><tr><th>Rule</th><th>Dimension</th><th>Severity</th><th>Where we are</th></tr>
+<tr><td>ART-02</td><td>completeness</td><td>BLOCKER</td><td>not yet</td></tr>
+</table>
+</body></html>

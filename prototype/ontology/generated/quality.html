@@ -26,32 +26,40 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <p class="note">Draft. Concepts and restrictions are proposals that no owner has approved. The restrictions are statements; the questions below are queries over what the contract, glossary, source register and rule registers hold today. A dashed box is a concept with nothing recorded yet. The DAMA-DMBOK area on each concept is the drafter's reading, not checked against the book.</p>
 <svg viewBox="0 0 960 436" role="img" aria-label="quality">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="solid"/></marker></defs>
-<polyline points="200,86 420,190" marker-end="url(#arrow)"/>
-<text x="310" y="130" class="rel" text-anchor="middle">applies to</text>
+<polyline points="580,218 720,218" marker-end="url(#arrow)"/>
+<text x="650" y="210" class="rel" text-anchor="middle">expects on</text>
+<polyline points="540,190 760,86" marker-end="url(#arrow)"/>
+<text x="650" y="130" class="rel" text-anchor="middle">for dimension</text>
+<polyline points="420,190 200,86" marker-end="url(#arrow)"/>
+<text x="310" y="130" class="rel" text-anchor="middle">stated by</text>
+<polyline points="480,190 480,86" marker-end="url(#arrow)"/>
+<text x="480" y="130" class="rel" text-anchor="middle">tested by</text>
 <polyline points="240,58 380,58" marker-end="url(#arrow)"/>
 <text x="310" y="50" class="rel" text-anchor="middle">implemented by</text>
 <polyline points="580,58 720,58" marker-end="url(#arrow)"/>
 <text x="650" y="50" class="rel" text-anchor="middle">measures</text>
-<polyline points="480,86 480,190" marker-end="url(#arrow)"/>
-<text x="480" y="130" class="rel" text-anchor="middle">checks</text>
-<polyline points="760,190 540,86" marker-end="url(#arrow)"/>
-<text x="650" y="130" class="rel" text-anchor="middle">raised by</text>
-<polyline points="820,246 820,350" marker-end="url(#arrow)"/>
-<text x="820" y="290" class="rel" text-anchor="middle">on</text>
+<polyline points="540,86 760,190" marker-end="url(#arrow)"/>
+<text x="650" y="146" class="rel" text-anchor="middle">checks</text>
+<polyline points="790,350 510,86" marker-end="url(#arrow)"/>
+<text x="650" y="226" class="rel" text-anchor="middle">raised by</text>
+<polyline points="720,378 240,378" marker-end="url(#arrow)"/>
+<text x="480" y="370" class="rel" text-anchor="middle">on</text>
 <polyline points="140,190 140,86" marker-end="url(#arrow)"/>
 <text x="140" y="130" class="rel" text-anchor="middle">waives</text>
-<rect x="720" y="350" width="200" height="56" rx="8" class="box"/>
-<text x="820" y="384" class="name">Data product</text>
-<rect x="380" y="190" width="200" height="56" rx="8" class="box"/>
-<text x="480" y="224" class="name">Published field</text>
+<rect x="40" y="350" width="200" height="56" rx="8" class="box"/>
+<text x="140" y="384" class="name">Data product</text>
+<rect x="720" y="190" width="200" height="56" rx="8" class="box"/>
+<text x="820" y="224" class="name">Published field</text>
 <rect x="40" y="30" width="200" height="56" rx="8" class="box"/>
 <text x="140" y="64" class="name">Rule</text>
+<rect x="380" y="190" width="200" height="56" rx="8" class="box"/>
+<text x="480" y="224" class="name">Quality expectation</text>
 <rect x="720" y="30" width="200" height="56" rx="8" class="box"/>
 <text x="820" y="64" class="name">Quality dimension</text>
 <rect x="380" y="30" width="200" height="56" rx="8" class="box"/>
 <text x="480" y="64" class="name">Quality check</text>
-<rect x="720" y="190" width="200" height="56" rx="8" class="empty"/>
-<text x="820" y="224" class="name">Quality incident</text>
+<rect x="720" y="350" width="200" height="56" rx="8" class="empty"/>
+<text x="820" y="384" class="name">Quality incident</text>
 <rect x="40" y="190" width="200" height="56" rx="8" class="empty"/>
 <text x="140" y="224" class="name">Policy exception</text>
 </svg>
@@ -70,6 +78,12 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <h3>Which rules a program could test have no check?</h3>
 <p class="answer">These are the rules marked automatic or partly with nothing implementing them.</p>
 <table><tr><th>Rule</th><th>Check type</th></tr>
+<tr><td>ART-01: A required attribute that carries a register CDE has a not-null completeness check at severity BLOCKER.</td><td>automatic</td></tr>
+<tr><td>ART-02: A product has at least one completeness or validity check at severity BLOCKER before it can be certified.</td><td>automatic</td></tr>
+<tr><td>ART-03: Every attribute that carries a CDE ID has a classification tag that is one of the five.</td><td>automatic</td></tr>
+<tr><td>ART-04: A legal entity identifier is 20 characters and follows ISO 17442.</td><td>automatic</td></tr>
+<tr><td>ART-05: A Golden Party ID identifies one client and is not shared with another.</td><td>automatic</td></tr>
+<tr><td>ART-06: A tax ID follows a government-issued format (EIN, PAN or TIN).</td><td>partly</td></tr>
 <tr><td>B239-01: Every published field has a business owner role and an IT owner role.</td><td>partly</td></tr>
 <tr><td>B239-06: Each published field names the one source it is taken from.</td><td>partly</td></tr>
 <tr><td>B239-08: Every quality check result is stored, and a failure opens an action with an owner.</td><td>partly</td></tr>
@@ -95,6 +109,8 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <tr><td>SOP-18: An exception request shows its blast radius: the fields, flows and downstream consumers the waived rule protects.</td><td>partly</td></tr>
 <tr><td>SOP-19: The lineage map for a metric can be shown as it stood on a past date, with the flows and column mappings then in force.</td><td>partly</td></tr>
 <tr><td>SOP-20: A quality incident on a field points, through lineage, to the upstream system where the fault lies and its custodian.</td><td>partly</td></tr>
+<tr><td>SOP-21: The null rate of every register CDE attribute is watched; a rise of more than 2% opens a P1 incident.</td><td>automatic</td></tr>
+<tr><td>SOP-22: Each table is loaded by the next day; a missed load opens a P2 incident. The load time attribute carries the check.</td><td>automatic</td></tr>
 <tr><td>STD-01: Every data product and critical data element carries one of the five classification tags (PUBLIC, INTERNAL, CONFIDENTIAL-COMM, RESTRICTED-PRIVATE-VIP, MNPI-WALLED) before it is certified.</td><td>automatic</td></tr>
 <tr><td>STD-02: A field tagged RESTRICTED-PRIVATE-VIP is masked by default, its access needs the Business Owner&#x27;s approval, and every query on it is logged where it cannot be changed.</td><td>partly</td></tr>
 <tr><td>STD-03: Data tagged MNPI-WALLED is blocked to Private Wealth Advisory roles unless Compliance has approved a wall crossing.</td><td>automatic</td></tr>
@@ -124,13 +140,90 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <tr><td>B239-18 (program)</td></tr>
 <tr><td>B239-21 (program)</td></tr>
 </table>
+<h3>Which attributes have no quality expectation from any document?</h3>
+<p class="answer">19 attributes have none, of 39. The documents ask for quality on critical data elements, required fields and a few named fields only.</p>
+<table><tr><th>Attribute</th></tr>
+<tr><td>golden_client.surviving_golden_id</td></tr>
+<tr><td>golden_client.load_id</td></tr>
+<tr><td>client_crosswalk.source</td></tr>
+<tr><td>client_crosswalk.local_client_id</td></tr>
+<tr><td>client_crosswalk.valid_from</td></tr>
+<tr><td>client_crosswalk.valid_to</td></tr>
+<tr><td>client_crosswalk.load_id</td></tr>
+<tr><td>match_decision.decision_id</td></tr>
+<tr><td>match_decision.left_source</td></tr>
+<tr><td>match_decision.left_local_client_id</td></tr>
+<tr><td>match_decision.right_source</td></tr>
+<tr><td>match_decision.right_local_client_id</td></tr>
+<tr><td>match_decision.decision</td></tr>
+<tr><td>match_decision.score</td></tr>
+<tr><td>match_decision.load_id</td></tr>
+<tr><td>client_360.load_id</td></tr>
+<tr><td>client_360.golden_id</td></tr>
+<tr><td>client_360.personal_exposure_total</td></tr>
+<tr><td>client_360.personal_loan_count</td></tr>
+</table>
+<h3>For each dimension, how many attributes are asked about, and how many are tested?</h3>
+<p class="answer">34 expectations on attributes; 9 have a check that tests them.</p>
+<table><tr><th>Dimension</th><th>Attributes asked about</th><th>Asked and tested</th><th>Tested but not asked</th></tr>
+<tr><td>Completeness</td><td>8</td><td>5</td><td>0</td></tr>
+<tr><td>Accuracy</td><td>5</td><td>2</td><td>0</td></tr>
+<tr><td>Timeliness</td><td>6</td><td>2</td><td>0</td></tr>
+<tr><td>Consistency</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>Validity</td><td>14</td><td>0</td><td>0</td></tr>
+<tr><td>Uniqueness</td><td>1</td><td>0</td><td>0</td></tr>
+</table>
+<h3>Which expectations have no check that tests them?</h3>
+<p class="answer">25 expectations have no check. A check on the whole table may exist but does not look at this attribute.</p>
+<table><tr><th>Attribute</th><th>Dimension</th><th>Rules</th><th>Severity</th><th>Table-level check</th></tr>
+<tr><td>golden_client.golden_id</td><td>completeness</td><td>ART-01, SOP-21</td><td>BLOCKER, P1</td><td>none</td></tr>
+<tr><td>golden_client.golden_id</td><td>validity</td><td>ART-03</td><td>none stated</td><td>CUS-VAL-01</td></tr>
+<tr><td>golden_client.golden_id</td><td>uniqueness</td><td>ART-05, B239-04</td><td>none stated</td><td>CUS-UNQ-01</td></tr>
+<tr><td>golden_client.status</td><td>validity</td><td>ART-03</td><td>none stated</td><td>CUS-VAL-01</td></tr>
+<tr><td>golden_client.legal_name</td><td>completeness</td><td>ART-01, SOP-21</td><td>BLOCKER, P1</td><td>none</td></tr>
+<tr><td>golden_client.legal_name</td><td>accuracy</td><td>B239-02</td><td>none stated</td><td>none</td></tr>
+<tr><td>golden_client.legal_name</td><td>validity</td><td>ART-03</td><td>none stated</td><td>CUS-VAL-01</td></tr>
+<tr><td>golden_client.country</td><td>accuracy</td><td>B239-02</td><td>none stated</td><td>none</td></tr>
+<tr><td>golden_client.country</td><td>validity</td><td>ART-03</td><td>none stated</td><td>CUS-VAL-01</td></tr>
+<tr><td>golden_client.tax_id</td><td>accuracy</td><td>B239-02</td><td>none stated</td><td>none</td></tr>
+<tr><td>golden_client.tax_id</td><td>validity</td><td>ART-03, ART-06</td><td>none stated</td><td>CUS-VAL-01</td></tr>
+<tr><td>golden_client.lei</td><td>completeness</td><td>SOP-21</td><td>P1</td><td>none</td></tr>
+<tr><td>golden_client.lei</td><td>validity</td><td>ART-03, ART-04</td><td>none stated</td><td>CUS-VAL-01</td></tr>
+<tr><td>golden_client.registration_number</td><td>validity</td><td>ART-03</td><td>none stated</td><td>CUS-VAL-01</td></tr>
+<tr><td>golden_client.load_time</td><td>timeliness</td><td>SOP-22</td><td>P2</td><td>none</td></tr>
+<tr><td>client_crosswalk.golden_id</td><td>validity</td><td>ART-03</td><td>none stated</td><td>none</td></tr>
+<tr><td>client_crosswalk.load_time</td><td>timeliness</td><td>SOP-22</td><td>P2</td><td>none</td></tr>
+<tr><td>match_decision.load_time</td><td>timeliness</td><td>SOP-22</td><td>P2</td><td>none</td></tr>
+<tr><td>client_360.currency</td><td>validity</td><td>ART-03</td><td>none stated</td><td>none</td></tr>
+<tr><td>client_360.exposure_total</td><td>validity</td><td>ART-03</td><td>none stated</td><td>none</td></tr>
+<tr><td>client_360.exposure_as_of_date</td><td>validity</td><td>ART-03</td><td>none stated</td><td>none</td></tr>
+<tr><td>client_360.deposit_total</td><td>validity</td><td>ART-03</td><td>none stated</td><td>none</td></tr>
+<tr><td>client_360.deposit_as_of_date</td><td>validity</td><td>ART-03</td><td>none stated</td><td>none</td></tr>
+<tr><td>client_360.load_time</td><td>timeliness</td><td>SOP-22</td><td>P2</td><td>CUS-TIM-01</td></tr>
+<tr><td>client_360.load_time</td><td>validity</td><td>ART-03</td><td>none stated</td><td>none</td></tr>
+</table>
+<h3>Which attribute checks does no document ask for?</h3>
+<p class="answer">These checks are in the contract but no drafted rule asks for them.</p>
+<table><tr><th>Attribute</th><th>Dimension</th><th>Checks</th></tr>
+<tr><td>golden_client.country</td><td>consistency</td><td>CUS-CON-01</td></tr>
+</table>
+<h3>Which rules ask for quality of the whole product, not one attribute?</h3>
+<p class="answer">These are product gates; the matrix does not count them against attributes.</p>
+<table><tr><th>Rule</th><th>Dimension</th><th>Severity</th><th>Where we are</th></tr>
+<tr><td>ART-02</td><td>completeness</td><td>BLOCKER</td><td>not yet</td></tr>
+</table>
 <h3>How many quality incidents are held?</h3>
 <p class="answer">0. The procedure defines severities and service times, but nothing records an incident yet.</p>
 <table><tr><th>Incidents</th></tr>
 <tr><td>0</td></tr>
 </table>
+<p><b><a href="quality-matrix.html">Quality at attribute level</a></b>: every attribute against the six dimensions.</p>
 <h2>Restrictions</h2>
 <table><tr><th>Restriction, as proposed</th><th>Drafted rules that say the same</th></tr>
+<tr><td>Every quality expectation is about exactly one attribute.</td><td>none: new here</td></tr>
+<tr><td>Every quality expectation is for exactly one of the six quality dimensions.</td><td>none: new here</td></tr>
+<tr><td>Every quality expectation is stated by at least one rule drafted from a document.</td><td>none: new here</td></tr>
+<tr><td>Every quality expectation is tested by at least one check on that attribute.</td><td>ART-01, SOP-21</td></tr>
 <tr><td>Every quality check measures exactly one quality dimension.</td><td>SOP-07</td></tr>
 <tr><td>Every quality incident is on exactly one data product.</td><td>SOP-08</td></tr>
 <tr><td>Every policy exception names at least one rule it waives.</td><td>SOP-11</td></tr>
@@ -140,6 +233,7 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <tr><td>Data product</td><td>Data Governance</td><td>A published set of tables with one contract.</td></tr>
 <tr><td>Published field</td><td>Metadata Management</td><td>One column of a data product.</td></tr>
 <tr><td>Rule</td><td>Data Governance</td><td>A proposed rule drafted from a clause</td></tr>
+<tr><td>Quality expectation</td><td>Data Quality</td><td>What a rule asks of one attribute for one quality dimension</td></tr>
 <tr><td>Quality dimension</td><td>Data Quality</td><td>One of the six DAMA quality dimensions the procedure scores.</td></tr>
 <tr><td>Quality check</td><td>Data Quality</td><td>A check that a program runs</td></tr>
 <tr><td>Quality incident</td><td>Data Quality</td><td>A quality failure that opened a ticket</td></tr>

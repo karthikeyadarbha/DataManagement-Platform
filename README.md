@@ -4,7 +4,7 @@ Design record for the Commercial Data Management Platform trial: the platform de
 
 ## Run the prototypes
 
-Each has its own steps. The portal and spike need Docker Desktop.
+Each has its own steps. **To start everything in the right order, see [prototype/STARTUP.md](prototype/STARTUP.md).** The portal and spike need Docker Desktop.
 
 | What | Where to start |
 | --- | --- |

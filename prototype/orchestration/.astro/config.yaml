@@ -1,0 +1,8 @@
+api-server:
+    port: "8088"
+postgres:
+    port: "5435"
+project:
+    name: rules-change-flow
+webserver:
+    port: "8088"

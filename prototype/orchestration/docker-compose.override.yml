@@ -1,0 +1,12 @@
+# Local Astro: let the scheduler (which runs the tasks) see the prototype folder and the
+# Docker socket. The folder is mounted at the SAME path it has on the Mac, because
+# refresh.py runs `docker compose` against Docker Desktop, which resolves paths on the Mac.
+# Start with ./astro.sh, which sets PROTOTYPE_DIR.
+services:
+  scheduler:
+    user: root          # lets the tasks use the Docker socket; local trial only
+    volumes:
+      - ${PROTOTYPE_DIR:?start with ./astro.sh}:${PROTOTYPE_DIR}
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      PROTOTYPE_DIR: ${PROTOTYPE_DIR}

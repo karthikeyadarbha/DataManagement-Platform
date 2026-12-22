@@ -1,0 +1,10 @@
+{
+  "executionEnvironments": [
+    {
+      "root": "prototype/orchestration",
+      "extraPaths": ["prototype/orchestration/.venv/lib/python3.12/site-packages"]
+    },
+    { "root": "prototype" }
+  ],
+  "reportMissingModuleSource": "none"
+}

@@ -1,0 +1,7 @@
+.venv/
+airflow_home/
+reports/
+__pycache__/
+.env
+airflow_settings.yaml
+.astro/config.yaml.lock

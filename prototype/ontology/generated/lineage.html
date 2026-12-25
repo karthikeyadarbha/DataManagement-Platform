@@ -73,18 +73,18 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <table><tr><th>Flow</th><th>Evidence</th><th>Column mappings</th></tr>
 <tr><td>deposits to client360</td><td>declared</td><td>5</td></tr>
 <tr><td>lending to client360</td><td>declared</td><td>6</td></tr>
-<tr><td>reference to client360</td><td>declared</td><td>5</td></tr>
+<tr><td>reference to client360</td><td>declared</td><td>8</td></tr>
 <tr><td>trade to client360</td><td>declared</td><td>1</td></tr>
 </table>
 <h3>How is each published field made: copied, matched or calculated?</h3>
 <p class="answer">Matched columns only find the client; copied and calculated ones carry content.</p>
 <table><tr><th>Use</th><th>Column mappings</th></tr>
-<tr><td>copied</td><td>9</td></tr>
+<tr><td>copied</td><td>11</td></tr>
+<tr><td>matched</td><td>5</td></tr>
 <tr><td>calculated</td><td>4</td></tr>
-<tr><td>matched</td><td>4</td></tr>
 </table>
 <h3>Which published fields have no lineage at all?</h3>
-<p class="answer">28 fields are fed by no column mapping. STD-07 and STD-11 ask for complete lineage.</p>
+<p class="answer">26 fields are fed by no column mapping. STD-07 and STD-11 ask for complete lineage.</p>
 <table><tr><th>Field</th><th>Tag</th></tr>
 <tr><td>client_360.load_id</td><td>INTERNAL</td></tr>
 <tr><td>client_360.load_time</td><td>INTERNAL</td></tr>
@@ -110,16 +110,12 @@ rect.empty.technical, rect.empty.operational, rect.empty.business { fill: none; 
 <tr><td>client_360.deposit_as_of_date</td><td>CONFIDENTIAL-COMM</td></tr>
 <tr><td>client_360.exposure_as_of_date</td><td>CONFIDENTIAL-COMM</td></tr>
 <tr><td>client_360.personal_exposure_total</td><td>CONFIDENTIAL-COMM</td></tr>
-<tr><td>golden_client.lei</td><td>CONFIDENTIAL-COMM</td></tr>
-<tr><td>golden_client.registration_number</td><td>CONFIDENTIAL-COMM</td></tr>
 <tr><td>golden_client.status</td><td>CONFIDENTIAL-COMM</td></tr>
 <tr><td>match_decision.decided_by</td><td>CONFIDENTIAL-COMM</td></tr>
 </table>
 <h3>Which critical data elements have no lineage?</h3>
-<p class="answer">6 critical data elements have no lineage. These matter most to STD-11.</p>
+<p class="answer">4 critical data elements have no lineage. These matter most to STD-11.</p>
 <table><tr><th>CDE</th><th>Field</th></tr>
-<tr><td>CDE-002</td><td>golden_client.lei</td></tr>
-<tr><td>CUS-CDE-05</td><td>golden_client.registration_number</td></tr>
 <tr><td>CUS-CDE-07</td><td>golden_client.status</td></tr>
 <tr><td>CUS-CDE-17</td><td>client_360.exposure_as_of_date</td></tr>
 <tr><td>CUS-CDE-19</td><td>client_360.deposit_as_of_date</td></tr>

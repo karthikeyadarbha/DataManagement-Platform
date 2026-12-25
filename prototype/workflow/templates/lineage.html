@@ -2,7 +2,7 @@
 {% block title %}Lineage{% endblock %}
 {% block body %}
 <h1>Lineage</h1>
-<p>Which system feeds which, and what each published field is made from, with its business term. A flow is <b>owner approved</b> only when the sending system's owner approved these lines in <a href="{{ url_for('review', kind='flow') }}">Review</a>. No flow has been observed or confirmed from the data.</p>
+<p>Which system feeds which, and what each published field is made from. A critical data element's definition and owner are on its own page. A flow is <b>owner approved</b> only when the sending system's owner approved these lines in <a href="{{ url_for('review', kind='flow') }}">Review</a>. No flow has been observed or confirmed from the data.</p>
 
 <h2>Flows between systems</h2>
 {% if g.user.role == 'steward' %}<p><a href="{{ url_for('new_flow') }}">Add a flow</a></p>{% endif %}
@@ -25,7 +25,7 @@
   {% for f in rows %}
   <tr>
     <td><code>{{ f.field.split('.')[1] }}</code></td>
-    <td>{% for t in f.terms %}<a href="{{ url_for('show_term', term_id=t.id) }}">{{ t.name }}</a> <span class="status {{ t.status }}">{{ t.status }}</span><br><small>{{ t.definition }} Owner: {{ t.owner }}.</small><br>{% else %}No glossary term{% endfor %}</td>
+    <td>{% for t in f.terms %}{% if t.cde and t.cde.startswith('CDE-') %}<a href="{{ url_for('show_cde', cde_id=t.cde) }}">{{ t.name }}</a>{% else %}<a href="{{ url_for('show_term', term_id=t.id) }}">{{ t.name }}</a>{% endif %} <span class="status {{ t.status }}">{{ t.status }}</span><br>{% else %}No glossary term{% endfor %}</td>
     <td>{% for s in f.sources %}{{ s.system }}: <code>{{ s.column }}</code> <small>{{ s.use }}{% if s.rule %}: {{ s.rule }}{% endif %}{% if s.mapping %}; column holds {{ s.mapping.element }} ({{ s.mapping.state }}){% endif %}; flow {{ s.review }}</small>
       {% if s.in_scan == false %}<br><small class="bad">Not found in the last scan.</small>{% endif %}{% if s.conflict %}<br><small class="bad">Check: {{ s.conflict }}.</small>{% endif %}<br>{% else %}No feed declared{% endfor %}</td>
   </tr>

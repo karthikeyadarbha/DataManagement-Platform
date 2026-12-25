@@ -80,8 +80,16 @@
     rdfs:label "reference.legal_name" ;
     g:columnOf <https://example.org/governance#system/reference> .
 
+<https://example.org/governance#column/reference.lei> a g:SourceColumn ;
+    rdfs:label "reference.lei" ;
+    g:columnOf <https://example.org/governance#system/reference> .
+
 <https://example.org/governance#column/reference.reference_id> a g:SourceColumn ;
     rdfs:label "reference.reference_id" ;
+    g:columnOf <https://example.org/governance#system/reference> .
+
+<https://example.org/governance#column/reference.registration_number> a g:SourceColumn ;
+    rdfs:label "reference.registration_number" ;
     g:columnOf <https://example.org/governance#system/reference> .
 
 <https://example.org/governance#column/trade.trade_id> a g:SourceColumn ;
@@ -179,7 +187,8 @@
     rdfs:label "client_crosswalk.golden_id" ;
     g:description "The client the record belongs to, including the trade counterparty link. Empty while unmatched." ;
     g:fedBy <https://example.org/governance#mapping/deposits-client360-02>,
-        <https://example.org/governance#mapping/lending-client360-02> ;
+        <https://example.org/governance#mapping/lending-client360-02>,
+        <https://example.org/governance#mapping/reference-client360-08> ;
     g:logicalType "string" ;
     g:physicalType "text" ;
     g:primaryKey false ;
@@ -267,6 +276,7 @@
 <https://example.org/governance#field/golden_client.lei> a g:Field ;
     rdfs:label "golden_client.lei" ;
     g:description "The 20-character global company code, where the client holds one." ;
+    g:fedBy <https://example.org/governance#mapping/reference-client360-06> ;
     g:logicalType "string" ;
     g:physicalType "text" ;
     g:primaryKey false ;
@@ -291,6 +301,7 @@
 <https://example.org/governance#field/golden_client.registration_number> a g:Field ;
     rdfs:label "golden_client.registration_number" ;
     g:description "The official company registry number." ;
+    g:fedBy <https://example.org/governance#mapping/reference-client360-07> ;
     g:logicalType "string" ;
     g:physicalType "text" ;
     g:primaryKey false ;
@@ -524,6 +535,24 @@
     g:inFlow <https://example.org/governance#flow/reference-client360> ;
     g:use "copied" .
 
+<https://example.org/governance#mapping/reference-client360-06> a g:ColumnMapping ;
+    rdfs:label "reference.lei into golden_client.lei" ;
+    g:fromColumn <https://example.org/governance#column/reference.lei> ;
+    g:inFlow <https://example.org/governance#flow/reference-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#mapping/reference-client360-07> a g:ColumnMapping ;
+    rdfs:label "reference.registration_number into golden_client.registration_number" ;
+    g:fromColumn <https://example.org/governance#column/reference.registration_number> ;
+    g:inFlow <https://example.org/governance#flow/reference-client360> ;
+    g:use "copied" .
+
+<https://example.org/governance#mapping/reference-client360-08> a g:ColumnMapping ;
+    rdfs:label "reference.tax_id into client_crosswalk.golden_id" ;
+    g:fromColumn <https://example.org/governance#column/reference.tax_id> ;
+    g:inFlow <https://example.org/governance#flow/reference-client360> ;
+    g:use "matched" .
+
 <https://example.org/governance#mapping/trade-client360-01> a g:ColumnMapping ;
     rdfs:label "trade.trade_id into client_crosswalk.local_client_id" ;
     g:fromColumn <https://example.org/governance#column/trade.trade_id> ;
@@ -595,14 +624,14 @@
     rdfs:label "lending.tax_id" ;
     g:columnOf <https://example.org/governance#system/lending> .
 
-<https://example.org/governance#column/reference.tax_id> a g:SourceColumn ;
-    rdfs:label "reference.tax_id" ;
-    g:columnOf <https://example.org/governance#system/reference> .
-
 <https://example.org/governance#system/trade> a g:System ;
     rdfs:label "Trade system" ;
     g:systemOwnedBy <https://example.org/governance#role/head-of-trade-finance> ;
     g:systemType "application" .
+
+<https://example.org/governance#column/reference.tax_id> a g:SourceColumn ;
+    rdfs:label "reference.tax_id" ;
+    g:columnOf <https://example.org/governance#system/reference> .
 
 <https://example.org/governance#system/client360> a g:System ;
     rdfs:label "Client 360 product" ;
@@ -617,22 +646,10 @@
     g:flowTo <https://example.org/governance#system/client360> ;
     g:frequency "on demand" .
 
-<https://example.org/governance#flow/reference-client360> a g:DataFlow ;
-    rdfs:label "reference to client360" ;
-    g:evidence "declared" ;
-    g:flowFrom <https://example.org/governance#system/reference> ;
-    g:flowTo <https://example.org/governance#system/client360> ;
-    g:frequency "on demand" .
-
 <https://example.org/governance#system/deposits> a g:System ;
     rdfs:label "Deposit system" ;
     g:systemOwnedBy <https://example.org/governance#role/head-of-deposits> ;
     g:systemType "application" .
-
-<https://example.org/governance#system/reference> a g:System ;
-    rdfs:label "Client reference extract" ;
-    g:systemOwnedBy <https://example.org/governance#role/reference-data-steward> ;
-    g:systemType "data asset" .
 
 <https://example.org/governance#flow/lending-client360> a g:DataFlow ;
     rdfs:label "lending to client360" ;
@@ -645,4 +662,16 @@
     rdfs:label "Lending system" ;
     g:systemOwnedBy <https://example.org/governance#role/head-of-commercial-lending> ;
     g:systemType "application" .
+
+<https://example.org/governance#system/reference> a g:System ;
+    rdfs:label "Client reference extract" ;
+    g:systemOwnedBy <https://example.org/governance#role/reference-data-steward> ;
+    g:systemType "data asset" .
+
+<https://example.org/governance#flow/reference-client360> a g:DataFlow ;
+    rdfs:label "reference to client360" ;
+    g:evidence "declared" ;
+    g:flowFrom <https://example.org/governance#system/reference> ;
+    g:flowTo <https://example.org/governance#system/client360> ;
+    g:frequency "on demand" .
 

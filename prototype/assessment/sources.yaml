@@ -65,6 +65,9 @@ feeds:
       - {column: tax_id, into: golden_client.golden_id, use: calculated, rule: one ID for each different Tax ID}
       - {column: legal_name, into: golden_client.legal_name, use: copied}
       - {column: country, into: golden_client.country, use: copied}
+      - {column: lei, into: golden_client.lei, use: copied}
+      - {column: registration_number, into: golden_client.registration_number, use: copied}
+      - {column: tax_id, into: client_crosswalk.golden_id, use: matched}
 
   - from: lending
     to: client360

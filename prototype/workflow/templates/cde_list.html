@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Critical data elements{% endblock %}
+{% block body %}
+<h1>Critical data elements</h1>
+<p>The data the division has named as critical: what each one means, who owns it, where it is held, where it goes, and how its quality is tested. Each element has one page, and everything about it is on that page. {{ defined }} of {{ total }} definitions are approved, and {{ sourced }} have an approved source.</p>
+<form method="get" class="inline">
+  <label>Owner
+    <select name="owner">
+      <option value="">All</option>
+      {% for o in owners %}<option {{ 'selected' if o == owner }}>{{ o }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>Filter</button>
+  {% if g.user.owner_role and g.user.owner_role != owner %}<a href="{{ url_for('cde_list', owner=g.user.owner_role) }}">Show only mine</a>{% endif %}
+</form>
+<table>
+  <tr><th>Element</th><th>Owner</th><th>Definition</th><th>Source</th><th>Lineage</th><th>Quality</th></tr>
+  {% for e in entries %}
+  <tr>
+    <td><a href="{{ url_for('show_cde', cde_id=e.id) }}"><b>{{ e.name }}</b></a><br><small>{{ e.id }}</small></td>
+    <td>{{ e.owner }}</td>
+    <td><span class="status {{ e.chips.definition[0] }}">{{ e.chips.definition[1] }}</span></td>
+    <td><span class="status {{ e.chips.source[0] }}">{{ e.chips.source[1] }}</span></td>
+    <td><span class="status {{ e.chips.lineage[0] }}">{{ e.chips.lineage[1] }}</span></td>
+    <td><span class="status {{ e.chips.quality[0] }}">{{ e.chips.quality[1] }}</span>
+      {% set o = e.chips.outcomes %}{% if o.total %}<br><small>Latest checks: {{ o['pass'] }} pass, {{ o.fail }} fail{% if o['not run'] %}, {{ o['not run'] }} not run{% endif %}{% if not o.counted %} (trial: none counts yet){% endif %}</small>{% endif %}
+      {% if e.incidents %}<br><small class="bad">{{ e.incidents | length }} open incident{{ 's' if e.incidents | length != 1 }}</small>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="6">No critical data element matches.</td></tr>{% endfor %}
+</table>
+<p><small>A green chip is approved by its owner. An amber chip is drafted or declared and waiting for review. A grey chip is not there yet. Pass or fail comes only from a check, and counts only once its rule is approved.</small></p>
+{% endblock %}

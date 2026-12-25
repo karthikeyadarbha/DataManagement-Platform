@@ -232,6 +232,19 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(self.term("exposure")["status"], "approved")
         self.assertEqual(self.actions(), ["answered question", "approved"])
 
+    def test_locked_made_up_users_cannot_sign_in_but_named_users_can(self):
+        with manage.owner_connection() as conn:
+            manage.add_user(conn, "alice", "steward", None, PASSWORD, iterations=1000)
+            locked = manage.lock_demo_users(conn)
+        self.assertEqual(len(locked), len(manage.DEMO_USERS))
+        self.assertNotIn("alice", locked)
+        for name in ("steward", "approver-lending"):
+            client = self.sign_in(name)
+            self.assertEqual(client.get("/").status_code, 302, name)  # sent back to sign-in
+        self.assertEqual(self.sign_in("alice").get("/").status_code, 200)
+        with store.connect() as conn:  # the history still names them
+            self.assertIsNotNone(store.find_user(conn, "steward"))
+
     # the record ------------------------------------------------------------
     def test_app_user_cannot_rewrite_the_log_or_add_users(self):
         self.propose()
@@ -848,15 +861,36 @@ class PortalTest(unittest.TestCase):
                 " '[{\"name\": \"tax_id\", \"type\": \"text\", \"blank\": 1,"
                 " \"distinct\": 3, \"repeated\": 0}]')")
         viewer = self.sign_in("viewer")
-        page = viewer.get("/gaps").get_data(as_text=True)
-        self.assertIn("0 of 1 scanned columns", page)
+        page = viewer.get("/cde/CDE-004").get_data(as_text=True)
+        self.assertIn("1 of 1 columns are not reviewed", page)
         self.assertNotIn("one approved source", page)
         self.map_to("CDE-004")
         self.approve_item(self.MAP, self.owner_of("CDE-004"))
-        page = viewer.get("/gaps").get_data(as_text=True)
-        self.assertIn("1 of 1 scanned columns", page)
+        page = viewer.get("/cde/CDE-004").get_data(as_text=True)
         self.assertIn("one approved source", page)
-        self.assertIn("1 blank of 4", page)
+        self.assertIn("1 of 4", page)  # blank, of the rows scanned
+        self.assertIn("Source approved", viewer.get("/cde").get_data(as_text=True))
+
+    def test_the_gap_report_page_moved_into_the_critical_data_element_pages(self):
+        reply = self.sign_in("viewer").get("/gaps")
+        self.assertEqual((reply.status_code, reply.headers["Location"]), (301, "/cde"))
+
+    def test_critical_data_element_list_and_page(self):
+        self.assertEqual(self.app.test_client().get("/cde").status_code, 302)
+        viewer = self.sign_in("viewer")
+        page = viewer.get("/cde").get_data(as_text=True)
+        for text in ("Critical data elements", "Tax Identification Number", "CDE-004", "Definition proposed",
+                     "No source found yet", "Owner"):
+            self.assertIn(text, page)
+        one = viewer.get("/cde/CDE-004")
+        self.assertEqual(one.status_code, 200)
+        page = one.get_data(as_text=True)
+        for text in ("Where it is held", "Where it goes", "How its quality is tested",
+                     "golden_client.tax_id", "No column is mapped to it yet"):
+            self.assertIn(text, page)
+        self.assertEqual(viewer.get("/cde/CDE-999").status_code, 404)
+        mine = self.sign_in("approver-lending").get("/cde?owner=Head+of+Commercial+Lending")
+        self.assertEqual(mine.status_code, 200)
 
     def test_mapping_screens_load(self):
         self.draft_mapping()

@@ -28,9 +28,9 @@ A model drafts which of the 25 elements in the division register each column hol
 
 **Expect to correct drafts.** On the 23 synthetic columns, `llama3.1:8b` asked once got 9 right and almost never answered "none"; asked again, yes or no, it got 18 right. It then missed some real mappings, so a draft of "none" shows the first suggestion too. These scores are against an answer key nobody has confirmed, on the same columns the method was chosen on, so expect worse on new sources.
 
-## Read the gap report
+## Read where each element is held
 
-**Gap report** in the portal lists the 25 elements with the systems that hold each. Ask the assistant the same, for example "Which source systems hold Tax ID?".
+**Critical data elements** in the portal lists the 25 elements, and each element's page shows the systems that hold it (the page replaced the old Gap report). Ask the assistant the same, for example "Which source systems hold Tax ID?".
 
 - Only an approved mapping counts. Drafts are listed beside it, labelled.
 - An element with no approved source says how many columns are still unreviewed. It says "no source" only when every column of every system has been reviewed.

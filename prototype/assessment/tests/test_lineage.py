@@ -75,9 +75,11 @@ class RegisterTest(unittest.TestCase):
     def test_shows_fields_with_no_feed_and_columns_that_feed_nothing(self):
         view = self.view()
         self.assertEqual(self.field(view, "client_360.exposure_as_of_date")["sources"], [])
-        self.assertEqual(self.field(view, "golden_client.lei")["sources"], [])
+        self.assertEqual(self.field(view, "golden_client.surviving_golden_id")["sources"], [])
+        self.assertEqual(len(self.field(view, "golden_client.lei")["sources"]), 1)
         dropped = {(c["system"], c["column"]) for c in view["not_carried"]}
-        self.assertIn(("Client reference extract", "lei"), dropped)
+        self.assertIn(("Lending system", "country"), dropped)
+        self.assertNotIn(("Client reference extract", "lei"), dropped)
         self.assertIn(("Trade system", "counterparty_name"), dropped)
 
     def test_joins_the_business_term_and_the_mapping(self):

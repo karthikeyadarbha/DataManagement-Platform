@@ -22,7 +22,7 @@
   <tr><th>Term</th><th>Definition</th><th>Owner</th><th>Status</th></tr>
   {% for t in terms %}
   <tr>
-    <td><a href="{{ url_for('show_term', term_id=t.id) }}">{{ t.name }}</a></td>
+    <td><a href="{{ url_for('show_term', term_id=t.id) }}">{{ t.name }}</a>{% if t.cde and t.cde.startswith('CDE-') %}<br><small><a href="{{ url_for('show_cde', cde_id=t.cde) }}">critical data element</a></small>{% endif %}</td>
     <td>{{ t.definition }}</td>
     <td>{{ t.owner }}</td>
     <td><span class="status {{ t.status }}">{{ t.status }}</span>

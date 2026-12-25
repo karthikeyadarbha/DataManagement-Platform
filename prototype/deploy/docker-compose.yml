@@ -1,0 +1,111 @@
+# The portal on a server of its own. Only Caddy is open to the network (ports 80 and 443).
+# The database, the portal and the backups are reachable from inside only.
+# Run it with ./portal.sh, not by hand. Guide: README.md.
+name: portal-deploy
+
+x-owner-env: &owner-env
+  DB_HOST: db
+  DB_NAME: workflow
+  OWNER_DB_PASSWORD: ${OWNER_DB_PASSWORD:?run ./setup.sh first}
+  APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run ./setup.sh first}
+  MODEL_DIR: /data/model
+  ONTOLOGY_DIR: /data/ontology
+  RULES_DIR: /data/rules
+
+x-data: &data
+  - ../model:/data/model:ro
+  - ../ontology:/data/ontology:ro
+  - ../rules:/data/rules:ro
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      SERVER_IP: ${SERVER_IP:?run ./setup.sh first}
+      HTTPS_SUFFIX: ${HTTPS_SUFFIX:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data   # keeps the certificate the same between restarts
+    depends_on:
+      - web
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: workflow_owner
+      POSTGRES_PASSWORD: ${OWNER_DB_PASSWORD:?run ./setup.sh first}
+      POSTGRES_DB: workflow
+    volumes:
+      - workflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U workflow_owner -d workflow"]
+      interval: 3s
+      retries: 20
+
+  # One-shot: creates the tables and the restricted app user. Safe to run again.
+  init:
+    build: ../workflow
+    command: ["python", "manage.py", "init"]
+    environment: *owner-env
+    volumes: *data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ../workflow
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_NAME: workflow
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run ./setup.sh first}
+      SECRET_KEY: ${SECRET_KEY:?run ./setup.sh first}
+      SESSION_COOKIE_SECURE: "1"
+      MODEL_DIR: /data/model
+      CONTRACT_PATH: /data/contract/customer.odcs.yaml
+      REGISTER_PATH: /data/assessment/sources.yaml
+      RULES_DIR: /data/rules
+      CHECKS_PATH: /data/checks/checks.py
+    volumes:
+      - ../model:/data/model:ro
+      - ../contract:/data/contract:ro
+      - ../assessment:/data/assessment:ro
+      - ../rules:/data/rules:ro
+      - ../checks:/data/checks:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  # A dump at start and then every 24 hours. Dumps older than 14 days are removed.
+  backup:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${OWNER_DB_PASSWORD:?run ./setup.sh first}
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        while true; do
+          f=/backups/workflow-$$(date +%Y%m%d-%H%M%S).sql
+          if pg_dump -h db -U workflow_owner -d workflow -f "$$f.part"; then
+            mv "$$f.part" "$$f"; echo "backup written: $$f"
+          else
+            rm -f "$$f.part"; echo "BACKUP FAILED"
+          fi
+          find /backups -name 'workflow-*.sql' -mtime +14 -delete
+          sleep 86400
+        done
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+volumes:
+  workflow_pgdata:
+  caddy_data:

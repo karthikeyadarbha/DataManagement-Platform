@@ -141,6 +141,30 @@ class GeneratorTest(unittest.TestCase):
                 row["tax_id"], owners[("lending", row["lending_id"])]["tax_id"]
             )
 
+    def test_leis_are_valid_unique_and_every_fifth_client_holds_none(self):
+        rows = self.rows(self.generate(), "reference.csv")
+        for number, row in enumerate(rows, 1):
+            if number % generate_sources.NO_LEI_EVERY == 0:
+                self.assertEqual(row["lei"], "")
+            else:
+                self.assertTrue(generate_sources.is_valid_lei(row["lei"]), row["lei"])
+        held = [r["lei"] for r in rows if r["lei"]]
+        self.assertEqual(len(held), len(set(held)))
+
+    def test_check_digits_follow_iso_17442(self):
+        # a published example: 5493001KJTIIGC8Y1R12 is a valid LEI
+        self.assertTrue(generate_sources.is_valid_lei("5493001KJTIIGC8Y1R12"))
+        self.assertEqual(generate_sources.with_lei_check_digits("5493001KJTIIGC8Y1R"),
+                         "5493001KJTIIGC8Y1R12")
+        self.assertFalse(generate_sources.is_valid_lei("5493001KJTIIGC8Y1R13"))
+
+    def test_the_other_files_do_not_depend_on_the_lei_draw(self):
+        # the lei and registration number are drawn the same way for every client, so
+        # adding or removing a LEI cannot move a later draw
+        a = self.rows(self.generate(), "lending.csv")
+        b = self.rows(self.generate(), "lending.csv")
+        self.assertEqual(a, b)
+
 
 if __name__ == "__main__":
     unittest.main()

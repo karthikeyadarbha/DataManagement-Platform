@@ -32,3 +32,5 @@ small.bad { color: #dc2626; }
 .cov.tested { background: #16a34a33; } .cov.asked { background: #f59e0b33; }
 .cov.extra { background: #2563eb26; } .cov.none { color: #888; }
 .cov small { display: block; }
+.status.drafted, .status.proposed { background: #f59e0b33; }
+.status.none { color: #888; }

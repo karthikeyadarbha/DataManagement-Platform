@@ -1,0 +1,17 @@
+# There is no domain name, so no public authority will issue a certificate. Caddy makes its
+# own. The traffic is encrypted, but a browser warns once that it does not know the issuer.
+{
+	admin off
+	auto_https disable_redirects
+	# A browser sends no server name when it connects to an IP address; this fills it in.
+	default_sni {$SERVER_IP}
+}
+
+http://{$SERVER_IP} {
+	redir https://{$SERVER_IP}{$HTTPS_SUFFIX}{uri} permanent
+}
+
+https://{$SERVER_IP} {
+	tls internal
+	reverse_proxy web:8000
+}

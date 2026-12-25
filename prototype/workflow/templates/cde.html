@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ e.name }}{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('cde_list') }}">All critical data elements</a></p>
+<h1>{{ e.name }} <small>{{ e.id }}</small></h1>
+<p class="definition">{{ e.definition }}</p>
+<dl>
+  <dt>Owner</dt><dd>{{ e.owner }}</dd>
+  <dt>Definition</dt><dd><span class="status {{ e.chips.definition[0] }}">{{ e.chips.definition[1] }}</span>
+    {% if e.change_pending %}a change is waiting for the owner{% endif %}
+    <small><a href="{{ url_for('show_term', term_id=e.term_id) }}">Propose or approve a change to the definition</a></small></dd>
+  <dt>Published as</dt><dd>{% for f in e.fields %}<code>{{ f }}</code>{{ ', ' if not loop.last }}{% else %}Not in the published data{% endfor %}</dd>
+</dl>
+
+<h2>Where it is held</h2>
+<p>{{ e.sources.finding }}.</p>
+<table>
+  <tr><th>System</th><th>Column</th><th>Blank</th><th>Mapping</th></tr>
+  {% for h in e.sources.approved %}
+  <tr><td>{{ h.system }}</td><td><code>{{ h.column }}</code></td><td>{{ h.blank }} of {{ h.rows }}</td>
+    <td><a href="{{ url_for('show_item', item_id='mapping:' ~ h.source_id ~ '.' ~ h.column) }}"><span class="status approved">approved</span></a></td></tr>
+  {% endfor %}
+  {% for h in e.sources.waiting %}
+  <tr><td>{{ h.system }}</td><td><code>{{ h.column }}</code></td><td>{{ h.blank }} of {{ h.rows }}</td>
+    <td><a href="{{ url_for('show_item', item_id='mapping:' ~ h.source_id ~ '.' ~ h.column) }}"><span class="status drafted">{{ h.state }}, waiting</span></a></td></tr>
+  {% endfor %}
+  {% if not e.sources.approved and not e.sources.waiting %}<tr><td colspan="4">No column is mapped to it yet.</td></tr>{% endif %}
+</table>
+
+<h2>Where it goes</h2>
+{% if not e.fields %}<p>It is not a field of the published data, so no flow carries it.</p>
+{% else %}
+<table>
+  <tr><th>Published field</th><th>Comes from</th><th>Review</th></tr>
+  {% for row in e.lineage %}
+  {% for s in row.feeds %}
+  <tr>
+    {% if loop.first %}<td rowspan="{{ row.feeds | length }}"><code>{{ row.field }}</code></td>{% endif %}
+    <td>{{ s.system }}: <code>{{ s.column }}</code> <small>{{ s.use }}{% if s.rule %}: {{ s.rule }}{% endif %}</small>
+      {% if s.in_scan == false %}<br><small class="bad">Not found in the last scan.</small>{% endif %}
+      {% if s.conflict %}<br><small class="bad">Check: {{ s.conflict }}.</small>{% endif %}</td>
+    <td>{% if s.flow_item %}<a href="{{ url_for('show_item', item_id=s.flow_item) }}">{% endif %}<span class="status {{ s.state | replace(' ', '-') }}">{{ s.review }}</span>{% if s.flow_item %}</a>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td><code>{{ row.field }}</code></td><td>No feed declared</td><td></td></tr>
+  {% endfor %}
+  {% endfor %}
+</table>
+<p><small>Declared flows only: nothing has been observed in the data. The full map of systems is on <a href="{{ url_for('show_lineage') }}">Lineage</a>.</small></p>
+{% endif %}
+
+<h2>How its quality is tested</h2>
+{% if e.incidents %}
+<p class="flash bad">{{ e.incidents | length }} open incident{{ 's' if e.incidents | length != 1 }}:
+  {% for i in e.incidents %}{{ i.severity }} on <code>{{ i.attribute }}</code> ({{ i.rule_id }}){{ '; ' if not loop.last }}{% endfor %}.</p>
+{% endif %}
+{% if not e.expectations %}<p>No drafted rule asks anything of this element yet.</p>
+{% else %}
+<table>
+  <tr><th>Field</th><th>Dimension</th><th>What is asked</th><th>Tested by</th><th>Latest result</th></tr>
+  {% for x in e.expectations %}
+  <tr>
+    <td><code>{{ x.field }}</code></td>
+    <td>{{ x.dimension | capitalize }}</td>
+    <td>{% for r in x.rules %}<a href="{{ url_for('show_item', item_id='rule:' ~ r.id) }}">{{ r.id }}</a>{% if r.severity %} ({{ r.severity }}){% endif %}{% if r.review %} <small>{{ r.review }}</small>{% endif %}{{ '; ' if not loop.last }}{% else %}Not asked by a rule{% endfor %}</td>
+    <td>{% if x.tests %}{{ x.tests | join(', ') }}{% elif x.state == 'asked' %}<b>Not tested</b>{% if x.table %} <small>(table-level only: {{ x.table | join(', ') }})</small>{% endif %}{% endif %}</td>
+    <td>{% for r in x.rules if r.result %}<span class="status {{ r.result.outcome | replace(' ', '-') }}">{{ r.id }}: {{ r.result.outcome }}</span>{% if not r.result.counts %} <small>does not count</small>{% endif %}<br>{% endfor %}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p><small>Pass or fail comes only from a check, and counts only once its rule is approved. Every rule is a draft until its owner approves it. All attributes are on <a href="{{ url_for('show_quality') }}">Quality</a>.</small></p>
+{% endif %}
+{% endblock %}

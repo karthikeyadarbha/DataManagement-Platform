@@ -224,7 +224,7 @@ def build(systems, feeds, fields, scan, mappings, terms, items=()):
                 "system": shown["from_name"], "system_id": shown["from"],
                 "column": column["column"], "use": column["use"],
                 "rule": column.get("rule"), "state": shown["state"],
-                "review": shown["review"],
+                "review": shown["review"], "flow_item": shown.get("item"),
                 "mapping": _mapping(mappings.get(key)),
                 # None: that system has not been scanned, so nothing to check
                 "in_scan": (column["column"] in scanned[shown["from"]]

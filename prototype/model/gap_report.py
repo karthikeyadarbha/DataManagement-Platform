@@ -20,7 +20,8 @@ def build(elements, mappings, scan):
             mapping = by_column.get((source["source_id"], column["name"]))
             if mapping is None:
                 continue
-            holding = {"system": source["name"], "column": column["name"],
+            holding = {"system": source["name"], "source_id": source["source_id"],
+                       "column": column["name"],
                        "rows": source["row_count"], "blank": column["blank"],
                        "state": mapping["state"]}
             approved = mapping["approved_element"]

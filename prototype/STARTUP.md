@@ -76,3 +76,7 @@ cd ../workflow && docker compose down            # portal; the data is kept
 ## Things that share this machine
 
 Other containers (`bank_*`, `spike-db`) belong to other projects. This platform's are in the compose projects `portal` and `govmcp`. Ports used: 8080, 5434, 8765, 3000, 8088 (and 5433 for the spike). Airflow's own database is on 5435 (5432 belongs to another project).
+
+## Sharing the portal when this Mac is off
+
+See [deploy/README.md](deploy/README.md): the portal on a rented server, reached by its IP address, with named accounts.

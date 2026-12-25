@@ -21,7 +21,7 @@ python3 prototype/spike/run_spike.py
 
 This generates the data in `/tmp/spike-run`, loads it and prints a PASS or FAIL report.
 
-**Warning:** every load drops the three tables and rebuilds them, so any changes you made by hand are lost.
+**Warning:** every load drops the four tables and rebuilds them, so any changes you made by hand are lost.
 
 ## Run one step
 
@@ -31,7 +31,20 @@ This generates the data in `/tmp/spike-run`, loads it and prints a PASS or FAIL 
 | Load | `load_exact.py --in /tmp/spike-data` |
 | Check | `check_load.py --data /tmp/spike-data` |
 
-The load writes three tables: `golden_client` (one row per client), `client_crosswalk` (which client each source record belongs to, or why it has none) and `client_360` (totals per client and currency). Loans with no Tax ID are left out of `client_360`, so some client totals are incomplete. The report shows the missing amount.
+The load writes four tables, and each holds every column the data contract (`contract/customer.odcs.yaml`) lists:
+
+| Table | Contents |
+| --- | --- |
+| `golden_client` | One row per client, with status, LEI, registration number, and the load ID and time |
+| `client_crosswalk` | Which client each source record belongs to, or why it has none, with the dates it holds from and to |
+| `match_decision` | How each match was made (the spike writes only automatic matches by the rule engine) |
+| `client_360` | Totals per client and currency, with the date each figure is as of |
+
+Loans with no Tax ID are left out of `client_360`, so some client totals are incomplete. The report shows the missing amount.
+
+Every load carries a load ID and a load time. The figures are as of the day before the load (T+1). To repeat a load exactly, pass both: `load_exact.py --in /tmp/spike-data --load-id L-TEST --load-time 2026-12-22T06:00:00+00:00`.
+
+The generator gives every fifth client no LEI, and the rest a valid, unique 20-character LEI (ISO 17442 check digits).
 
 To run the tests: `python3 -m unittest discover -s prototype/spike/tests`
 

@@ -35,6 +35,7 @@ def create_app(connect=store.connect):
         "REGISTER_PATH", HERE.parent / "assessment" / "sources.yaml"))
 
     sys.path.append(str(model_dir))  # the gap report is shared with the assistant
+    import cde_view
     import gap_report
     import lineage
     import quality_coverage
@@ -439,11 +440,49 @@ def create_app(connect=store.connect):
                   if i["kind"] == "quality rule"}
         return render_template("quality.html", coverage=coverage, states=states)
 
+    def cde_entries():
+        """Every critical data element, from what the portal already keeps."""
+        contract = yaml.safe_load(contract_path.read_text(encoding="utf-8"))
+        facts = quality_coverage.field_facts(contract)
+        coverage = quality_coverage.build(
+            contract, quality_coverage.read_rules(rules_dir),
+            quality_coverage.program_checks(checks_path))
+        scan, mapped = store.latest_scan(db()), store.mappings(db())
+        terms = store.terms(db())
+        view = lineage.build(*lineage.read(register_path, contract_path), scan,
+                             mapped, terms, store.flows(db()))
+        states = {i["id"].split(":", 1)[1]: i["state"] for i in store.items(db())
+                  if i["kind"] == "quality rule"}
+        return cde_view.build(
+            terms, gap_report.build(*store.gap_inputs(db())), view, coverage,
+            store.latest_checks(db()), states, store.incidents(db()), facts)
+
+    @app.get("/cde")
+    @signed_in
+    def cde_list():
+        entries = cde_entries()
+        owner = request.args.get("owner", "")
+        owners = sorted({e["owner"] for e in entries})
+        shown = [e for e in entries if owner in ("", e["owner"])]
+        return render_template(
+            "cde_list.html", entries=shown, owners=owners, owner=owner,
+            total=len(entries),
+            defined=sum(e["term_status"] == "approved" for e in entries),
+            sourced=sum(bool(e["sources"]["approved"]) for e in entries))
+
+    @app.get("/cde/<cde_id>")
+    @signed_in
+    def show_cde(cde_id):
+        entry = next((e for e in cde_entries() if e["id"] == cde_id), None)
+        if entry is None:
+            abort(404)
+        return render_template("cde.html", e=entry)
+
     @app.get("/gaps")
     @signed_in
     def gaps():
-        return render_template(
-            "gaps.html", report=gap_report.build(*store.gap_inputs(db())))
+        """The gap report moved into the critical data element pages."""
+        return redirect(url_for("cde_list"), code=301)
 
     @app.get("/queue")
     @signed_in

@@ -69,6 +69,21 @@ def _unique(used, make):
     return value
 
 
+def with_lei_check_digits(body):
+    """An 18-character body plus the two ISO 17442 check digits (ISO 7064 mod 97-10)."""
+    digits = "".join(str(int(character, 36)) for character in body + "00")
+    return body + f"{98 - int(digits) % 97:02d}"
+
+
+def is_valid_lei(lei):
+    return (len(lei) == 20 and lei.isalnum() and lei == lei.upper()
+            and int("".join(str(int(c, 36)) for c in lei)) % 97 == 1)
+
+
+# Every fifth client holds no LEI: the contract says "where the client holds one".
+NO_LEI_EVERY = 5
+
+
 def _record_id(prefix, number):
     return f"{prefix}-{number:05d}"
 
@@ -140,14 +155,15 @@ def make_reference(rng, clients):
     rows = []
     for number, client in enumerate(clients, 1):
         record_id = _record_id("R", number)
+        drawn = _unique(used_leis, lambda: _random_text(rng, ALPHANUMERIC, 20))  # always drawn
         rows.append(
             {
                 "reference_id": record_id,
                 "legal_name": client["canonical_name"],
                 "country": client["country"],
-                "lei": _unique(
-                    used_leis, lambda: _random_text(rng, ALPHANUMERIC, 20)
-                ),
+                # 20 characters are drawn as before, so every later draw is unchanged;
+                # the last two become the check digits
+                "lei": "" if number % NO_LEI_EVERY == 0 else with_lei_check_digits(drawn[:18]),
                 "registration_number": _unique(
                     used_numbers, lambda: _random_text(rng, DIGITS, 8)
                 ),

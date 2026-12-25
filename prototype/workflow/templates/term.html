@@ -5,7 +5,7 @@
 <p class="definition">{{ term.definition }}</p>
 <dl>
   <dt>Owner</dt><dd>{{ term.owner }}</dd>
-  <dt>Critical data element</dt><dd>{{ term.cde or 'No' }}</dd>
+  <dt>Critical data element</dt><dd>{% if term.cde and term.cde.startswith('CDE-') %}<a href="{{ url_for('show_cde', cde_id=term.cde) }}">{{ term.cde }}: where it is held, where it goes, how it is tested</a>{% else %}{{ term.cde or 'No' }}{% endif %}</dd>
   <dt>Model fields</dt><dd>{{ term.fields | join(', ') or 'No field yet' }}</dd>
   <dt>Related</dt>
   <dd>{% for r in term.related %}{{ r.type | replace('_', ' ') }}

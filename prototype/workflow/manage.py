@@ -4,6 +4,7 @@
   python manage.py sync          bring unapproved terms up to the glossary file,
                                  and send new drafts of concepts and rules
   python manage.py demo-users    made-up users, password DEMO_PASSWORD
+  python manage.py lock-demo-users   stop the made-up users signing in (for a shared server)
   python manage.py add-user NAME --role viewer|steward|approver [--owner ROLE]
   python manage.py export        print the glossary as YAML
 """
@@ -273,6 +274,19 @@ def add_user(conn, username, role, owner, password, iterations=store.ITERATIONS)
     )
 
 
+# Well formed, so a sign-in attempt is refused cleanly, and no password can produce it.
+LOCKED_HASH = "pbkdf2$1$00$00"
+
+
+def lock_demo_users(conn):
+    """Stop the made-up users signing in. Their history stays, as other records name them."""
+    names = [username for username, _, _ in DEMO_USERS]
+    rows = conn.execute(
+        "UPDATE users SET password_hash = %s WHERE username = ANY(%s) RETURNING username",
+        (LOCKED_HASH, names)).fetchall()
+    return sorted(r["username"] for r in rows)
+
+
 def close_incident(conn, incident_id, by, note):
     """Closing an incident is a person's decision: it is logged with who and why."""
     note = (note or "").strip()
@@ -296,6 +310,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init")
     commands.add_parser("demo-users")
+    commands.add_parser("lock-demo-users")
     commands.add_parser("sync")
     commands.add_parser("export")
     close = commands.add_parser("close-incident")
@@ -326,6 +341,9 @@ def main(argv=None):
             for username, role, owner in DEMO_USERS:
                 add_user(conn, username, role, owner, password)
                 print(f"{username:20} {role:9} {owner or ''}")
+        elif args.command == "lock-demo-users":
+            locked = lock_demo_users(conn)
+            print(f"Locked {len(locked)} made-up user(s): they cannot sign in.")
         elif args.command == "add-user":
             add_user(conn, args.username, args.role, args.owner,
                      getpass.getpass("Password: "))

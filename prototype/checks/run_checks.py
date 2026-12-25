@@ -159,7 +159,10 @@ def read_spike(attributes=()):
         return {"tables": tables, "golden": whole("golden_client"),
                 "crosswalk": whole("client_crosswalk"),
                 "client_360": whole("client_360"),
-                "matches": whole("match_decision"),
+                # B239-14 is about manual matches: the rule engine's own decisions are not
+                "matches": (rows("SELECT * FROM match_decision WHERE decision IN"
+                                 " ('steward_match', 'steward_reject')")
+                            if "match_decision" in tables else []),
                 "null_counts": null_counts(conn, tables, attributes)}
 
 

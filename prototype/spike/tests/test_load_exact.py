@@ -126,9 +126,11 @@ class LoadIntegrationTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
         self.run_script("generate_sources.py", "--out", folder.name)
-        self.run_script("load_exact.py", "--in", folder.name)
+        self.load = ("--in", folder.name, "--load-id", "L-TEST",
+                     "--load-time", "2026-12-22T06:00:00+00:00")
+        self.run_script("load_exact.py", *self.load)
         self.first_tables = self.tables()
-        self.run_script("load_exact.py", "--in", folder.name)
+        self.run_script("load_exact.py", *self.load)
 
     def run_script(self, script, *args):
         env = dict(os.environ, SPIKE_DB_NAME=TEST_DB)
@@ -152,8 +154,9 @@ class LoadIntegrationTest(unittest.TestCase):
         return load_exact.read_rows(self.folder / name)
 
     def tables(self):
-        """The full contents of the three tables, in key order."""
+        """The full contents of the four tables, in key order."""
         return [
+            self.query("SELECT * FROM match_decision ORDER BY decision_id"),
             self.query("SELECT * FROM golden_client ORDER BY golden_id"),
             self.query("SELECT * FROM client_crosswalk ORDER BY source, record_id"),
             self.query("SELECT * FROM client_360 ORDER BY golden_id, currency"),
@@ -161,6 +164,63 @@ class LoadIntegrationTest(unittest.TestCase):
 
     def test_second_run_gives_the_same_result(self):
         self.assertEqual(self.first_tables, self.tables())
+
+    def test_every_column_of_the_contract_is_in_the_database(self):
+        try:
+            import yaml
+        except ImportError:
+            self.skipTest("PyYAML is not installed in this environment")
+        contract = yaml.safe_load((SPIKE.parent / "contract" / "customer.odcs.yaml")
+                                  .read_text(encoding="utf-8"))
+        for table in contract["schema"]:
+            have = {r[0] for r in self.query(
+                "SELECT column_name FROM information_schema.columns WHERE table_name = '"
+                + table["name"] + "'")}
+            want = {p["name"] for p in table["properties"]}
+            self.assertEqual(want - have, set(), table["name"])
+
+    def test_the_load_stamps_every_row_with_its_id_and_time(self):
+        for table in ("golden_client", "client_crosswalk", "client_360", "match_decision"):
+            rows = self.query(f"SELECT DISTINCT load_id, load_time FROM {table}")
+            self.assertEqual(len(rows), 1, table)
+            self.assertEqual(rows[0][0], "L-TEST")
+            self.assertEqual(rows[0][1].isoformat(), "2026-12-22T06:00:00+00:00")
+
+    def test_lei_is_held_by_most_clients_and_is_a_valid_code(self):
+        import generate_sources as g
+        leis = [r[0] for r in self.query("SELECT lei FROM golden_client")]
+        held = [l for l in leis if l is not None]
+        self.assertTrue(0 < len(held) < len(leis))
+        self.assertTrue(all(g.is_valid_lei(l) for l in held))
+        self.assertNotIn("", leis)   # no value is NULL, never an empty text
+
+    def test_the_current_crosswalk_row_is_open_and_dated_at_the_load(self):
+        rows = self.query("SELECT DISTINCT valid_to IS NULL, valid_from = load_time"
+                          " FROM client_crosswalk")
+        self.assertEqual(rows, [(True, True)])
+
+    def test_every_matched_record_but_the_anchor_has_an_auto_match_decision(self):
+        decisions = self.query("SELECT decision, decided_by, rule_used FROM match_decision"
+                               " GROUP BY 1, 2, 3")
+        self.assertEqual(decisions, [("auto_match", "rule-engine", "exact_tax_id")])
+        matched = self.query("SELECT count(*) FROM client_crosswalk WHERE golden_id IS NOT NULL")[0][0]
+        anchors = self.query("SELECT count(*) FROM golden_client")[0][0]
+        self.assertEqual(self.query("SELECT count(*) FROM match_decision")[0][0], matched - anchors)
+
+    def test_personal_exposure_is_part_of_the_exposure_total(self):
+        bad = self.query("SELECT count(*) FROM client_360 WHERE personal_exposure_total >"
+                         " exposure_total OR (personal_loan_count = 0) <>"
+                         " (personal_exposure_total = 0)")
+        self.assertEqual(bad[0][0], 0)
+
+    def test_a_figure_has_an_as_of_date_only_where_it_exists(self):
+        bad = self.query("SELECT count(*) FROM client_360 WHERE (exposure_total > 0) <>"
+                         " (exposure_as_of_date IS NOT NULL) OR (deposit_total > 0) <>"
+                         " (deposit_as_of_date IS NOT NULL)")
+        self.assertEqual(bad[0][0], 0)
+        dates = self.query("SELECT DISTINCT exposure_as_of_date FROM client_360"
+                           " WHERE exposure_as_of_date IS NOT NULL")
+        self.assertEqual([str(d[0]) for d in dates], ["2026-12-21"])  # T+1: the day before
 
     def test_one_golden_client_per_tax_id(self):
         tax_ids = {r["tax_id"] for r in self.rows("reference.csv") if r["tax_id"]}
